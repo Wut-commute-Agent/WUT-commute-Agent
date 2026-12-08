@@ -1,0 +1,7 @@
+{
+  "origin": { "node_id": "nh_bus_stop_1", "name": "南湖一号乘车点" },
+  "destination": { "node_id": "mfs_west_teach", "name": "马房山西院教学楼" },
+  "time": { "mode": "arrive_by", "value": "2027-06-01T08:00:00+08:00" },
+  "preferences": [],
+  "options": { "max_candidates": 5, "allow_unverified": false }
+}

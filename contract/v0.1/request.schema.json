@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wut-commute.local/schema/v0.1/request.schema.json",
+  "title": "PlannerRequest",
+  "description": "路线规划请求。时间一律为 Asia/Shanghai 的绝对时间；相对时间（如“十分钟后”）由 NLU 层先行解析，不得传入本接口。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["origin", "destination", "time"],
+  "properties": {
+    "origin": { "$ref": "#/$defs/place" },
+    "destination": { "$ref": "#/$defs/place" },
+    "time": { "$ref": "#/$defs/timeSpec" },
+    "preferences": {
+      "description": "只影响同分排序，不影响可达性。至多一项，空数组表示使用默认策略。",
+      "type": "array",
+      "maxItems": 1,
+      "uniqueItems": true,
+      "default": [],
+      "items": { "enum": ["fastest", "least_walk", "least_transfer"] }
+    },
+    "options": { "$ref": "#/$defs/options" }
+  },
+  "$defs": {
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_id"],
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "展示用名称。服务端以 node_id 为准，name 仅用于回显。"
+        }
+      }
+    },
+    "timeSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "value"],
+      "properties": {
+        "mode": {
+          "enum": ["depart_now", "depart_at", "arrive_by"],
+          "description": "depart_now=现在出发；depart_at=指定时刻出发；arrive_by=最晚到达（主入口）"
+        },
+        "value": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "ISO 8601 带时区偏移，如 2026-12-01T08:00:00+08:00。mode=depart_now 时须为 null。"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["mode"],
+            "properties": { "mode": { "enum": ["depart_at", "arrive_by"] } }
+          },
+          "then": {
+            "required": ["value"],
+            "properties": { "value": { "type": "string", "format": "date-time" } }
+          },
+          "else": {
+            "properties": { "value": { "type": "null" } }
+          }
+        }
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_candidates": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "default": 5
+        },
+        "allow_unverified": {
+          "type": "boolean",
+          "default": false,
+          "description": "是否允许包含未核实路段（L-1）的路线进入主推荐。默认 false。"
+        },
+        "locale": { "type": "string", "default": "zh-CN" }
+      }
+    }
+  }
+}

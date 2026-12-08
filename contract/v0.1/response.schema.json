@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wut-commute.local/schema/v0.1/response.schema.json",
+  "title": "PlannerResponse",
+  "description": "路线规划响应。字段只允许新增，不允许改名或删除语义；破坏性变更须升主版本。",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["status", "generated_at"],
+  "properties": {
+    "status": {
+      "enum": ["OK", "NO_ROUTE", "INVALID_REQUEST", "PLANNER_ERROR", "TIMEOUT"]
+    },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "journeys": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/journey" }
+    },
+    "error": { "$ref": "#/$defs/error" },
+    "fastest_partial": {
+      "$ref": "#/$defs/journey",
+      "description": "NO_ROUTE 且 reason=DEADLINE_INFEASIBLE 时返回最快方案，用于告诉用户“差多少”。"
+    },
+    "data_freshness": { "$ref": "#/$defs/freshness" },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "非致命提示，如“实时数据不可用”“部分路段按时刻表推算”。"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "OK" } }, "required": ["status"] },
+      "then": {
+        "required": ["journeys", "data_freshness"],
+        "properties": { "journeys": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "NO_ROUTE" } }, "required": ["status"] },
+      "then": { "required": ["error"] }
+    }
+  ],
+  "$defs": {
+    "place": {
+      "type": "object",
+      "required": ["node_id", "name"],
+      "properties": {
+        "node_id": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    },
+    "leg": {
+      "type": "object",
+      "required": ["mode", "from", "to", "start_at", "end_at", "minutes", "confidence"],
+      "properties": {
+        "mode": {
+          "enum": ["walk", "bike", "scooter", "campus_bus", "bus", "wait", "gate"],
+          "description": "wait 段单列，便于界面显示“在此等车 2 分钟”——候车正是用户最不确定的部分。"
+        },
+        "from": { "$ref": "#/$defs/place" },
+        "to": { "$ref": "#/$defs/place" },
+        "start_at": { "type": "string", "format": "date-time" },
+        "end_at": { "type": "string", "format": "date-time" },
+        "minutes": { "type": "integer", "minimum": 0 },
+        "distance_m": { "type": ["integer", "null"], "minimum": 0 },
+        "confidence": { "enum": ["L3", "L2", "L1", "L0", "L-1"] },
+        "source": {
+          "type": "object",
+          "required": ["type", "updated_at"],
+          "properties": {
+            "type": { "enum": ["realtime", "crowd", "field", "official", "table", "guess"] },
+            "updated_at": { "type": "string", "format": "date-time" }
+          }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "onTime": {
+      "type": "object",
+      "required": ["level", "probability"],
+      "properties": {
+        "deadline": { "type": ["string", "null"], "format": "date-time" },
+        "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "level": {
+          "enum": ["safe", "tight", "late"],
+          "description": "safe: P>=0.90; tight: 0.50<=P<0.90; late: P<0.50"
+        },
+        "latest_depart_at": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "该方案仍能准时的最晚出发时间，含安全余量。",
+          "examples": ["2026-12-01T07:35:00+08:00"]
+        },
+        "assumptions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "结论所依赖的假设，必须随结果返回。"
+        }
+      }
+    },
+    "journey": {
+      "type": "object",
+      "required": ["journey_id", "label", "summary", "legs", "confidence"],
+      "properties": {
+        "journey_id": { "type": "string" },
+        "label": {
+          "enum": ["recommended", "fastest", "least_walk", "least_transfer", "unverified"],
+          "description": "推荐位；同一 journey 只带一个主标签。"
+        },
+        "summary": {
+          "type": "object",
+          "required": ["depart_at", "arrive_at", "total_minutes", "walk_meters", "transfers"],
+          "properties": {
+            "depart_at": { "type": "string", "format": "date-time" },
+            "arrive_at": { "type": "string", "format": "date-time" },
+            "total_minutes": { "type": "integer", "minimum": 0 },
+            "walk_meters": { "type": "integer", "minimum": 0 },
+            "walk_minutes": { "type": "integer", "minimum": 0 },
+            "transfers": { "type": "integer", "minimum": 0 },
+            "cost_cny": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "description": "未知时返回 null，不要返回 0。"
+            }
+          }
+        },
+        "on_time": { "$ref": "#/$defs/onTime" },
+        "legs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/leg" }
+        },
+        "confidence": { "enum": ["L3", "L2", "L1", "L0", "L-1"] },
+        "unverified_conditions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "依赖但未确认的条件，如“需站台恰好有车”。此类方案不得排在 safe 方案之前。"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "enum": [
+            "NO_EDGE",
+            "DEADLINE_INFEASIBLE",
+            "DATA_MISSING",
+            "OUT_OF_SERVICE_HOURS",
+            "BAD_REQUEST",
+            "PLANNER_ERROR",
+            "TIMEOUT"
+          ]
+        },
+        "message": { "type": "string" },
+        "hint": { "type": "string" }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "required": ["graph_version", "realtime_available"],
+      "properties": {
+        "graph_version": { "type": "string", "examples": ["edges-v1.3"] },
+        "realtime_available": { "type": "boolean" },
+        "graph_updated_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

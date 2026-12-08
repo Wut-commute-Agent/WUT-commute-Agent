@@ -1,0 +1,70 @@
+{
+  "version": "sample-0.1",
+  "updated_at": "2026-12-01T00:00:00+08:00",
+  "_comment": "样例图，仅用于跑通链路，不代表真实采集数据。边是有向的，双向各一条。",
+  "nodes": [
+    { "id": "nh_canteen_e", "name": "南湖食堂东门", "type": "building" },
+    { "id": "nh_bus_stop_1", "name": "南湖一号乘车点", "type": "stop" },
+    { "id": "jh_tunnel_s", "name": "鉴湖地下通道南口", "type": "gate" },
+    { "id": "jh_tunnel_n", "name": "鉴湖地下通道北口", "type": "gate" },
+    { "id": "mfs_west_entry", "name": "马房山西院乘车点", "type": "stop" },
+    { "id": "mfs_west_teach", "name": "马房山西院教学楼", "type": "building" }
+  ],
+  "edges": [
+    {
+      "from": "nh_canteen_e", "to": "jh_tunnel_s", "walkable": true,
+      "walk_minutes": 6, "distance_m": 420, "confidence": "L1",
+      "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "jh_tunnel_s", "to": "nh_canteen_e", "walkable": true,
+      "walk_minutes": 6, "distance_m": 420, "confidence": "L1",
+      "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "jh_tunnel_s", "to": "jh_tunnel_n", "walkable": true,
+      "walk_minutes": 3, "distance_m": 141, "confidence": "L1",
+      "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "jh_tunnel_n", "to": "jh_tunnel_s", "walkable": true,
+      "walk_minutes": 3, "distance_m": 141, "confidence": "L1",
+      "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "jh_tunnel_n", "to": "mfs_west_entry", "walkable": true,
+      "walk_minutes": 12, "distance_m": 900, "confidence": "L0",
+      "source": { "type": "table", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "mfs_west_entry", "to": "jh_tunnel_n", "walkable": true,
+      "walk_minutes": 12, "distance_m": 900, "confidence": "L0",
+      "source": { "type": "table", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "mfs_west_entry", "to": "mfs_west_teach", "walkable": true,
+      "walk_minutes": 4, "distance_m": 260, "confidence": "L1",
+      "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "mfs_west_teach", "to": "mfs_west_entry", "walkable": true,
+      "walk_minutes": 4, "distance_m": 260, "confidence": "L1",
+      "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "nh_canteen_e", "to": "nh_bus_stop_1", "walkable": true,
+      "walk_minutes": 7, "distance_m": 480, "confidence": "L1",
+      "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "nh_bus_stop_1", "to": "nh_canteen_e", "walkable": true,
+      "walk_minutes": 7, "distance_m": 480, "confidence": "L1",
+      "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" }
+    },
+    {
+      "from": "nh_bus_stop_1", "to": "mfs_west_entry", "walkable": false,
+      "walk_minutes": 11, "distance_m": 0, "confidence": "L0",
+      "source": { "type": "table", "updated_at": "2026-11-15T00:00:00+08:00" }
+    }
+  ]
+}

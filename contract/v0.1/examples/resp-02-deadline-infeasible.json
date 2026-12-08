@@ -1,0 +1,51 @@
+{
+  "status": "NO_ROUTE",
+  "generated_at": "2026-12-01T07:48:00+08:00",
+  "error": {
+    "code": "DEADLINE_INFEASIBLE",
+    "message": "最快 08:12 到达，将迟到约 12 分钟",
+    "hint": "可考虑提前出发、改用其他交通方式，或调整需要到达的时间"
+  },
+  "fastest_partial": {
+    "journey_id": "j-err-001",
+    "label": "fastest",
+    "summary": {
+      "depart_at": "2026-12-01T07:48:00+08:00",
+      "arrive_at": "2026-12-01T08:12:00+08:00",
+      "total_minutes": 24,
+      "walk_meters": 1900,
+      "walk_minutes": 24,
+      "transfers": 0,
+      "cost_cny": 0
+    },
+    "on_time": {
+      "deadline": "2026-12-01T08:00:00+08:00",
+      "probability": 0,
+      "level": "late",
+      "latest_depart_at": null,
+      "assumptions": ["班车末班已过，仅剩步行方案", "步行耗时按实测中位数"]
+    },
+    "legs": [
+      {
+        "mode": "walk",
+        "from": { "node_id": "nh_canteen_e", "name": "南湖食堂东门" },
+        "to": { "node_id": "mfs_west_teach", "name": "马房山西院教学楼" },
+        "start_at": "2026-12-01T07:48:00+08:00",
+        "end_at": "2026-12-01T08:12:00+08:00",
+        "minutes": 24,
+        "distance_m": 1900,
+        "confidence": "L1",
+        "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" },
+        "notes": "全程步行，经南湖—鉴湖人行通道"
+      }
+    ],
+    "confidence": "L1",
+    "unverified_conditions": []
+  },
+  "data_freshness": {
+    "graph_version": "edges-v1.3",
+    "realtime_available": false,
+    "graph_updated_at": "2026-11-20T10:00:00+08:00"
+  },
+  "warnings": ["该时段无校内班车，结果仅为步行方案"]
+}

@@ -1,0 +1,151 @@
+{
+  "status": "OK",
+  "generated_at": "2026-12-01T07:21:03+08:00",
+  "journeys": [
+    {
+      "journey_id": "j-001",
+      "label": "recommended",
+      "summary": {
+        "depart_at": "2026-12-01T07:32:00+08:00",
+        "arrive_at": "2026-12-01T07:56:00+08:00",
+        "total_minutes": 24,
+        "walk_meters": 740,
+        "walk_minutes": 11,
+        "transfers": 0,
+        "cost_cny": 0
+      },
+      "on_time": {
+        "deadline": "2026-12-01T08:00:00+08:00",
+        "probability": 0.93,
+        "level": "safe",
+        "latest_depart_at": "2026-12-01T07:35:00+08:00",
+        "assumptions": [
+          "步行耗时按团队实测中位数，误差约 ±3 分钟",
+          "叮叮车按校方时刻表，未获得准点率观测，按 0.95 估计",
+          "候车时间按发车间隔均匀分布推算"
+        ]
+      },
+      "legs": [
+        {
+          "mode": "walk",
+          "from": { "node_id": "nh_canteen_e", "name": "南湖食堂东门" },
+          "to": { "node_id": "nh_bus_stop_1", "name": "南湖一号乘车点" },
+          "start_at": "2026-12-01T07:32:00+08:00",
+          "end_at": "2026-12-01T07:39:00+08:00",
+          "minutes": 7,
+          "distance_m": 480,
+          "confidence": "L1",
+          "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" },
+          "notes": "沿宿舍区东侧人行道"
+        },
+        {
+          "mode": "wait",
+          "from": { "node_id": "nh_bus_stop_1", "name": "南湖一号乘车点" },
+          "to": { "node_id": "nh_bus_stop_1", "name": "南湖一号乘车点" },
+          "start_at": "2026-12-01T07:39:00+08:00",
+          "end_at": "2026-12-01T07:41:00+08:00",
+          "minutes": 2,
+          "distance_m": 0,
+          "confidence": "L0",
+          "source": { "type": "table", "updated_at": "2026-11-15T00:00:00+08:00" },
+          "notes": "07:41 发车"
+        },
+        {
+          "mode": "campus_bus",
+          "from": { "node_id": "nh_bus_stop_1", "name": "南湖一号乘车点" },
+          "to": { "node_id": "mfs_west_entry", "name": "马房山西院乘车点" },
+          "start_at": "2026-12-01T07:41:00+08:00",
+          "end_at": "2026-12-01T07:52:00+08:00",
+          "minutes": 11,
+          "distance_m": null,
+          "confidence": "L0",
+          "source": { "type": "table", "updated_at": "2026-11-15T00:00:00+08:00" },
+          "notes": "校方 2026 秋季班线，西院至南湖方向"
+        },
+        {
+          "mode": "walk",
+          "from": { "node_id": "mfs_west_entry", "name": "马房山西院乘车点" },
+          "to": { "node_id": "mfs_west_teach", "name": "马房山西院教学楼" },
+          "start_at": "2026-12-01T07:52:00+08:00",
+          "end_at": "2026-12-01T07:56:00+08:00",
+          "minutes": 4,
+          "distance_m": 260,
+          "confidence": "L1",
+          "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" },
+          "notes": ""
+        }
+      ],
+      "confidence": "L0",
+      "unverified_conditions": []
+    },
+    {
+      "journey_id": "j-002",
+      "label": "least_walk",
+      "summary": {
+        "depart_at": "2026-12-01T07:36:00+08:00",
+        "arrive_at": "2026-12-01T07:53:00+08:00",
+        "total_minutes": 17,
+        "walk_meters": 210,
+        "walk_minutes": 3,
+        "transfers": 0,
+        "cost_cny": 1.0
+      },
+      "on_time": {
+        "deadline": "2026-12-01T08:00:00+08:00",
+        "probability": 0.82,
+        "level": "tight",
+        "latest_depart_at": "2026-12-01T07:38:00+08:00",
+        "assumptions": [
+          "电动车耗时为估算值，未实测",
+          "未确认取车点当时有可用车辆"
+        ]
+      },
+      "legs": [
+        {
+          "mode": "walk",
+          "from": { "node_id": "nh_canteen_e", "name": "南湖食堂东门" },
+          "to": { "node_id": "nh_scooter_dock_2", "name": "南湖电动车停放点" },
+          "start_at": "2026-12-01T07:36:00+08:00",
+          "end_at": "2026-12-01T07:38:00+08:00",
+          "minutes": 2,
+          "distance_m": 140,
+          "confidence": "L1",
+          "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" },
+          "notes": ""
+        },
+        {
+          "mode": "scooter",
+          "from": { "node_id": "nh_scooter_dock_2", "name": "南湖电动车停放点" },
+          "to": { "node_id": "mfs_west_entry", "name": "马房山西院停车区" },
+          "start_at": "2026-12-01T07:38:00+08:00",
+          "end_at": "2026-12-01T07:52:00+08:00",
+          "minutes": 14,
+          "distance_m": null,
+          "confidence": "L0",
+          "source": { "type": "guess", "updated_at": "2026-11-25T00:00:00+08:00" },
+          "notes": "骑行区限校内通道，需在指定停车区还车"
+        },
+        {
+          "mode": "walk",
+          "from": { "node_id": "mfs_west_entry", "name": "马房山西院停车区" },
+          "to": { "node_id": "mfs_west_teach", "name": "马房山西院教学楼" },
+          "start_at": "2026-12-01T07:52:00+08:00",
+          "end_at": "2026-12-01T07:53:00+08:00",
+          "minutes": 1,
+          "distance_m": 70,
+          "confidence": "L1",
+          "source": { "type": "field", "updated_at": "2026-11-20T10:00:00+08:00" },
+          "notes": ""
+        }
+      ],
+      "confidence": "L0",
+      "unverified_conditions": ["取车点是否有可用车辆未实时确认"]
+    }
+  ],
+  "data_freshness": {
+    "graph_version": "edges-v1.3",
+    "realtime_available": false,
+    "graph_updated_at": "2026-11-20T10:00:00+08:00"
+  },
+  "warnings": ["实时车辆数据不可用，以上为估算"]
+}
