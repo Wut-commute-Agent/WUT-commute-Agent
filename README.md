@@ -35,14 +35,14 @@ third_party/ vendored 依赖（nlohmann/json，MIT）
 
 | 路径 | 说明 | 验证状态 |
 | --- | --- | --- |
-| [planner-cpp/](planner-cpp/README.md) | 规划器主体：图模型 + 最短路 + 契约响应 | ⚠️ **未编译**（本机无 C++ 工具链） |
+| [planner-cpp/](planner-cpp/README.md) | 规划器主体：图模型 + 最短路/班车候选 + 准时概率 | ✅ **已编译（g++14）+ 双跑比对通过** |
 | [tools/ref_planner.py](tools/ref_planner.py) | 同协议的 Python 参考实现，兼作 MockPlanner | ✅ 已跑通 5 条样例，输出通过契约校验 |
 | [tools/compare.py](tools/compare.py) | C++ 与参考实现逐字段比对 | 待 C++ 构建后可用 |
 | [data/graph.sample.json](data/graph.sample.json) | 6 节点样例图（含通道与班车边） | 仅供跑通链路，非真实数据 |
 | [scripts/validate_contract.py](scripts/validate_contract.py) | 契约与输出校验 | ✅ 可用 |
 | [tests/cases/](tests/cases/) | 初始 5 条黄金样例 | ✅ |
 
-**装 C++ 工具链是当前的阻塞项**：`pwsh planner-cpp/build.ps1` 会打印安装指引。
+**工具链已就绪**：本机 Code::Blocks 自带完整 MinGW（g++ 14.2 / cmake 3.31 / ninja / gdb），已加入用户 PATH；`pwsh planner-cpp/build.ps1` 一条命令即可构建。
 
 ## 三个先决问题（未回答前不要开工）
 

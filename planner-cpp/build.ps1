@@ -10,6 +10,15 @@ $build = Join-Path $here 'build'
 
 $cmake = Get-Command cmake -ErrorAction SilentlyContinue
 if (-not $cmake) {
+    # 本机 Code::Blocks 自带 MinGW（g++/cmake/ninja），优先捡现成的
+    $mingwBin = 'C:\Program Files\CodeBlocks\MinGW\bin'
+    if (Test-Path (Join-Path $mingwBin 'cmake.exe')) {
+        $env:PATH = $mingwBin + ';' + $env:PATH
+        $cmake = Get-Command cmake -ErrorAction SilentlyContinue
+        Write-Host "使用 Code::Blocks 自带的 MinGW 工具链: $mingwBin"
+    }
+}
+if (-not $cmake) {
     Write-Host '找不到 cmake —— 这台机器还没有 C++ 工具链。' -ForegroundColor Red
     Write-Host ''
     Write-Host '任选一种安装（装完重开终端）：'

@@ -15,27 +15,23 @@ stderr  → 人类看的日志
 
 **输出永远是合法 JSON**，即使出错。调用方按 `status` 字段判断，不要依赖退出码。
 
-## ⚠️ 当前验证状态
+## ✅ 验证状态（2026-12-08）
 
-- 源码：**未在本机编译过**。这台机器没有 C++ 编译器（见 `build.ps1` 里的安装指引）。
-- 逻辑：Python 参考实现（`tools/ref_planner.py`）已跑通并通过契约校验，
-  本目录的 C++ 代码是它的逐行移植。**但移植本身未经编译验证。**
-- 因此：第一次构建时如果报错，先修编译问题，再用 `tools/compare.py` 确认两侧一致。
+- **已编译**：MinGW-w64 g++ 14.2（C++17），零警告零错误，`planner-cpp/build/planner_cli.exe`。
+- **已交叉验证**：`python tools/compare.py` —— C++ 与 Python 参考实现对 5 条黄金样例**逐字段一致**（忽略时间字段）。
+- 概率模型有 9 条单元测试锁死（`python -m unittest discover -s tools -p 'test_*.py'`）。
 
 ## 构建
 
+本机已有完整 MinGW 工具链（Code::Blocks 自带，g++14 / cmake 3.31 / ninja / gdb），已加入用户 PATH：
+
 ```powershell
-pwsh planner-cpp/build.ps1
-```
-
-或手动：
-
-```bash
-cmake -S planner-cpp -B planner-cpp/build -DCMAKE_BUILD_TYPE=Release
+pwsh planner-cpp/build.ps1          # 或手动：
+cmake -S planner-cpp -B planner-cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build planner-cpp/build
 ```
 
-依赖：CMake ≥ 3.16、C++17 编译器。第三方只有 `third_party/nlohmann/json.hpp`（MIT，已 vendored，不需要联网）。
+没有 MinGW 的机器上（Docker 已内置 gcc 13），Dockerfile 可以兜底。MSVC 也能编（CMakeLists 保留了 `/utf-8` 分支），但需要先装 VS Build Tools。
 
 ## 运行
 
