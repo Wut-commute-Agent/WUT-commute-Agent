@@ -1,5 +1,0 @@
-# 智能体层依赖。规则解析/命令行不需要任何第三方库；
-# 只有 service.py（FastAPI）需要下面这几个。
-fastapi>=0.110
-uvicorn[standard]>=0.29
-pydantic>=2.6
