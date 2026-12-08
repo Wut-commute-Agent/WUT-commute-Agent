@@ -1,6 +1,6 @@
 {
-  "origin": { "node_id": "nh_canteen_e", "name": "南湖食堂东门" },
-  "destination": { "node_id": "mfs_west_teach", "name": "马房山西院教学楼" },
+  "origin": { "node_id": "jh_main", "name": "鉴湖主楼" },
+  "destination": { "node_id": "nh_bohu_zhu", "name": "博学主楼（新1）" },
   "time": { "mode": "depart_now", "value": null },
   "preferences": [],
   "options": { "max_candidates": 5, "allow_unverified": false }

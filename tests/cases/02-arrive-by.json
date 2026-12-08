@@ -1,6 +1,6 @@
 {
-  "origin": { "node_id": "nh_bus_stop_1", "name": "南湖一号乘车点" },
-  "destination": { "node_id": "mfs_west_teach", "name": "马房山西院教学楼" },
+  "origin": { "node_id": "jh_main", "name": "鉴湖主楼" },
+  "destination": { "node_id": "nh_bohu_zhu", "name": "博学主楼（新1）" },
   "time": { "mode": "arrive_by", "value": "2027-06-01T08:00:00+08:00" },
   "preferences": [],
   "options": { "max_candidates": 5, "allow_unverified": false }

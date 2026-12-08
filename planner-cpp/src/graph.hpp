@@ -1,7 +1,9 @@
 #pragma once
 // 图模型与加载。第一阶段用 JSON 文件 + 内存，不引数据库。
+// v0.2 新增：walk_p90（不确定性）、班车字段（departures/ride/board/mode_hint）。
 
 #include <cstddef>
+#include <cstdio>
 #include <fstream>
 #include <string>
 #include <unordered_map>
@@ -23,11 +25,17 @@ struct Edge {
     std::string from;
     std::string to;
     bool walkable = false;
-    int minutes = 0;
+    int minutes = 0;        // walk_minutes（乘车边上是骑行/乘车的参考时长）
+    int p90_minutes = 0;    // walk_p90_minutes，不确定性用
     double distance_m = 0.0;
     std::string confidence = "L-1";
     std::string source_type = "guess";
     std::string source_updated_at;
+    std::string mode_hint;  // "" | "campus_bus" | "scooter"
+    int ride_minutes = 0;
+    int board_buffer = 0;   // 上车缓冲（分钟）
+    std::vector<int> departures;  // 班次，当日分钟数
+    std::string note;
 };
 
 struct Graph {
@@ -93,8 +101,22 @@ inline bool load_graph(const std::string& path, Graph& g, std::string& err) {
         edge.to = e.value("to", std::string());
         edge.walkable = e.value("walkable", false);
         edge.minutes = e.value("walk_minutes", 0);
+        edge.p90_minutes = e.value("walk_p90_minutes", edge.minutes);
         edge.distance_m = e.value("distance_m", 0.0);
         edge.confidence = e.value("confidence", std::string("L-1"));
+        edge.mode_hint = e.value("mode_hint", std::string());
+        edge.ride_minutes = e.value("ride_minutes", 0);
+        edge.board_buffer = e.value("board_buffer_minutes", 3);
+        edge.note = e.value("note", std::string());
+        if (e.contains("departures") && e.at("departures").is_array()) {
+            for (const auto& s : e.at("departures")) {
+                if (!s.is_string()) continue;
+                int h = 0, m = 0;
+                if (std::sscanf(s.get<std::string>().c_str(), "%d:%d", &h, &m) == 2) {
+                    edge.departures.push_back(h * 60 + m);
+                }
+            }
+        }
         if (e.contains("source") && e.at("source").is_object()) {
             const auto& src = e.at("source");
             edge.source_type = src.value("type", std::string("guess"));

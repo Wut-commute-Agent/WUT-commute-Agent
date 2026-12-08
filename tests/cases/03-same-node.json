@@ -1,5 +1,5 @@
 {
-  "origin": { "node_id": "nh_canteen_e", "name": "南湖食堂东门" },
-  "destination": { "node_id": "nh_canteen_e", "name": "南湖食堂东门" },
+  "origin": { "node_id": "jh_main", "name": "鉴湖主楼" },
+  "destination": { "node_id": "jh_main", "name": "鉴湖主楼" },
   "time": { "mode": "depart_now", "value": null }
 }

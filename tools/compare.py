@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REF = ROOT / "tools" / "ref_planner.py"
-GRAPH = ROOT / "data" / "graph.sample.json"
+GRAPH = ROOT / "data" / "graph.jianhu-bohu.json"
 CASES = ROOT / "tests" / "cases"
 
 # 这些字段随"现在几点"变化，两边不可能一致，比较时跳过。
