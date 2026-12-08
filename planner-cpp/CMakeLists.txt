@@ -25,4 +25,9 @@ if(MSVC)
   target_compile_options(planner_cli PRIVATE /W4 /utf-8)
 else()
   target_compile_options(planner_cli PRIVATE -Wall -Wextra -Wpedantic)
+  if(MINGW)
+    # 静态链接运行时库：让 planner_cli.exe 不依赖 MinGW 的 DLL，
+    # 后端用 ProcessBuilder 调它时不需要配置 PATH
+    target_link_options(planner_cli PRIVATE -static -static-libgcc -static-libstdc++)
+  endif()
 endif()

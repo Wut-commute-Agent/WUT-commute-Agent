@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("rp", ROOT / "tools" / "ref_planner.py")
+spec = importlib.util.spec_from_file_location("planner_reference", ROOT / "tools" / "planner_reference.py")
 rp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rp)  # type: ignore[attr-defined]
 

@@ -1,57 +1,110 @@
-# WUT 通勤智能体（武汉理工出行智能体）
+# WUT 通勤智能体（武汉理工大学出行智能体）
 
-帮武汉理工大学学生规划跨校区出行路线的工具。核心差异化：**商业地图不知道的校内通路**（地下通道、校内捷径、班车、骑行规则）。
+给武理学生规划跨校区路线。核心竞争力：**商业地图没有的校内通路**（地下通道、叮叮车班次、禁骑规则），以及一个直击痛点的答案——**「8 点前到，我最晚几点必须出发」**。
 
-> 本仓库当前处于「共识会前」阶段。除 `docs/01` 的判断外，所有技术文件都是**提案，未冻结**。
+> 仓库当前只包含**算法（C++）与智能体（Python）**两个岗位的代码。前后端由团队其他成员开发，本仓库提供它们接入所需的全部契约与调用示例。
+
+## 30 秒跑起来
+
+```powershell
+# 1. 构建 C++ 规划器（本机已装好 MinGW：g++14 / cmake / ninja）
+pwsh planner-cpp/build.ps1
+
+# 2. 不起服务，直接问一句话（命令行全链路）
+python -m agent.cli "从鉴湖主楼到博学主楼，八点前到"
+
+# 3. 或起 HTTP 服务给后端调
+pip install -r agent/requirements.txt
+uvicorn agent.web_service:app --port 8000
+```
+
+实际输出：
+
+```
+建议 07:38 出发：步行 6 分钟到地下通道北口（鉴湖侧），步行 3 分钟到地下通道南口（南院侧），
+步行 5 分钟到博学主楼（新1）。全程约 14 分钟，07:52 到，步行约 901 米。
+按时刻表能赶上，最晚 07:38 出发。
+```
+
+## 目录：每个文件夹是干什么的
+
+| 目录 | 是什么 | 谁主要用它 |
+| --- | --- | --- |
+| [`planner-cpp/`](planner-cpp/README.md) | **C++ 路线规划器**（可执行文件 `planner_cli`，stdin 收 JSON → stdout 出 JSON） | 后端（进程调用）、算法岗 |
+| [`agent/`](agent/README.md) | **Python 智能体服务**：自然语言解析 → 调规划器 → 渲染成话，暴露 FastAPI | 后端（HTTP 调用） |
+| [`contract/v0.1/`](contract/v0.1/README.md) | **接口契约**：请求/响应 JSON Schema + 样例，三方唯一的对接依据 | 后端 + 前端 + 算法 |
+| [`data/`](data/graph.jianhu-bohu.json) | **图数据**：节点、边、班次（当前为估算值，标 L0 待实测） | 数据采集、算法岗 |
+| [`tools/`](tools/) | 验证工具：参考实现、双跑一致性校验、场景演示 | 算法岗 |
+| [`tests/cases/`](tests/cases/) | 黄金样例：输入 → 期望输出 | 算法岗、CI |
+| [`docs/`](docs/) | 设计文档（算法、ADL、事实核查） | 全员 |
+| [`scripts/validate_contract.py`](scripts/validate_contract.py) | 契约与输出校验 | 开发 |
+| [`third_party/`](third_party/nlohmann/LICENSE.MIT) | 第三方依赖（nlohmann/json，MIT） | — |
+
+## 给后端开发者（Java）
+
+两种调用方式，推荐 A：
+
+**方式 A：HTTP 调智能体服务（推荐，不用管 C++）**
+
+```bash
+curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" \
+  -d '{"text":"从鉴湖主楼到博学主楼，八点前到"}'
+```
+
+四个端点：`/health`（探活）`/nlu/parse`（只解析）`/plan`（只规划）`/chat`（全链路）。详见 [`agent/README.md`](agent/README.md)。
+
+**方式 B：直接调 C++ CLI（进程调用，示例）**
+
+```java
+// Spring Boot 里这样调（把 JSON 写进 stdin，读 stdout）
+ProcessBuilder pb = new ProcessBuilder(
+    "planner-cpp/build/planner_cli.exe",
+    "data/graph.jianhu-bohu.json");
+Process p = pb.start();
+p.getOutputStream().write(requestJson.getBytes(StandardCharsets.UTF_8));
+p.getOutputStream().close();
+String response = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+// response 就是符合 contract/v0.1/response.schema.json 的 JSON
+```
+
+**约定**：永远输出合法 JSON（出错也输出 `status + error`），退出码 0=业务结果（含 NO_ROUTE）、2=请求非法、3=内部错误。时间一律 `+08:00` 绝对时间，相对时间（"十分钟后"）由智能体层解析，后端不用管。
+
+## 给前端开发者
+
+你不需要知道 C++。拿到的是这些 JSON：
+
+- 请求结构：见 [`contract/v0.1/request.schema.json`](contract/v0.1/request.schema.json) 和 [req 样例](contract/v0.1/examples/req-01-arrive-by.json)
+- 响应结构：见 [`contract/v0.1/response.schema.json`](contract/v0.1/response.schema.json) 和 [成功样例](contract/v0.1/examples/resp-01-arrive-by.json)、[迟到样例](contract/v0.1/examples/resp-02-deadline-infeasible.json)
+
+要点：
+
+- `journeys[]` 的顺序就是推荐顺序，**前端不要自己重排**；
+- 每条路线带 `on_time.level`（safe/tight/late）和 `latest_depart_at`（最晚几点必须出发）——这是产品核心，记得突出展示；
+- 每一段 `legs[]` 带 `confidence`（L3 实时 ~ L-1 未知）和 `source.updated_at`——界面要显示「数据是哪来的、多新」；
+- 时间字段都是 `+08:00` 绝对时间；`cost_cny` 未知时是 `null` 不是 0；
+- 错误统一看 `status` + `error.code`，枚举见契约。
+
+## 测试与验证（一键）
+
+```powershell
+python -m unittest discover -s agent/tests -v        # 智能体：自然语言解析
+python -m unittest discover -s tools -p 'test_*.py' -v  # 算法：概率模型
+python tools/verify_planner_consistency.py --exe planner-cpp/build/planner_cli.exe  # C++ vs 参考实现逐字段比对
+python scripts/validate_contract.py                   # 契约与样例校验
+```
+
+当前全部通过：C++ 编译零警告，5/5 黄金样例双跑一致。
+
+## 当前状态与限制（诚实声明）
+
+- 图数据是**公开资料推算的估算值（L0）**，未经实地实测；实测后升 L1；
+- 叮叮车班次是**占位假设**（每 15 分钟一班），核实后替换 `data/graph.jianhu-bohu.json` 里的 `departures` 即可；
+- 无实时车辆数据，结论基于时刻表 + 实测耗时；`data_freshness.realtime_available` 会告诉前端；
+- 查询只支持 24 小时内的时刻；小塔（电单车）暂未进候选（通道内禁骑，这条 OD 上不占优）。
 
 ## 文档索引
 
-| 文件 | 用途 | 面向 |
-| --- | --- | --- |
-| [docs/01-会议问题解决方案.md](docs/01-会议问题解决方案.md) | 逐条回答团队共识会 35 个问题，标注状态、负责人、风险 | 全员／会议 |
-| [docs/02-算法与智能体设计-v0.1.md](docs/02-算法与智能体设计-v0.1.md) | 图模型、求解算法、准时概率、LLM 边界、交付物、测试 | 算法／后端／大模型 |
-| [docs/03-事实核查与合规清单.md](docs/03-事实核查与合规清单.md) | 小程序主体、地图 API、校区与通道、合规红线 + 仍需核实清单 | 全员（**会前必读**） |
-| [docs/04-协作约定与开源复用规则.md](docs/04-协作约定与开源复用规则.md) | 开源优先的执行规则、License 红线、候选清单、登记表 | 算法／开发（**长期有效**） |
-| [docs/05-ADR-001-规划器语言选型.md](docs/05-ADR-001-规划器语言选型.md) | 用 C++ 还是 Java：四个方案、代价、必须配的三件事 | 算法负责人（**待你决策**） |
-| [contract/v0.1/](contract/v0.1/) | 请求／响应 JSON Schema 与样例（接口唯一真源） | 前端／后端／算法 |
-| [contract/CHANGELOG.md](contract/CHANGELOG.md) | 契约变更记录 | 全员 |
-
-## 目录约定
-
-```
-planner-cpp/ 规划器（C++17，独立 CLI，stdin/stdout 传 JSON）—— 已决定，见 ADR-001
-backend/     Spring Boot（Java 17）—— 唯一的时间解析点、调规划器、对外 API
-frontend/    uni-app（Vue3）—— 小程序 + H5 一套代码
-ml/          FastAPI —— 只做 NLU 与文案渲染，无状态
-data/        节点、边、班次、别名表（YAML/JSON，第一阶段不引数据库）
-contract/    接口契约（schema + 样例），唯一真源
-tools/       ref_planner.py（参考实现/Mock）、compare.py（双跑比对）
-tests/       黄金样例
-docs/        设计与会议文档
-third_party/ vendored 依赖（nlohmann/json，MIT）
-```
-
-## 现有代码
-
-| 路径 | 说明 | 验证状态 |
-| --- | --- | --- |
-| [planner-cpp/](planner-cpp/README.md) | 规划器主体：图模型 + 最短路/班车候选 + 准时概率 | ✅ **已编译（g++14）+ 双跑比对通过** |
-| [tools/ref_planner.py](tools/ref_planner.py) | 同协议的 Python 参考实现，兼作 MockPlanner | ✅ 已跑通 5 条样例，输出通过契约校验 |
-| [tools/compare.py](tools/compare.py) | C++ 与参考实现逐字段比对 | 待 C++ 构建后可用 |
-| [data/graph.sample.json](data/graph.sample.json) | 6 节点样例图（含通道与班车边） | 仅供跑通链路，非真实数据 |
-| [scripts/validate_contract.py](scripts/validate_contract.py) | 契约与输出校验 | ✅ 可用 |
-| [tests/cases/](tests/cases/) | 初始 5 条黄金样例 | ✅ |
-
-**工具链已就绪**：本机 Code::Blocks 自带完整 MinGW（g++ 14.2 / cmake 3.31 / ninja / gdb），已加入用户 PATH；`pwsh planner-cpp/build.ps1` 一条命令即可构建。
-
-## 三个先决问题（未回答前不要开工）
-
-1. 赛事截止时间与提交材料清单是什么？
-2. 现在已有代码／数据到什么程度（文档提到「后端 v0.2 接口草案」，是纸面还是代码）？
-3. 数据：40 余节点、200 余班次是**已有清单**还是**计划规模**？
-
-已核实、不必再争的三条（细节见 [docs/03](docs/03-事实核查与合规清单.md)）：
-
-- 个人主体小程序没有「交通服务」类目 → 需要学校主体，或按工具类目 + H5 兜底；
-- 高德 API 未认证配额为 0，公开运营需商用授权 → 不把地图 SDK 当依赖；
-- 鉴湖是南湖校区北院；**鉴湖—西院新通道是机动车道，行人暂不能走** → 开场案例需实地复核。
+- [docs/06-算法设计-鉴湖主楼到博学主楼.md](docs/06-算法设计-鉴湖主楼到博学主楼.md) —— 当前 OD 的完整算法设计
+- [docs/02-算法与智能体设计-v0.1.md](docs/02-算法与智能体设计-v0.1.md) —— 通用图模型、准时概率模型、LLM 边界
+- [docs/03-事实核查与合规清单.md](docs/03-事实核查与合规清单.md) —— 校区事实、小程序类目、地图 API、合规红线
+- [docs/05-ADR-001-规划器语言选型.md](docs/05-ADR-001-规划器语言选型.md) —— 为什么规划器用 C++

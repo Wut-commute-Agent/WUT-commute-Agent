@@ -18,20 +18,27 @@ stderr  → 人类看的日志
 ## ✅ 验证状态（2026-12-08）
 
 - **已编译**：MinGW-w64 g++ 14.2（C++17），零警告零错误，`planner-cpp/build/planner_cli.exe`。
-- **已交叉验证**：`python tools/compare.py` —— C++ 与 Python 参考实现对 5 条黄金样例**逐字段一致**（忽略时间字段）。
+- **已交叉验证**：`python tools/verify_planner_consistency.py` —— C++ 与 Python 参考实现对 5 条黄金样例**逐字段一致**（忽略时间字段）。
 - 概率模型有 9 条单元测试锁死（`python -m unittest discover -s tools -p 'test_*.py'`）。
 
 ## 构建
 
-本机已有完整 MinGW 工具链（Code::Blocks 自带，g++14 / cmake 3.31 / ninja / gdb），已加入用户 PATH：
+一条命令（自动把源码暂存到临时目录编译——中文路径下 Ninja/make 会报错——再拷回，并静态链接成**不依赖 MinGW DLL** 的独立 exe）：
 
 ```powershell
-pwsh planner-cpp/build.ps1          # 或手动：
+pwsh planner-cpp/build.ps1
+# 老终端（Windows PowerShell 5.1）或策略受限时：
+powershell -ExecutionPolicy Bypass -File planner-cpp/build.ps1
+```
+
+或手动（纯 ASCII 路径下）：
+
+```bash
 cmake -S planner-cpp -B planner-cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build planner-cpp/build
 ```
 
-没有 MinGW 的机器上（Docker 已内置 gcc 13），Dockerfile 可以兜底。MSVC 也能编（CMakeLists 保留了 `/utf-8` 分支），但需要先装 VS Build Tools。
+依赖：CMake ≥ 3.16、C++17 编译器（本机 Code::Blocks 自带 MinGW 即可，MSVC 也行）。第三方只有 `third_party/nlohmann/json.hpp`（MIT，已 vendored，不需要联网）。
 
 ## 运行
 
@@ -49,7 +56,7 @@ Get-Content tests\cases\01-depart-now.json -Raw -Encoding UTF8 | .\planner-cpp\b
 ## 一致性验证
 
 ```bash
-python tools/compare.py --exe planner-cpp/build/planner_cli.exe
+python tools/verify_planner_consistency.py --exe planner-cpp/build/planner_cli.exe
 ```
 
 同一批输入分别喂给 C++ 和 Python 参考实现，忽略时间类字段后逐字段比对。

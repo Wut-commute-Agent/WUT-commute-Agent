@@ -14,7 +14,7 @@
 #include "time_util.hpp"
 
 // v0.2：候选枚举（纯步行 + 叮叮车）+ 解析准时概率模型（设计文档 §5.2）。
-// 与 tools/ref_planner.py 保持同一份语义，用 tools/compare.py 逐字段比对。
+// 与 tools/planner_reference.py 保持同一份语义，用 tools/verify_planner_consistency.py 逐字段比对。
 
 namespace wut {
 namespace {
