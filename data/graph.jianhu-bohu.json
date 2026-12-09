@@ -1,154 +1,571 @@
 {
-  "version": "jianhu-bohu-v0.1",
-  "updated_at": "2026-12-08T00:00:00+08:00",
+  "version": "jianhu-bohu-v0.2",
+  "updated_at": "2026-12-09T08:30:00+08:00",
   "_comment": [
-    "目标 OD：鉴湖主楼 → 南湖博学主楼（新一教学楼）。",
-    "⚠️ 除地下通道长度（公开报道约 141 米）外，其余距离与耗时均为公开资料推算的估算值，",
-    "   尚未实地实测，因此 confidence 一律标 L0（不是 L1）。实测后用 scripts 回填。",
-    "边是有向的，双向各一条。walkable=false 的边目前规划器会跳过，留给 M4 的多方式搜索。"
+    "目标 OD：鉴湖主楼（爱特楼）→ 南湖博学主楼（新一教学楼）。",
+    "叮叮车线路与班次依据《武理出行-叮叮车最新运营方案》（微信公众号 2026-12）整理，来源见 docs/07。",
+    "鉴湖线：去行 鉴湖站→博学东楼站；回行 博学东楼站→爱特楼站→鉴湖站；07:20-21:20，非上下课时段 10 分钟一班。",
+    "⚠️ 步行距离/耗时、乘车时长仍为估算（未实测），confidence 标 L0；勿当实测数据用。",
+    "边是有向的，双向各一条。"
   ],
   "nodes": [
-    { "id": "jh_main", "name": "鉴湖主楼", "aka": "爱特楼（IT楼/鉴主教学楼）", "type": "building" },
-    { "id": "jh_dingding_stop", "name": "叮叮车·爱特楼站", "type": "stop" },
-    { "id": "jh_xiaota_dock", "name": "小塔·鉴湖停放点", "type": "dock" },
-    { "id": "jh_tunnel_n", "name": "地下通道北口（鉴湖侧）", "type": "gate" },
-    { "id": "jh_tunnel_s", "name": "地下通道南口（南院侧）", "type": "gate" },
-    { "id": "nh_bohu_zhu", "name": "博学主楼（新1）", "type": "building" },
-    { "id": "nh_bohu_e", "name": "博学东楼（新2）", "type": "building" },
-    { "id": "nh_bohu_w", "name": "博学西楼（新3）", "type": "building" },
-    { "id": "nh_dingding_stop", "name": "叮叮车·博学楼站", "type": "stop" },
-    { "id": "nh_xiaota_dock", "name": "小塔·博学楼停放点", "type": "dock" }
+    {
+      "id": "jh_main",
+      "name": "鉴湖主楼",
+      "aka": "爱特楼（IT楼/鉴主教学楼）",
+      "type": "building"
+    },
+    {
+      "id": "jh_dingding_stop",
+      "name": "叮叮车·鉴湖站",
+      "type": "stop"
+    },
+    {
+      "id": "jh_xiaota_dock",
+      "name": "小塔·鉴湖停放点",
+      "type": "dock"
+    },
+    {
+      "id": "jh_tunnel_n",
+      "name": "地下通道北口（鉴湖侧）",
+      "type": "gate"
+    },
+    {
+      "id": "jh_tunnel_s",
+      "name": "地下通道南口（南院侧）",
+      "type": "gate"
+    },
+    {
+      "id": "nh_bohu_zhu",
+      "name": "博学主楼（新1）",
+      "type": "building"
+    },
+    {
+      "id": "nh_bohu_e",
+      "name": "博学东楼（新2）",
+      "type": "building"
+    },
+    {
+      "id": "nh_bohu_w",
+      "name": "博学西楼（新3）",
+      "type": "building"
+    },
+    {
+      "id": "nh_dingding_stop",
+      "name": "叮叮车·博学东楼站",
+      "type": "stop"
+    },
+    {
+      "id": "nh_xiaota_dock",
+      "name": "小塔·博学楼停放点",
+      "type": "dock"
+    },
+    {
+      "id": "jh_aite_stop",
+      "name": "叮叮车·爱特楼站",
+      "type": "stop"
+    }
   ],
   "edges": [
     {
-      "from": "jh_main", "to": "jh_tunnel_n", "walkable": true,
-      "walk_minutes": 6, "walk_p90_minutes": 8, "distance_m": 420,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_main",
+      "to": "jh_tunnel_n",
+      "walkable": true,
+      "walk_minutes": 6,
+      "walk_p90_minutes": 8,
+      "distance_m": 420,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "jh_tunnel_n", "to": "jh_main", "walkable": true,
-      "walk_minutes": 6, "walk_p90_minutes": 8, "distance_m": 420,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_tunnel_n",
+      "to": "jh_main",
+      "walkable": true,
+      "walk_minutes": 6,
+      "walk_p90_minutes": 8,
+      "distance_m": 420,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "jh_tunnel_n", "to": "jh_tunnel_s", "walkable": true,
-      "walk_minutes": 3, "walk_p90_minutes": 4, "distance_m": 141,
-      "confidence": "L0", "note": "公开报道：人行通道约 141 米；步行耗时按 1.2 m/s 估算",
-      "source": { "type": "official", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_tunnel_n",
+      "to": "jh_tunnel_s",
+      "walkable": true,
+      "walk_minutes": 3,
+      "walk_p90_minutes": 4,
+      "distance_m": 141,
+      "confidence": "L0",
+      "note": "公开报道：人行通道约 141 米；步行耗时按 1.2 m/s 估算",
+      "source": {
+        "type": "official",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "jh_tunnel_s", "to": "jh_tunnel_n", "walkable": true,
-      "walk_minutes": 3, "walk_p90_minutes": 4, "distance_m": 141,
-      "confidence": "L0", "note": "公开报道：人行通道约 141 米",
-      "source": { "type": "official", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_tunnel_s",
+      "to": "jh_tunnel_n",
+      "walkable": true,
+      "walk_minutes": 3,
+      "walk_p90_minutes": 4,
+      "distance_m": 141,
+      "confidence": "L0",
+      "note": "公开报道：人行通道约 141 米",
+      "source": {
+        "type": "official",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "jh_tunnel_s", "to": "nh_bohu_zhu", "walkable": true,
-      "walk_minutes": 5, "walk_p90_minutes": 7, "distance_m": 340,
-      "confidence": "L0", "note": "估算，待实测；通道南口位于南院东北侧",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_tunnel_s",
+      "to": "nh_bohu_zhu",
+      "walkable": true,
+      "walk_minutes": 5,
+      "walk_p90_minutes": 7,
+      "distance_m": 340,
+      "confidence": "L0",
+      "note": "估算，待实测；通道南口位于南院东北侧",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_bohu_zhu", "to": "jh_tunnel_s", "walkable": true,
-      "walk_minutes": 5, "walk_p90_minutes": 7, "distance_m": 340,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_bohu_zhu",
+      "to": "jh_tunnel_s",
+      "walkable": true,
+      "walk_minutes": 5,
+      "walk_p90_minutes": 7,
+      "distance_m": 340,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_bohu_zhu", "to": "nh_bohu_e", "walkable": true,
-      "walk_minutes": 3, "walk_p90_minutes": 4, "distance_m": 200,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_bohu_zhu",
+      "to": "nh_bohu_e",
+      "walkable": true,
+      "walk_minutes": 3,
+      "walk_p90_minutes": 4,
+      "distance_m": 200,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_bohu_e", "to": "nh_bohu_zhu", "walkable": true,
-      "walk_minutes": 3, "walk_p90_minutes": 4, "distance_m": 200,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_bohu_e",
+      "to": "nh_bohu_zhu",
+      "walkable": true,
+      "walk_minutes": 3,
+      "walk_p90_minutes": 4,
+      "distance_m": 200,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_bohu_zhu", "to": "nh_bohu_w", "walkable": true,
-      "walk_minutes": 3, "walk_p90_minutes": 4, "distance_m": 200,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_bohu_zhu",
+      "to": "nh_bohu_w",
+      "walkable": true,
+      "walk_minutes": 3,
+      "walk_p90_minutes": 4,
+      "distance_m": 200,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_bohu_w", "to": "nh_bohu_zhu", "walkable": true,
-      "walk_minutes": 3, "walk_p90_minutes": 4, "distance_m": 200,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_bohu_w",
+      "to": "nh_bohu_zhu",
+      "walkable": true,
+      "walk_minutes": 3,
+      "walk_p90_minutes": 4,
+      "distance_m": 200,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "jh_main", "to": "jh_dingding_stop", "walkable": true,
-      "walk_minutes": 4, "walk_p90_minutes": 6, "distance_m": 280,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_main",
+      "to": "jh_dingding_stop",
+      "walkable": true,
+      "walk_minutes": 4,
+      "walk_p90_minutes": 6,
+      "distance_m": 280,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "jh_dingding_stop", "to": "jh_main", "walkable": true,
-      "walk_minutes": 4, "walk_p90_minutes": 6, "distance_m": 280,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_dingding_stop",
+      "to": "jh_main",
+      "walkable": true,
+      "walk_minutes": 4,
+      "walk_p90_minutes": 6,
+      "distance_m": 280,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "jh_main", "to": "jh_xiaota_dock", "walkable": true,
-      "walk_minutes": 2, "walk_p90_minutes": 3, "distance_m": 130,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_main",
+      "to": "jh_xiaota_dock",
+      "walkable": true,
+      "walk_minutes": 2,
+      "walk_p90_minutes": 3,
+      "distance_m": 130,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "jh_xiaota_dock", "to": "jh_main", "walkable": true,
-      "walk_minutes": 2, "walk_p90_minutes": 3, "distance_m": 130,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_xiaota_dock",
+      "to": "jh_main",
+      "walkable": true,
+      "walk_minutes": 2,
+      "walk_p90_minutes": 3,
+      "distance_m": 130,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_dingding_stop", "to": "nh_bohu_zhu", "walkable": true,
-      "walk_minutes": 2, "walk_p90_minutes": 3, "distance_m": 120,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_xiaota_dock",
+      "to": "nh_bohu_zhu",
+      "walkable": true,
+      "walk_minutes": 2,
+      "walk_p90_minutes": 3,
+      "distance_m": 130,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_bohu_zhu", "to": "nh_dingding_stop", "walkable": true,
-      "walk_minutes": 2, "walk_p90_minutes": 3, "distance_m": 120,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_bohu_zhu",
+      "to": "nh_xiaota_dock",
+      "walkable": true,
+      "walk_minutes": 2,
+      "walk_p90_minutes": 3,
+      "distance_m": 130,
+      "confidence": "L0",
+      "note": "估算，待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_xiaota_dock", "to": "nh_bohu_zhu", "walkable": true,
-      "walk_minutes": 2, "walk_p90_minutes": 3, "distance_m": 130,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_xiaota_dock",
+      "to": "nh_xiaota_dock",
+      "walkable": false,
+      "walk_minutes": 7,
+      "distance_m": 0,
+      "mode_hint": "scooter",
+      "confidence": "L0",
+      "note": "小塔骑行段；通道内需推行、禁骑冲坡；南湖校区小塔车源较少（以美团单车为主），待实测",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-08T00:00:00+08:00"
+      }
     },
     {
-      "from": "nh_bohu_zhu", "to": "nh_xiaota_dock", "walkable": true,
-      "walk_minutes": 2, "walk_p90_minutes": 3, "distance_m": 130,
-      "confidence": "L0", "note": "估算，待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_main",
+      "to": "jh_aite_stop",
+      "walkable": true,
+      "walk_minutes": 1,
+      "walk_p90_minutes": 2,
+      "distance_m": 60,
+      "confidence": "L0",
+      "note": "叮叮车回行「爱特楼站」就在鉴湖主楼旁，估 1 分钟",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-09T08:30:00+08:00"
+      }
     },
     {
-      "from": "jh_dingding_stop", "to": "nh_dingding_stop", "walkable": false,
-      "walk_minutes": 8, "distance_m": 0, "mode_hint": "campus_bus",
-      "ride_minutes": 8, "board_buffer_minutes": 3,
-      "departures": ["07:30", "07:45", "08:00", "08:15", "12:00", "12:15", "13:30", "13:45", "17:30", "17:45", "18:00", "18:15"],
-      "confidence": "L0", "note": "叮叮车乘车段；班次为占位假设（每15分钟一班），保卫处公告仅知班线经停爱特楼，实际班次待核实",
-      "source": { "type": "official", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "jh_aite_stop",
+      "to": "jh_main",
+      "walkable": true,
+      "walk_minutes": 1,
+      "walk_p90_minutes": 2,
+      "distance_m": 60,
+      "confidence": "L0",
+      "note": "同上",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-09T08:30:00+08:00"
+      }
     },
     {
-      "from": "nh_dingding_stop", "to": "jh_dingding_stop", "walkable": false,
-      "walk_minutes": 8, "distance_m": 0, "mode_hint": "campus_bus",
-      "ride_minutes": 8, "board_buffer_minutes": 3,
-      "departures": ["07:35", "07:50", "08:05", "08:20", "12:05", "12:20", "13:35", "13:50", "17:35", "17:50", "18:05", "18:20"],
-      "confidence": "L0", "note": "叮叮车乘车段；班次为占位假设（每15分钟一班），实际班次待核实",
-      "source": { "type": "official", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_dingding_stop",
+      "to": "nh_bohu_e",
+      "walkable": true,
+      "walk_minutes": 2,
+      "walk_p90_minutes": 3,
+      "distance_m": 120,
+      "confidence": "L0",
+      "note": "叮叮车「博学东楼站」在博学东楼下，估 2 分钟",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-09T08:30:00+08:00"
+      }
     },
     {
-      "from": "jh_xiaota_dock", "to": "nh_xiaota_dock", "walkable": false,
-      "walk_minutes": 7, "distance_m": 0, "mode_hint": "scooter",
-      "confidence": "L0", "note": "小塔骑行段；通道内需推行、禁骑冲坡；南湖校区小塔车源较少（以美团单车为主），待实测",
-      "source": { "type": "guess", "updated_at": "2026-12-08T00:00:00+08:00" }
+      "from": "nh_bohu_e",
+      "to": "nh_dingding_stop",
+      "walkable": true,
+      "walk_minutes": 2,
+      "walk_p90_minutes": 3,
+      "distance_m": 120,
+      "confidence": "L0",
+      "note": "同上",
+      "source": {
+        "type": "guess",
+        "updated_at": "2026-12-09T08:30:00+08:00"
+      }
+    },
+    {
+      "from": "jh_dingding_stop",
+      "to": "nh_dingding_stop",
+      "walkable": false,
+      "walk_minutes": 8,
+      "distance_m": 0,
+      "mode_hint": "campus_bus",
+      "ride_minutes": 8,
+      "board_buffer_minutes": 3,
+      "departures": [
+        "07:20",
+        "07:30",
+        "07:40",
+        "07:50",
+        "08:00",
+        "08:10",
+        "08:20",
+        "08:30",
+        "08:40",
+        "08:50",
+        "09:00",
+        "09:10",
+        "09:20",
+        "09:30",
+        "09:40",
+        "09:50",
+        "10:00",
+        "10:10",
+        "10:20",
+        "10:30",
+        "10:40",
+        "10:50",
+        "11:00",
+        "11:10",
+        "11:20",
+        "11:30",
+        "11:40",
+        "11:50",
+        "12:00",
+        "12:10",
+        "12:20",
+        "12:30",
+        "12:40",
+        "12:50",
+        "13:00",
+        "13:10",
+        "13:20",
+        "13:30",
+        "13:40",
+        "13:50",
+        "14:00",
+        "14:10",
+        "14:20",
+        "14:30",
+        "14:40",
+        "14:50",
+        "15:00",
+        "15:10",
+        "15:20",
+        "15:30",
+        "15:40",
+        "15:50",
+        "16:00",
+        "16:10",
+        "16:20",
+        "16:30",
+        "16:40",
+        "16:50",
+        "17:00",
+        "17:10",
+        "17:20",
+        "17:30",
+        "17:40",
+        "17:50",
+        "18:00",
+        "18:10",
+        "18:20",
+        "18:30",
+        "18:40",
+        "18:50",
+        "19:00",
+        "19:10",
+        "19:20",
+        "19:30",
+        "19:40",
+        "19:50",
+        "20:00",
+        "20:10",
+        "20:20",
+        "20:30",
+        "20:40",
+        "20:50",
+        "21:00",
+        "21:10",
+        "21:20"
+      ],
+      "confidence": "L0",
+      "note": "去行：鉴湖站→博学东楼站。鉴湖线（依据《武理出行-叮叮车最新运营方案》）：07:20-21:20，上下课时间段循环发班、其他时段 10 分钟一班；乘车时长待实测",
+      "source": {
+        "type": "official",
+        "updated_at": "2026-12-09T08:30:00+08:00"
+      }
+    },
+    {
+      "from": "nh_dingding_stop",
+      "to": "jh_aite_stop",
+      "walkable": false,
+      "walk_minutes": 8,
+      "distance_m": 0,
+      "mode_hint": "campus_bus",
+      "ride_minutes": 8,
+      "board_buffer_minutes": 3,
+      "departures": [
+        "07:20",
+        "07:30",
+        "07:40",
+        "07:50",
+        "08:00",
+        "08:10",
+        "08:20",
+        "08:30",
+        "08:40",
+        "08:50",
+        "09:00",
+        "09:10",
+        "09:20",
+        "09:30",
+        "09:40",
+        "09:50",
+        "10:00",
+        "10:10",
+        "10:20",
+        "10:30",
+        "10:40",
+        "10:50",
+        "11:00",
+        "11:10",
+        "11:20",
+        "11:30",
+        "11:40",
+        "11:50",
+        "12:00",
+        "12:10",
+        "12:20",
+        "12:30",
+        "12:40",
+        "12:50",
+        "13:00",
+        "13:10",
+        "13:20",
+        "13:30",
+        "13:40",
+        "13:50",
+        "14:00",
+        "14:10",
+        "14:20",
+        "14:30",
+        "14:40",
+        "14:50",
+        "15:00",
+        "15:10",
+        "15:20",
+        "15:30",
+        "15:40",
+        "15:50",
+        "16:00",
+        "16:10",
+        "16:20",
+        "16:30",
+        "16:40",
+        "16:50",
+        "17:00",
+        "17:10",
+        "17:20",
+        "17:30",
+        "17:40",
+        "17:50",
+        "18:00",
+        "18:10",
+        "18:20",
+        "18:30",
+        "18:40",
+        "18:50",
+        "19:00",
+        "19:10",
+        "19:20",
+        "19:30",
+        "19:40",
+        "19:50",
+        "20:00",
+        "20:10",
+        "20:20",
+        "20:30",
+        "20:40",
+        "20:50",
+        "21:00",
+        "21:10",
+        "21:20"
+      ],
+      "confidence": "L0",
+      "note": "回行：博学东楼站→爱特楼站→鉴湖站。鉴湖线（依据《武理出行-叮叮车最新运营方案》）：07:20-21:20，上下课时间段循环发班、其他时段 10 分钟一班；乘车时长待实测",
+      "source": {
+        "type": "official",
+        "updated_at": "2026-12-09T08:30:00+08:00"
+      }
     }
   ]
 }

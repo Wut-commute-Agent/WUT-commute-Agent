@@ -19,12 +19,14 @@ class Place:
 # 与 data/graph.jianhu-bohu.json 里的 node id 一一对应
 PLACES: dict[str, Place] = {
     "jh_main": Place("jh_main", "鉴湖主楼", "building"),
+    "jh_dingding_stop": Place("jh_dingding_stop", "叮叮车·鉴湖站", "stop"),
+    "jh_aite_stop": Place("jh_aite_stop", "叮叮车·爱特楼站", "stop"),
     "jh_tunnel_n": Place("jh_tunnel_n", "地下通道北口（鉴湖侧）", "gate"),
     "jh_tunnel_s": Place("jh_tunnel_s", "地下通道南口（南院侧）", "gate"),
     "nh_bohu_zhu": Place("nh_bohu_zhu", "博学主楼（新1）", "building"),
     "nh_bohu_e": Place("nh_bohu_e", "博学东楼（新2）", "building"),
     "nh_bohu_w": Place("nh_bohu_w", "博学西楼（新3）", "building"),
-    "nh_dingding_stop": Place("nh_dingding_stop", "叮叮车·博学楼站", "stop"),
+    "nh_dingding_stop": Place("nh_dingding_stop", "叮叮车·博学东楼站", "stop"),
     "nh_xiaota_dock": Place("nh_xiaota_dock", "小塔·博学楼停放点", "dock"),
 }
 
@@ -70,9 +72,13 @@ _RAW_ALIASES: list[Alias] = [
     Alias("新3", "nh_bohu_w", 6),
     Alias("地下通道南口", "jh_tunnel_s", 10),
     Alias("通道南口", "jh_tunnel_s", 8),
-    # 站点
-    Alias("叮叮车站", "nh_dingding_stop", 8),
-    Alias("叮叮车", "nh_dingding_stop", 5),
+    # 叮叮车站点（按《武理出行-叮叮车最新运营方案》的正式站名）
+    Alias("叮叮车鉴湖站", "jh_dingding_stop", 9),
+    Alias("鉴湖站", "jh_dingding_stop", 7),
+    Alias("叮叮车爱特楼站", "jh_aite_stop", 9),
+    Alias("爱特楼站", "jh_aite_stop", 8),
+    Alias("叮叮车博学东楼站", "nh_dingding_stop", 9),
+    Alias("博学东楼站", "nh_dingding_stop", 8),
     Alias("小塔停放点", "nh_xiaota_dock", 8),
     Alias("小塔", "nh_xiaota_dock", 4),
 ]
