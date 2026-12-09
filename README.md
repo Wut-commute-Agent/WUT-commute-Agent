@@ -104,6 +104,7 @@ python scripts/validate_contract.py                   # 契约与样例校验
 
 ## 文档索引
 
+- [framework.md](framework.md) —— 系统框架与调用关系（四岗位一览）
 - [docs/06-算法设计-鉴湖主楼到博学主楼.md](docs/06-算法设计-鉴湖主楼到博学主楼.md) —— 当前 OD 的完整算法设计
 - [docs/07-叮叮车运营资料档.md](docs/07-叮叮车运营资料档.md) —— 叮叮车运营信息归档、数据落点、待核实清单
 - [docs/02-算法与智能体设计-v0.1.md](docs/02-算法与智能体设计-v0.1.md) —— 通用图模型、准时概率模型、LLM 边界
