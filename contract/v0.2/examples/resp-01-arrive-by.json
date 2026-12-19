@@ -1,0 +1,751 @@
+{
+  "best_journey_id": "j-001",
+  "data_freshness": {
+    "graph_updated_at": "2026-12-20T00:00:00+08:00",
+    "graph_version": "campus-mm-0.3",
+    "realtime_available": false,
+    "weather_source": null,
+    "weather_valid_at": null
+  },
+  "generated_at": "2026-12-19T23:41:00+08:00",
+  "journeys": [
+    {
+      "confidence": "L1",
+      "is_best": true,
+      "journey_id": "j-001",
+      "label": "recommended",
+      "legs": [
+        {
+          "confidence": "L1",
+          "distance_m": 1179,
+          "end_at": "2026-12-20T07:53:00+08:00",
+          "from": {
+            "lat": 30.51529,
+            "lon": 114.33838,
+            "name": "爱特楼",
+            "node_id": "jh_aite"
+          },
+          "geometry": [
+            [
+              114.33838,
+              30.51529
+            ],
+            [
+              114.33845,
+              30.515525
+            ],
+            [
+              114.338101,
+              30.515603
+            ],
+            [
+              114.337487,
+              30.515801
+            ],
+            [
+              114.336478,
+              30.51612
+            ],
+            [
+              114.336449,
+              30.516058
+            ],
+            [
+              114.336416,
+              30.515978
+            ],
+            [
+              114.336393,
+              30.515914
+            ],
+            [
+              114.336375,
+              30.515848
+            ],
+            [
+              114.336349,
+              30.515725
+            ],
+            [
+              114.3361,
+              30.515751
+            ],
+            [
+              114.335976,
+              30.515764
+            ],
+            [
+              114.33589,
+              30.515773
+            ],
+            [
+              114.335807,
+              30.515777
+            ],
+            [
+              114.335719,
+              30.515776
+            ],
+            [
+              114.335633,
+              30.515768
+            ],
+            [
+              114.335566,
+              30.515758
+            ],
+            [
+              114.335503,
+              30.515742
+            ],
+            [
+              114.335444,
+              30.515722
+            ],
+            [
+              114.33539,
+              30.515702
+            ],
+            [
+              114.335336,
+              30.515676
+            ],
+            [
+              114.335297,
+              30.515654
+            ],
+            [
+              114.33524,
+              30.515619
+            ],
+            [
+              114.334855,
+              30.515351
+            ],
+            [
+              114.332699,
+              30.513787
+            ],
+            [
+              114.332018,
+              30.513293
+            ],
+            [
+              114.331947,
+              30.513243
+            ],
+            [
+              114.331903,
+              30.513212
+            ],
+            [
+              114.331851,
+              30.51318
+            ],
+            [
+              114.331798,
+              30.513152
+            ],
+            [
+              114.33173,
+              30.513123
+            ],
+            [
+              114.331681,
+              30.51311
+            ],
+            [
+              114.331638,
+              30.5131
+            ],
+            [
+              114.331589,
+              30.513094
+            ],
+            [
+              114.331537,
+              30.513091
+            ],
+            [
+              114.331486,
+              30.51309
+            ],
+            [
+              114.331441,
+              30.513093
+            ],
+            [
+              114.331392,
+              30.513099
+            ],
+            [
+              114.33134,
+              30.51311
+            ],
+            [
+              114.331275,
+              30.51313
+            ],
+            [
+              114.331229,
+              30.513146
+            ],
+            [
+              114.331184,
+              30.513168
+            ],
+            [
+              114.331055,
+              30.513238
+            ],
+            [
+              114.331018,
+              30.513207
+            ],
+            [
+              114.330974,
+              30.513184
+            ],
+            [
+              114.330951,
+              30.513176
+            ],
+            [
+              114.330928,
+              30.513171
+            ],
+            [
+              114.330884,
+              30.513167
+            ],
+            [
+              114.330841,
+              30.513171
+            ],
+            [
+              114.3308,
+              30.513183
+            ],
+            [
+              114.330762,
+              30.513201
+            ],
+            [
+              114.33073,
+              30.513226
+            ],
+            [
+              114.330703,
+              30.513256
+            ],
+            [
+              114.330685,
+              30.51329
+            ],
+            [
+              114.330674,
+              30.513326
+            ],
+            [
+              114.330673,
+              30.513363
+            ],
+            [
+              114.33068,
+              30.5134
+            ],
+            [
+              114.330695,
+              30.513435
+            ],
+            [
+              114.329296,
+              30.513709
+            ],
+            [
+              114.329315,
+              30.513797
+            ],
+            [
+              114.329189,
+              30.513819
+            ],
+            [
+              114.328535,
+              30.513938
+            ],
+            [
+              114.32851,
+              30.5143
+            ]
+          ],
+          "minutes": 18,
+          "mode": "walk",
+          "notes": "OSM 路网最短路；步行耗时按距离 / 1.2 m/s 估算；未经实地实测",
+          "road_names": [
+            "校内道路",
+            "地下通道",
+            "南湖地下通道",
+            "博学路",
+            "校内步道"
+          ],
+          "source": {
+            "type": "openstreetmap",
+            "updated_at": "2026-12-19"
+          },
+          "start_at": "2026-12-20T07:35:00+08:00",
+          "steps": [
+            {
+              "direction": "西",
+              "distance_m": 273,
+              "index": 1,
+              "instruction": "从爱特楼（鉴湖主楼）出发，步行约 27 米到校内道路，沿校内道路向西步行约 246 米",
+              "minutes": 4,
+              "road_name": "校内道路",
+              "turn": "start"
+            },
+            {
+              "direction": "西",
+              "distance_m": 36,
+              "index": 2,
+              "instruction": "直行进入地下通道，向西步行约 36 米",
+              "minutes": 1,
+              "road_name": "地下通道",
+              "turn": "straight"
+            },
+            {
+              "direction": "西南",
+              "distance_m": 510,
+              "index": 3,
+              "instruction": "左转进入南湖地下通道，向西南步行约 510 米",
+              "minutes": 7,
+              "road_name": "南湖地下通道",
+              "turn": "left"
+            },
+            {
+              "direction": "西",
+              "distance_m": 69,
+              "index": 4,
+              "instruction": "右转进入地下通道，向西步行约 69 米",
+              "minutes": 1,
+              "road_name": "地下通道",
+              "turn": "right"
+            },
+            {
+              "direction": "西北",
+              "distance_m": 60,
+              "index": 5,
+              "instruction": "直行进入校内道路，向西北步行约 60 米",
+              "minutes": 1,
+              "road_name": "校内道路",
+              "turn": "straight"
+            },
+            {
+              "direction": "西",
+              "distance_m": 138,
+              "index": 6,
+              "instruction": "直行进入博学路，向西步行约 138 米",
+              "minutes": 2,
+              "road_name": "博学路",
+              "turn": "straight"
+            },
+            {
+              "direction": "北",
+              "distance_m": 10,
+              "index": 7,
+              "instruction": "右转进入校内道路，向北步行约 10 米",
+              "minutes": 1,
+              "road_name": "校内道路",
+              "turn": "right"
+            },
+            {
+              "direction": "西北",
+              "distance_m": 83,
+              "index": 8,
+              "instruction": "左转进入校内步道，向西北步行约 83 米到达博学主楼（新1）",
+              "minutes": 1,
+              "road_name": "校内步道",
+              "turn": "arrive"
+            }
+          ],
+          "to": {
+            "lat": 30.5143,
+            "lon": 114.32851,
+            "name": "博学主楼",
+            "node_id": "nh_bohu_zhu"
+          }
+        }
+      ],
+      "modes": [
+        "walk"
+      ],
+      "on_time": {
+        "assumptions": [
+          "步行耗时按 p50 估算，σ 由 p90 反推",
+          "叮叮车/校园巴士按表列班次与准点率假设估算，未含实时到站",
+          "未计入排队、找车等额外耗时"
+        ],
+        "deadline": "2026-12-20T08:00:00+08:00",
+        "latest_depart_at": "2026-12-20T07:35:00+08:00",
+        "level": "safe",
+        "probability": 0.987
+      },
+      "path": {
+        "nodes": [
+          "jh_aite",
+          "nh_bohu_zhu"
+        ],
+        "road_names": [
+          "校内道路",
+          "地下通道",
+          "南湖地下通道",
+          "博学路",
+          "校内步道"
+        ],
+        "waypoints": [
+          "爱特楼",
+          "地下通道",
+          "南湖地下通道",
+          "博学路",
+          "博学主楼"
+        ]
+      },
+      "score": {
+        "breakdown": {
+          "boarding": 0.0,
+          "time": 18.0,
+          "wait": 0.0,
+          "walk": 10.8,
+          "weather": 0.0
+        },
+        "reasons": [
+          "全程步行约 18 分钟，步行约 1179 米"
+        ],
+        "total": 28.8
+      },
+      "summary": {
+        "arrive_at": "2026-12-20T07:53:00+08:00",
+        "boardings": 0,
+        "cost_cny": null,
+        "depart_at": "2026-12-20T07:35:00+08:00",
+        "ride_minutes": 0,
+        "total_minutes": 18,
+        "transfers": 0,
+        "wait_minutes": 0,
+        "walk_meters": 1179,
+        "walk_minutes": 18
+      },
+      "title": "步行 · 经地下通道",
+      "unverified_conditions": [
+        "步行耗时按 OSM 距离与 1.2 m/s 估算，未经实地实测"
+      ],
+      "weather_adjustment": {
+        "applied": false,
+        "bus_ride_delay_minutes": 0,
+        "notes": [],
+        "walk_speed_factor": 1.0
+      }
+    },
+    {
+      "confidence": "L0",
+      "is_best": false,
+      "journey_id": "j-002",
+      "label": "alternative",
+      "legs": [
+        {
+          "confidence": "L1",
+          "distance_m": 251,
+          "end_at": "2026-12-20T07:32:00+08:00",
+          "from": {
+            "lat": 30.51529,
+            "lon": 114.33838,
+            "name": "爱特楼",
+            "node_id": "jh_aite"
+          },
+          "geometry": [
+            [
+              114.33838,
+              30.51529
+            ],
+            [
+              114.33845,
+              30.515525
+            ],
+            [
+              114.338855,
+              30.515435
+            ],
+            [
+              114.338923,
+              30.515418
+            ],
+            [
+              114.338762,
+              30.514543
+            ],
+            [
+              114.339485,
+              30.514426
+            ],
+            [
+              114.339556,
+              30.514414
+            ],
+            [
+              114.33956,
+              30.51443
+            ]
+          ],
+          "minutes": 3,
+          "mode": "walk",
+          "notes": "OSM 路网最短路；步行耗时按距离 / 1.2 m/s 估算；未经实地实测",
+          "road_names": [
+            "校内道路",
+            "鉴湖路"
+          ],
+          "source": {
+            "type": "openstreetmap",
+            "updated_at": "2026-12-19"
+          },
+          "start_at": "2026-12-20T07:29:00+08:00",
+          "steps": [
+            {
+              "direction": "东南",
+              "distance_m": 172,
+              "index": 1,
+              "instruction": "从爱特楼（鉴湖主楼）出发，步行约 27 米到校内道路，沿校内道路向东南步行约 145 米",
+              "minutes": 2,
+              "road_name": "校内道路",
+              "turn": "start"
+            },
+            {
+              "direction": "东",
+              "distance_m": 79,
+              "index": 2,
+              "instruction": "左转进入鉴湖路，向东步行约 79 米到达叮叮车·鉴湖站",
+              "minutes": 1,
+              "road_name": "鉴湖路",
+              "turn": "arrive"
+            }
+          ],
+          "to": {
+            "lat": 30.51443,
+            "lon": 114.33956,
+            "name": "鉴湖站",
+            "node_id": "jh_dingding_stop"
+          }
+        },
+        {
+          "confidence": "L0",
+          "distance_m": 0,
+          "end_at": "2026-12-20T07:40:00+08:00",
+          "from": {
+            "lat": 30.51443,
+            "lon": 114.33956,
+            "name": "鉴湖站",
+            "node_id": "jh_dingding_stop"
+          },
+          "minutes": 8,
+          "mode": "wait",
+          "notes": "在鉴湖站等 8 分钟，乘 07:40 鉴湖线（去行）",
+          "source": {
+            "type": "official",
+            "updated_at": "2026-12-09"
+          },
+          "start_at": "2026-12-20T07:32:00+08:00",
+          "to": {
+            "lat": 30.51443,
+            "lon": 114.33956,
+            "name": "鉴湖站",
+            "node_id": "jh_dingding_stop"
+          }
+        },
+        {
+          "confidence": "L0",
+          "direction": "去行",
+          "distance_m": null,
+          "end_at": "2026-12-20T07:48:00+08:00",
+          "from": {
+            "lat": 30.51443,
+            "lon": 114.33956,
+            "name": "鉴湖站",
+            "node_id": "jh_dingding_stop"
+          },
+          "line_id": "jianhu",
+          "line_name": "鉴湖线",
+          "minutes": 8,
+          "mode": "campus_bus",
+          "notes": "鉴湖线去行：鉴湖站→博学东楼站；07:20-21:20，非上下课时段 10 分钟一班；乘车时长为估算",
+          "source": {
+            "type": "official",
+            "updated_at": "2026-12-09"
+          },
+          "start_at": "2026-12-20T07:40:00+08:00",
+          "stops": [
+            "鉴湖站",
+            "博学东楼站"
+          ],
+          "to": {
+            "lat": 30.51441,
+            "lon": 114.3299,
+            "name": "博学东楼站",
+            "node_id": "nh_dingding_stop"
+          },
+          "vehicle": "叮叮车"
+        },
+        {
+          "confidence": "L0",
+          "distance_m": 250,
+          "end_at": "2026-12-20T07:51:00+08:00",
+          "from": {
+            "lat": 30.51441,
+            "lon": 114.3299,
+            "name": "博学东楼站",
+            "node_id": "nh_dingding_stop"
+          },
+          "geometry": [
+            [
+              114.3299,
+              30.51441
+            ],
+            [
+              114.32851,
+              30.5143
+            ]
+          ],
+          "minutes": 3,
+          "mode": "walk",
+          "notes": "校内地标/站点接驳为人工估算（OSM 未画楼群连廊/入口）：楼间按直线×1.2，站点接驳按站到楼估算；待实测",
+          "road_names": [
+            "站前步道"
+          ],
+          "source": {
+            "type": "manual-estimate",
+            "updated_at": "2026-12-19"
+          },
+          "start_at": "2026-12-20T07:48:00+08:00",
+          "steps": [
+            {
+              "direction": "西",
+              "distance_m": 250,
+              "index": 1,
+              "instruction": "从叮叮车·博学东楼站出发，沿站前步道向西步行约 250 米到达博学主楼（新1）",
+              "minutes": 3,
+              "road_name": "站前步道",
+              "turn": "start"
+            }
+          ],
+          "to": {
+            "lat": 30.5143,
+            "lon": 114.32851,
+            "name": "博学主楼",
+            "node_id": "nh_bohu_zhu"
+          }
+        }
+      ],
+      "modes": [
+        "walk",
+        "campus_bus"
+      ],
+      "on_time": {
+        "assumptions": [
+          "步行耗时按 p50 估算，σ 由 p90 反推",
+          "叮叮车/校园巴士按表列班次与准点率假设估算，未含实时到站",
+          "未计入排队、找车等额外耗时"
+        ],
+        "deadline": "2026-12-20T08:00:00+08:00",
+        "latest_depart_at": "2026-12-20T07:29:00+08:00",
+        "level": "safe",
+        "probability": 0.949
+      },
+      "path": {
+        "nodes": [
+          "jh_aite",
+          "jh_dingding_stop",
+          "nh_dingding_stop",
+          "nh_bohu_zhu"
+        ],
+        "road_names": [],
+        "waypoints": [
+          "爱特楼",
+          "鉴湖站",
+          "博学东楼站",
+          "博学主楼"
+        ]
+      },
+      "score": {
+        "breakdown": {
+          "boarding": 2.0,
+          "time": 22.0,
+          "wait": 3.2,
+          "walk": 3.6,
+          "weather": 0.0
+        },
+        "reasons": [
+          "乘 鉴湖线（去行）约 8 分钟；全程约 22 分钟，其中步行 6 分钟、候车 8 分钟"
+        ],
+        "total": 30.8
+      },
+      "summary": {
+        "arrive_at": "2026-12-20T07:51:00+08:00",
+        "boardings": 1,
+        "cost_cny": null,
+        "depart_at": "2026-12-20T07:29:00+08:00",
+        "ride_minutes": 8,
+        "total_minutes": 22,
+        "transfers": 0,
+        "wait_minutes": 8,
+        "walk_meters": 501,
+        "walk_minutes": 6
+      },
+      "title": "叮叮车 · 鉴湖线（去行）",
+      "unverified_conditions": [
+        "步行耗时按 OSM 距离与 1.2 m/s 估算，未经实地实测",
+        "含校内人工估算步道（博学楼群步道/站前步道，OSM 未画连廊/入口）",
+        "叮叮车/校园巴士乘车时长与发班间隔含估算假设，未含满载拒载"
+      ],
+      "weather_adjustment": {
+        "applied": false,
+        "bus_ride_delay_minutes": 0,
+        "notes": [],
+        "walk_speed_factor": 1.0
+      }
+    }
+  ],
+  "request_echo": {
+    "deadline": "2026-12-20T08:00:00+08:00",
+    "destination": {
+      "name": "博学主楼",
+      "node_id": "nh_bohu_zhu"
+    },
+    "origin": {
+      "name": "爱特楼",
+      "node_id": "jh_aite"
+    },
+    "time_mode": "arrive_by",
+    "weather_used": false
+  },
+  "schema_version": "0.2",
+  "status": "OK",
+  "warnings": [
+    "结果不含实时数据（无实时到站/路况）",
+    "步行耗时与班次均为估算，未经实地实测",
+    "未提供天气数据，按晴好天气估算"
+  ],
+  "weather": {
+    "bus_reliability": 0.95,
+    "bus_ride_delay_minutes": 0,
+    "condition": null,
+    "exposure_weights": {
+      "wait": 0.0,
+      "walk": 0.0
+    },
+    "impacts": [
+      "未提供天气数据，按晴好天气估算"
+    ],
+    "label": "未提供（按晴好天气）",
+    "provided": false,
+    "valid_at": null,
+    "walk_speed_factor": 1.0
+  }
+}

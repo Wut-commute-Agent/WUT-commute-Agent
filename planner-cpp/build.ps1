@@ -11,7 +11,9 @@ param([switch]$Clean)
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot                                            # planner-cpp 目录
 $outDir = Join-Path $here 'build'                                # 最终产物目录
-$stage = Join-Path ([System.IO.Path]::GetTempPath()) 'wut-planner-build'  # 暂存编译目录
+# 每次构建用独立暂存目录（带 PID）：两个人/两个终端同时构建时不会互相删文件
+# （共用同一个目录曾导致 g++ 偶发 "internal compiler error: Segmentation fault"）。
+$stage = Join-Path ([System.IO.Path]::GetTempPath()) ("wut-planner-build-" + $PID)
 
 # 1) 工具链：优先捡本机 Code::Blocks 自带的 MinGW（g++/cmake/ninja 全有）
 $mingwBin = 'C:\Program Files\CodeBlocks\MinGW\bin'
@@ -56,6 +58,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 # 4) 拷回产物
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 Copy-Item (Join-Path $stage 'build\planner_cli.exe') $outDir -Force
+Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue   # 成功后清掉本次暂存
 Write-Host ''
 Write-Host "构建完成: $outDir\planner_cli.exe" -ForegroundColor Green
 Write-Host '（已静态链接，不依赖 MinGW 的 DLL，后端可直接 ProcessBuilder 调用）'

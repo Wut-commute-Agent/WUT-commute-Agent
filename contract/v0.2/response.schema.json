@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wut-commute.local/schema/v0.2/response.schema.json",
+  "title": "PlannerResponse v0.2",
+  "type": "object",
+  "required": ["schema_version", "status", "generated_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "0.2" },
+    "status": { "enum": ["OK", "NO_ROUTE", "INVALID_REQUEST", "PLANNER_ERROR"] },
+    "generated_at": { "type": "string" },
+    "request_echo": {
+      "type": "object",
+      "required": ["origin", "destination", "time_mode", "weather_used"],
+      "additionalProperties": false,
+      "properties": {
+        "origin": { "$ref": "#/$defs/placeRef" },
+        "destination": { "$ref": "#/$defs/placeRef" },
+        "time_mode": { "type": "string" },
+        "deadline": { "type": ["string", "null"] },
+        "weather_used": { "type": "boolean" }
+      }
+    },
+    "weather": { "$ref": "#/$defs/weatherDerived" },
+    "best_journey_id": { "type": ["string", "null"] },
+    "journeys": { "type": "array", "items": { "$ref": "#/$defs/journey" } },
+    "fastest_partial": { "$ref": "#/$defs/journey" },
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "enum": ["BAD_REQUEST", "NO_EDGE", "DEADLINE_INFEASIBLE", "PLANNER_ERROR"] },
+        "message": { "type": "string" },
+        "hint": { "type": "string" }
+      }
+    },
+    "data_freshness": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "graph_version": { "type": "string" },
+        "graph_updated_at": { "type": "string" },
+        "realtime_available": { "type": "boolean" },
+        "weather_source": { "type": ["string", "null"] },
+        "weather_valid_at": { "type": ["string", "null"] }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "placeRef": {
+      "type": "object",
+      "required": ["node_id", "name"],
+      "properties": {
+        "node_id": { "type": "string" },
+        "name": { "type": "string" },
+        "lon": { "type": "number" },
+        "lat": { "type": "number" }
+      }
+    },
+    "weatherDerived": {
+      "type": "object",
+      "required": ["provided", "label", "walk_speed_factor", "bus_ride_delay_minutes", "bus_reliability", "exposure_weights", "impacts"],
+      "properties": {
+        "provided": { "type": "boolean" },
+        "valid_at": { "type": ["string", "null"] },
+        "condition": { "type": ["string", "null"] },
+        "label": { "type": "string" },
+        "walk_speed_factor": { "type": "number" },
+        "bus_ride_delay_minutes": { "type": "integer" },
+        "bus_reliability": { "type": ["number", "null"] },
+        "exposure_weights": {
+          "type": "object",
+          "required": ["walk", "wait"],
+          "properties": { "walk": { "type": "number" }, "wait": { "type": "number" } }
+        },
+        "impacts": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "onTime": {
+      "type": "object",
+      "required": ["probability", "level", "deadline", "latest_depart_at", "assumptions"],
+      "properties": {
+        "probability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "level": { "enum": ["safe", "tight", "late", "unknown"] },
+        "deadline": { "type": ["string", "null"] },
+        "latest_depart_at": { "type": ["string", "null"] },
+        "assumptions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "score": {
+      "type": "object",
+      "required": ["total", "breakdown", "reasons"],
+      "properties": {
+        "total": { "type": "number" },
+        "breakdown": {
+          "type": "object",
+          "required": ["time", "walk", "wait", "boarding", "weather"],
+          "properties": {
+            "time": { "type": "number" }, "walk": { "type": "number" }, "wait": { "type": "number" },
+            "boarding": { "type": "number" }, "weather": { "type": "number" }
+          }
+        },
+        "reasons": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "journey": {
+      "type": "object",
+      "required": ["journey_id", "label", "title", "is_best", "modes", "summary", "on_time", "score", "legs", "path", "weather_adjustment", "confidence", "unverified_conditions"],
+      "properties": {
+        "journey_id": { "type": "string" },
+        "label": { "enum": ["recommended", "alternative", "fastest"] },
+        "title": { "type": "string" },
+        "is_best": { "type": "boolean" },
+        "modes": { "type": "array", "items": { "enum": ["walk", "campus_bus"] } },
+        "summary": {
+          "type": "object",
+          "required": ["depart_at", "arrive_at", "total_minutes", "walk_minutes", "wait_minutes", "ride_minutes", "walk_meters", "boardings", "transfers", "cost_cny"],
+          "properties": {
+            "depart_at": { "type": "string" }, "arrive_at": { "type": "string" },
+            "total_minutes": { "type": "integer", "minimum": 0 },
+            "walk_minutes": { "type": "integer", "minimum": 0 },
+            "wait_minutes": { "type": "integer", "minimum": 0 },
+            "ride_minutes": { "type": "integer", "minimum": 0 },
+            "walk_meters": { "type": "integer", "minimum": 0 },
+            "boardings": { "type": "integer", "minimum": 0 },
+            "transfers": { "type": "integer", "minimum": 0 },
+            "cost_cny": { "type": ["number", "null"] }
+          }
+        },
+        "on_time": { "$ref": "#/$defs/onTime" },
+        "score": { "$ref": "#/$defs/score" },
+        "legs": { "type": "array", "items": { "$ref": "#/$defs/leg" } },
+        "path": {
+          "type": "object",
+          "required": ["nodes", "waypoints", "road_names"],
+          "properties": {
+            "nodes": { "type": "array", "items": { "type": "string" } },
+            "waypoints": { "type": "array", "items": { "type": "string" } },
+            "road_names": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "weather_adjustment": {
+          "type": "object",
+          "required": ["applied", "walk_speed_factor", "bus_ride_delay_minutes", "notes"],
+          "properties": {
+            "applied": { "type": "boolean" },
+            "walk_speed_factor": { "type": "number" },
+            "bus_ride_delay_minutes": { "type": "integer" },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "confidence": { "type": "string" },
+        "unverified_conditions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "leg": {
+      "type": "object",
+      "required": ["mode", "from", "to", "start_at", "end_at", "minutes", "distance_m", "confidence", "source"],
+      "properties": {
+        "mode": { "enum": ["walk", "wait", "campus_bus"] },
+        "from": { "$ref": "#/$defs/placeRef" },
+        "to": { "$ref": "#/$defs/placeRef" },
+        "start_at": { "type": "string" },
+        "end_at": { "type": "string" },
+        "minutes": { "type": "integer", "minimum": 0 },
+        "distance_m": { "type": ["integer", "null"] },
+        "confidence": { "type": "string" },
+        "source": { "type": "object" },
+        "notes": { "type": "string" },
+        "road_names": { "type": "array", "items": { "type": "string" } },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["index", "turn", "direction", "road_name", "distance_m", "minutes", "instruction"],
+            "properties": {
+              "index": { "type": "integer" },
+              "turn": { "type": "string" },
+              "direction": { "type": "string" },
+              "road_name": { "type": "string" },
+              "distance_m": { "type": "integer" },
+              "minutes": { "type": "integer" },
+              "instruction": { "type": "string" }
+            }
+          }
+        },
+        "geometry": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } },
+        "line_id": { "type": "string" },
+        "line_name": { "type": "string" },
+        "vehicle": { "type": "string" },
+        "direction": { "type": "string" },
+        "stops": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

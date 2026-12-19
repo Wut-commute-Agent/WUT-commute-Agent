@@ -1,0 +1,7 @@
+{
+  "origin": {"node_id": "jh_aite", "name": "爱特楼"},
+  "destination": {"node_id": "mfs_library", "name": "马房山图书馆"},
+  "time": {"mode": "arrive_by", "value": "2026-12-19T23:50:00+08:00"},
+  "preferences": [],
+  "options": {"max_candidates": 5, "include_modes": ["walk", "campus_bus"]}
+}

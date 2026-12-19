@@ -1,33 +1,72 @@
 """FastAPI 服务：把智能体层暴露成 HTTP，供后端（Java）直接调用。
 
-启动：
-    pip install -r agent/requirements.txt
-    uvicorn agent.web_service:app --reload --port 8000   （在仓库根目录）
+启动（在仓库根目录）：
+    python -m pip install -r agent/requirements.txt
+    python -m agent.web_service            # 等价于 uvicorn agent.web_service:app --port 8000
+    uvicorn agent.web_service:app --reload --port 8000
 
-端点：/health  /nlu/parse  /plan  /chat（详情见仓库根 README）
-设计：所有端点都是无状态的，规划器在子进程里跑。模型挂了不影响规划，规划挂了返回错误码。
+端点：
+    GET  /health        健康检查（规划器后端、图版本、天气配置）
+    GET  /weather?date=YYYY-MM-DD[&at=ISO]   当天天气日报 + 目标时刻快照
+    POST /nlu/parse     只解析自然语言（意图 / query / 天气目标 / 是否需要澄清）
+    POST /plan          直接转发契约 PlannerRequest（不查天气、不改写）
+    POST /chat          全链路：parse → 天气 → plan → render（推荐入口）
+
+`/chat` 请求体（TextIn）：
+    {"text": "从爱特楼到博学主楼，八点前到", "use_weather": true, "graph": null, "now": null}
+    - use_weather=false：不查天气，按晴好天气规划；天气问句直接返回 weather_disabled；
+    - graph：覆盖图路径（默认 data/graph.campus-mm.json / PLANNER_GRAPH）；
+    - now：调试用固定时间 ISO 8601（默认服务器当前时间，+08:00）。
+
+`/chat` 响应字段与 stage 语义见 agent/README.md（stage：ok / late / no_route /
+invalid_request / need_clarification / weather_ok / weather_error / weather_disabled / error）。
 """
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import planner_client, reply_renderer, text_parser
+from . import chat as chat_core
+from . import places, planner_client, reply_renderer, text_parser
+from . import weather_client as weather_client_mod
 
-app = FastAPI(title="WUT Commute Agent", version="0.2.0")
+TZ = timezone(timedelta(hours=8))
+VERSION = "0.3.0"
+
+app = FastAPI(title="WUT Commute Agent", version=VERSION, description="三校区 · 天气感知 · 多候选路线智能体")
 
 
 class TextIn(BaseModel):
-    text: str = Field(..., min_length=1, max_length=200)
+    text: str = Field(..., min_length=1, max_length=300)
     graph: str | None = None
+    use_weather: bool = True
+    now: str | None = Field(default=None, description="调试用固定当前时间（ISO 8601，如 2026-12-20T07:00:00+08:00）")
 
 
 class QueryIn(BaseModel):
     query: dict[str, Any]
     graph: str | None = None
+
+
+def _now_from(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"now 不是合法的 ISO 8601 时间：{value!r}") from exc
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=TZ)
+    return dt
+
+
+def _now_iso() -> str:
+    return datetime.now(TZ).replace(microsecond=0).isoformat(timespec="seconds")
 
 
 @app.get("/health")
@@ -36,62 +75,105 @@ def health() -> dict:
         backend = planner_client.describe_backend()
     except planner_client.PlannerError as exc:
         backend = f"unavailable: {exc}"
-    return {"status": "ok", "planner_backend": backend}
+    graph_info: dict = {}
+    try:
+        graph_info = {
+            "path": str(places.graph_path()),
+            "version": places.graph_version(),
+            "nodes": len(places.nodes()),
+            "aliases_ready": True,
+        }
+    except places.PlacesError as exc:
+        graph_info = {"error": str(exc)}
+    return {
+        "status": "ok",
+        "version": VERSION,
+        "planner_backend": backend,
+        "graph": graph_info,
+        "weather": {
+            "source": "open-meteo",
+            "cache_ttl_seconds": weather_client_mod.CACHE_TTL_SECONDS,
+            "timeout_seconds": weather_client_mod.TIMEOUT_SECONDS,
+            "endpoint": "/weather",
+        },
+    }
+
+
+def _weather_payload(date: str | None = None, at: str | None = None) -> dict:
+    client = weather_client_mod.get_default_client()
+    try:
+        report = client.get_day_report(date)
+    except weather_client_mod.WeatherError as exc:
+        return {
+            "stage": "weather_error",
+            "available": False,
+            "error": {"code": "WEATHER_UNAVAILABLE", "message": str(exc)},
+        }
+    target_at = at
+    if not target_at:
+        today = client.now().date().isoformat()
+        target_at = client.now().isoformat() if report["date"] == today else f"{report['date']}T08:00:00+08:00"
+    snapshot = None
+    try:
+        snapshot = client.snapshot_for(report["date"], target_at)
+    except weather_client_mod.WeatherError:
+        snapshot = None
+    return {
+        "stage": "weather_ok",
+        "available": True,
+        "date": report["date"],
+        "weather": snapshot,
+        "report": report,
+        "source": report.get("source"),
+        "fetched_at": report.get("fetched_at"),
+    }
+
+
+@app.get("/weather")
+def weather(date: str | None = Query(default=None, description="YYYY-MM-DD，缺省今天"), at: str | None = Query(default=None, description="目标时刻 ISO 8601，缺省今天=现在 / 未来日期=08:00")):
+    # 直接调用 handler（测试/内部）时 FastAPI 的 Query 默认值不会被注入，这里兜底成 None
+    if not isinstance(date, str):
+        date = None
+    if not isinstance(at, str):
+        at = None
+    payload = _weather_payload(date, at)
+    if not payload.get("available"):
+        return JSONResponse(status_code=503, content=payload)
+    return payload
 
 
 @app.post("/nlu/parse")
 def nlu_parse(body: TextIn) -> dict:
-    parsed = text_parser.parse(body.text)
+    parsed = text_parser.parse(body.text, now=_now_from(body.now))
     return {**parsed, "need_confirmation": text_parser.needs_confirmation(parsed)}
 
 
 @app.post("/plan")
-def plan(body: QueryIn) -> dict:
-    return planner_client.plan(body.query, graph=body.graph)
+def plan(body: QueryIn):
+    try:
+        return planner_client.plan(body.query, graph=body.graph)
+    except planner_client.PlannerError as exc:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "schema_version": "0.2",
+                "status": "PLANNER_ERROR",
+                "generated_at": _now_iso(),
+                "error": {"code": "PLANNER_ERROR", "message": str(exc)},
+            },
+        )
 
 
 @app.post("/chat")
 def chat(body: TextIn) -> dict:
-    parsed = text_parser.parse(body.text)
-    if parsed["missing"] or parsed["ambiguous"]:
-        return {
-            "stage": "need_clarification",
-            "reply": _clarify(parsed),
-            "parsed": parsed,
-        }
-
-    try:
-        response = planner_client.plan(parsed["query"], graph=body.graph)
-    except planner_client.PlannerError as exc:
-        return {"stage": "error", "reply": "路线服务暂时不可用。", "error": exc.code}
-
-    facts = reply_renderer.facts_from_response(response)
-    if facts is None:
-        return {
-            "stage": "no_route",
-            "reply": response.get("error", {}).get("message", "没有找到可行路线。"),
-            "response": response,
-        }
-
-    rendered = reply_renderer.render(facts)
-    return {
-        "stage": "ok" if response["status"] == "OK" else "late",
-        "reply": rendered["text"],
-        "render_mode": rendered["mode"],
-        "render_warnings": rendered["warnings"],
-        "journeys": response.get("journeys", []),
-        "data_freshness": response.get("data_freshness", {}),
-    }
-
-
-def _clarify(parsed: dict) -> str:
-    if parsed["ambiguous"]:
-        amb = parsed["ambiguous"][0]
-        names = "、".join(c["name"] for c in amb["candidates"])
-        return f"你说的「{amb['matched']}」是指哪一个：{names}？"
-    if "origin" in parsed["missing"]:
-        return "你从哪里出发？"
-    return "你要去哪里？"
+    """全链路问答。任何业务失败都返回 200 + stage（不会 500）。"""
+    return chat_core.ask(
+        body.text,
+        graph=body.graph,
+        use_weather=body.use_weather,
+        weather_client=weather_client_mod.get_default_client(),
+        now=_now_from(body.now),
+    )
 
 
 def main() -> None:

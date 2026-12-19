@@ -1,0 +1,181 @@
+{
+  "version": "campus-mm-fixture-0.3",
+  "updated_at": "2026-12-20T00:00:00+08:00",
+  "coordinate_system": "WGS84",
+  "sources": [{"type": "fixture", "name": "planner-cpp 单元测试用的手写小图（非真实数据）"}],
+  "nodes": [
+    {"id": "a", "name": "爱特楼", "short_name": "爱特楼", "type": "building", "campus": "鉴湖校区", "lon": 114.33838, "lat": 30.51529, "aliases": ["爱特楼", "鉴湖主楼", "鉴湖爱特楼"]},
+    {"id": "b", "name": "学海楼", "short_name": "学海楼", "type": "building", "campus": "鉴湖校区", "lon": 114.34041, "lat": 30.51711, "aliases": ["学海楼"]},
+    {"id": "s1", "name": "叮叮车·爱特楼站", "short_name": "爱特楼站", "type": "stop", "campus": "鉴湖校区", "lon": 114.3386, "lat": 30.51525, "aliases": ["叮叮车·爱特楼站", "爱特楼站"]},
+    {"id": "s2", "name": "叮叮车·博学东楼站", "short_name": "博学东楼站", "type": "stop", "campus": "南湖校区", "lon": 114.3298, "lat": 30.5143, "aliases": ["叮叮车·博学东楼站", "博学东楼站"]},
+    {"id": "s3", "name": "叮叮车·马房山站", "short_name": "马房山站", "type": "stop", "campus": "马房山校区", "lon": 114.3502, "lat": 30.5201, "aliases": ["叮叮车·马房山站", "马房山站"]},
+    {"id": "c", "name": "博学主楼", "short_name": "博学主楼", "type": "building", "campus": "南湖校区", "lon": 114.3292, "lat": 30.514, "aliases": ["博学主楼", "博学主楼（新1）"]},
+    {"id": "d", "name": "马房山图书馆", "short_name": "马房山图书馆", "type": "building", "campus": "马房山校区", "lon": 114.3505, "lat": 30.5205, "aliases": ["马房山图书馆", "东院图书馆"]},
+    {"id": "e", "name": "南湖图书馆", "short_name": "南湖图书馆", "type": "building", "campus": "南湖校区", "lon": 114.331, "lat": 30.513, "aliases": ["南湖图书馆"]},
+    {"id": "f", "name": "西院图书馆", "short_name": "西院图书馆", "type": "building", "campus": "马房山校区", "lon": 114.348, "lat": 30.521, "aliases": ["西院图书馆"]},
+    {"id": "z", "name": "孤立点", "short_name": "孤立点", "type": "building", "campus": "南湖校区", "lon": 114.33, "lat": 30.51, "aliases": ["孤立点"]}
+  ],
+  "walk_edges": [
+    {
+      "from": "a", "to": "b", "distance_m": 430, "minutes": 6, "p90_minutes": 8,
+      "geometry": [[114.33838, 30.51529], [114.3389, 30.5154], [114.34041, 30.51711]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "东", "road_name": "校内步道", "distance_m": 80, "minutes": 2, "instruction": "从爱特楼出发，沿校内步道向东步行约 80 米"},
+        {"index": 2, "turn": "left", "direction": "北", "road_name": "工大路", "distance_m": 220, "minutes": 3, "instruction": "左转沿工大路向北步行约 220 米"},
+        {"index": 3, "turn": "right", "direction": "东", "road_name": "校内步道", "distance_m": 130, "minutes": 1, "instruction": "右转沿校内步道向东步行约 130 米"}
+      ],
+      "road_names": ["校内步道", "工大路", "校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "a", "to": "s1", "distance_m": 120, "minutes": 2, "p90_minutes": 3,
+      "geometry": [[114.33838, 30.51529], [114.3386, 30.51525]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "东南", "road_name": "校内步道", "distance_m": 120, "minutes": 2, "instruction": "从爱特楼出发，沿校内步道向东南步行约 120 米到叮叮车·爱特楼站"}
+      ],
+      "road_names": ["校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "s1", "to": "a", "distance_m": 120, "minutes": 2, "p90_minutes": 3,
+      "geometry": [[114.3386, 30.51525], [114.33838, 30.51529]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "西北", "road_name": "校内步道", "distance_m": 120, "minutes": 2, "instruction": "从叮叮车·爱特楼站出发，沿校内步道向西北步行约 120 米到爱特楼"}
+      ],
+      "road_names": ["校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "s1", "to": "b", "distance_m": 260, "minutes": 4, "p90_minutes": 5,
+      "geometry": [[114.3386, 30.51525], [114.34041, 30.51711]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "东北", "road_name": "工大路", "distance_m": 260, "minutes": 4, "instruction": "从叮叮车·爱特楼站出发，沿工大路向东北步行约 260 米到学海楼"}
+      ],
+      "road_names": ["工大路"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "s2", "to": "c", "distance_m": 150, "minutes": 2, "p90_minutes": 3,
+      "geometry": [[114.3298, 30.5143], [114.3292, 30.514]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "西", "road_name": "校内步道", "distance_m": 150, "minutes": 2, "instruction": "从叮叮车·博学东楼站出发，沿校内步道向西步行约 150 米到博学主楼"}
+      ],
+      "road_names": ["校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "c", "to": "s2", "distance_m": 150, "minutes": 2, "p90_minutes": 3,
+      "geometry": [[114.3292, 30.514], [114.3298, 30.5143]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "东", "road_name": "校内步道", "distance_m": 150, "minutes": 2, "instruction": "从博学主楼出发，沿校内步道向东步行约 150 米到叮叮车·博学东楼站"}
+      ],
+      "road_names": ["校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "s2", "to": "b", "distance_m": 300, "minutes": 3, "p90_minutes": 4,
+      "geometry": [[114.3298, 30.5143], [114.34041, 30.51711]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "东北", "road_name": "工大路", "distance_m": 300, "minutes": 3, "instruction": "从叮叮车·博学东楼站出发，沿工大路向东北步行约 300 米到学海楼"}
+      ],
+      "road_names": ["工大路"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "b", "to": "c", "distance_m": 350, "minutes": 5, "p90_minutes": 7,
+      "geometry": [[114.34041, 30.51711], [114.335, 30.516], [114.3292, 30.514]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "西南", "road_name": "工大路", "distance_m": 120, "minutes": 2, "instruction": "从学海楼出发，沿工大路向西南步行约 120 米"},
+        {"index": 2, "turn": "left", "direction": "西", "road_name": "珞狮路", "distance_m": 230, "minutes": 3, "instruction": "左转沿珞狮路向西步行约 230 米到博学主楼"}
+      ],
+      "road_names": ["工大路", "珞狮路"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "c", "to": "d", "distance_m": 700, "minutes": 9, "p90_minutes": 12,
+      "geometry": [[114.3292, 30.514], [114.34, 30.518], [114.3505, 30.5205]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "西北", "road_name": "珞狮路", "distance_m": 300, "minutes": 4, "instruction": "从博学主楼出发，沿珞狮路向西北步行约 300 米"},
+        {"index": 2, "turn": "right", "direction": "西北", "road_name": "马房山大道", "distance_m": 400, "minutes": 5, "instruction": "右转沿马房山大道向西北步行约 400 米到马房山图书馆"}
+      ],
+      "road_names": ["珞狮路", "马房山大道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "a", "to": "d", "distance_m": 2600, "minutes": 35, "p90_minutes": 42,
+      "geometry": [[114.33838, 30.51529], [114.344, 30.518], [114.3505, 30.5205]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "西北", "road_name": "工大路", "distance_m": 800, "minutes": 10, "instruction": "从爱特楼出发，沿工大路向西北步行约 800 米"},
+        {"index": 2, "turn": "right", "direction": "西北", "road_name": "马房山大道", "distance_m": 1800, "minutes": 25, "instruction": "右转沿马房山大道向西北步行约 1800 米到马房山图书馆"}
+      ],
+      "road_names": ["工大路", "马房山大道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "e", "to": "c", "distance_m": 260, "minutes": 3, "p90_minutes": 4,
+      "geometry": [[114.331, 30.513], [114.3292, 30.514]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "西北", "road_name": "校内步道", "distance_m": 260, "minutes": 3, "instruction": "从南湖图书馆出发，沿校内步道向西北步行约 260 米到博学主楼"}
+      ],
+      "road_names": ["校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "s3", "to": "d", "distance_m": 160, "minutes": 2, "p90_minutes": 3,
+      "geometry": [[114.3502, 30.5201], [114.3505, 30.5205]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "西北", "road_name": "校内步道", "distance_m": 160, "minutes": 2, "instruction": "从叮叮车·马房山站出发，沿校内步道向西北步行约 160 米到马房山图书馆"}
+      ],
+      "road_names": ["校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "d", "to": "s3", "distance_m": 160, "minutes": 2, "p90_minutes": 3,
+      "geometry": [[114.3505, 30.5205], [114.3502, 30.5201]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "东南", "road_name": "校内步道", "distance_m": 160, "minutes": 2, "instruction": "从马房山图书馆出发，沿校内步道向东南步行约 160 米到叮叮车·马房山站"}
+      ],
+      "road_names": ["校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    },
+    {
+      "from": "d", "to": "f", "distance_m": 300, "minutes": 4, "p90_minutes": 5,
+      "geometry": [[114.3505, 30.5205], [114.348, 30.521]],
+      "steps": [
+        {"index": 1, "turn": "start", "direction": "西", "road_name": "校内步道", "distance_m": 300, "minutes": 4, "instruction": "从马房山图书馆出发，沿校内步道向西步行约 300 米到西院图书馆"}
+      ],
+      "road_names": ["校内步道"],
+      "confidence": "L1", "source": {"type": "openstreetmap", "updated_at": "2026-12-19"}, "note": ""
+    }
+  ],
+  "bus_rides": [
+    {
+      "from": "s1", "to": "s2", "line_id": "jianhu", "line_name": "鉴湖线", "vehicle": "叮叮车", "direction": "回行",
+      "departures": ["07:30", "07:45", "08:00", "08:15", "08:30"],
+      "ride_minutes": 6, "board_buffer_minutes": 3, "service_days": [1, 2, 3, 4, 5, 6, 7],
+      "stops": ["叮叮车·爱特楼站", "叮叮车·博学东楼站"], "confidence": "L0",
+      "source": {"type": "official", "updated_at": "2026-12-09"}, "note": "鉴湖线回行；乘车时长为估算"
+    },
+    {
+      "from": "s2", "to": "s1", "line_id": "jianhu", "line_name": "鉴湖线", "vehicle": "叮叮车", "direction": "去行",
+      "departures": ["07:25", "07:50", "08:20"],
+      "ride_minutes": 6, "board_buffer_minutes": 3, "service_days": [1, 2, 3, 4, 5, 6, 7],
+      "stops": ["叮叮车·博学东楼站", "叮叮车·爱特楼站"], "confidence": "L0",
+      "source": {"type": "official", "updated_at": "2026-12-09"}, "note": "鉴湖线去行；乘车时长为估算"
+    },
+    {
+      "from": "s2", "to": "s3", "line_id": "mfs", "line_name": "马房山线", "vehicle": "校园巴士", "direction": "去行",
+      "departures": ["07:32", "07:50", "08:10"],
+      "ride_minutes": 6, "board_buffer_minutes": 3, "service_days": [1, 2, 3, 4, 5],
+      "stops": ["叮叮车·博学东楼站", "叮叮车·马房山站"], "confidence": "L0",
+      "source": {"type": "official", "updated_at": "2026-12-09"}, "note": "马房山线去行；乘车时长为估算"
+    },
+    {
+      "from": "s1", "to": "s3", "line_id": "huan", "line_name": "三校区环线", "vehicle": "校园巴士", "direction": "去行",
+      "departures": ["07:32", "08:02", "08:32"],
+      "ride_minutes": 12, "board_buffer_minutes": 3, "service_days": [1, 2, 3, 4, 5, 6, 7],
+      "stops": ["叮叮车·爱特楼站", "叮叮车·马房山站"], "confidence": "L0",
+      "source": {"type": "official", "updated_at": "2026-12-09"}, "note": "三校区环线去行；乘车时长为估算"
+    }
+  ]
+}

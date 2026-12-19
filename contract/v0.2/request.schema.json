@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wut-commute.local/schema/v0.2/request.schema.json",
+  "title": "PlannerRequest v0.2 (三校区 · 天气感知 · 多候选)",
+  "description": "路线规划请求。调用方（Java 网关或智能体）负责把自然语言转成结构、查好天气并传入 weather；本接口只做确定性计算。时间为 Asia/Shanghai 绝对时间。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["origin", "destination", "time"],
+  "properties": {
+    "origin": { "$ref": "#/$defs/place" },
+    "destination": { "$ref": "#/$defs/place" },
+    "time": { "$ref": "#/$defs/timeSpec" },
+    "preferences": {
+      "description": "排序偏好：balanced=综合（缺省）；fastest=最快；least_walk=少走路；least_transfer=少换乘。空数组等同 balanced。",
+      "type": "array",
+      "maxItems": 1,
+      "uniqueItems": true,
+      "default": [],
+      "items": { "enum": ["balanced", "fastest", "least_walk", "least_transfer"] }
+    },
+    "options": { "$ref": "#/$defs/options" },
+    "weather": { "$ref": "#/$defs/weather" }
+  },
+  "$defs": {
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_id"],
+      "properties": {
+        "node_id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string", "maxLength": 64, "description": "展示用名称；服务端以 node_id 为准。地点表见 data/graph.campus-mm.json 的 nodes[].aliases。" }
+      }
+    },
+    "timeSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "value"],
+      "properties": {
+        "mode": { "enum": ["depart_now", "depart_at", "arrive_by"] },
+        "value": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["mode"], "properties": { "mode": { "enum": ["depart_at", "arrive_by"] } } },
+          "then": { "required": ["value"], "properties": { "value": { "type": "string", "format": "date-time" } } },
+          "else": { "properties": { "value": { "type": "null" } } }
+        }
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_candidates": { "type": "integer", "minimum": 1, "maximum": 8, "default": 5 },
+        "include_modes": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "default": ["walk", "campus_bus"],
+          "items": { "enum": ["walk", "campus_bus"] },
+          "description": "允许的出行方式。walk=纯步行；campus_bus=叮叮车/校园巴士（含接驳步行）。"
+        },
+        "locale": { "type": "string", "default": "zh-CN" }
+      }
+    },
+    "weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid_at", "condition", "temperature_c"],
+      "description": "查询时刻的天气快照（由智能体/网关查 Open-Meteo 后传入）。整段行程统一使用该快照；缺省时按晴好天气估算。",
+      "properties": {
+        "valid_at": { "type": "string", "format": "date-time" },
+        "condition": { "enum": ["clear", "cloudy", "overcast", "fog", "drizzle", "rain", "heavy_rain", "thunderstorm", "snow"] },
+        "label": { "type": "string", "maxLength": 24, "description": "中文展示名，如 小雨/晴；缺省时规划器按 condition 映射。" },
+        "temperature_c": { "type": "number", "minimum": -40, "maximum": 55 },
+        "feels_like_c": { "type": ["number", "null"] },
+        "precipitation_probability": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "precipitation_mm": { "type": ["number", "null"], "minimum": 0 },
+        "wind_speed_kmh": { "type": ["number", "null"], "minimum": 0 },
+        "wind_direction_deg": { "type": ["number", "null"], "minimum": 0, "maximum": 360 },
+        "humidity": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "uv_index": { "type": ["number", "null"], "minimum": 0 },
+        "aqi": { "type": ["integer", "null"], "minimum": 0 },
+        "source": { "type": "string", "maxLength": 32 },
+        "fetched_at": { "type": ["string", "null"], "format": "date-time" },
+        "is_forecast": { "type": "boolean", "default": true }
+      }
+    }
+  }
+}

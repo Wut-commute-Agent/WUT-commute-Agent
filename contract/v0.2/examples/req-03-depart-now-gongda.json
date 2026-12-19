@@ -1,0 +1,7 @@
+{
+  "origin": {"node_id": "jh_aite", "name": "爱特楼"},
+  "destination": {"node_id": "jh_xuehai", "name": "学海楼"},
+  "time": {"mode": "depart_now", "value": null},
+  "preferences": [],
+  "options": {"max_candidates": 5, "include_modes": ["walk", "campus_bus"]}
+}

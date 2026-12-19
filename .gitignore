@@ -14,6 +14,9 @@ __pycache__/
 # 权限修复记录（本地文件，不入库）
 .acl-recovery/
 
+# lead 的临时分析/草稿目录（规范已归档到 docs/10）
+_work/
+
 # 系统文件
 .DS_Store
 Thumbs.db

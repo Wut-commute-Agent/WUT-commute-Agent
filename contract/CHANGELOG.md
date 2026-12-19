@@ -2,6 +2,29 @@
 
 > 规则：每次改 schema 或样例都记一行。改 prompt、改算法行为也记（联调时能救命）。
 
+## v0.2（2026-12-19，三校区 + 天气 + 多候选）—— 当前版本
+
+**破坏性变更**：
+- 图数据换为 `data/graph.campus-mm.json`（campus-mm-0.3，40 节点 / 1560 步行边 / 41 公交乘车段）；节点 id 全部重命名（如 `jh_main` → `jh_aite`）。
+- `journeys[]` 现在返回**多条**候选（按综合分排序，best 第一）；`best_journey_id` 新增。
+- 无 deadline 时 `on_time.probability=null`、`level="unknown"`（不再伪装 safe）。
+- `preferences` 新增 `balanced`（缺省）；旧 `fastest`/`least_walk`/`least_transfer` 保留但权重重新定义。
+- 响应新增 `schema_version:"0.2"`、`request_echo`、`weather`、`weather_adjustment`、`score`、`path`；`legs[].mode` 仅 `walk|wait|campus_bus`。
+- `journey.title` 新增（如 `步行 · 经工大路`、`叮叮车 · 鉴湖线（回行）`）。
+- `weather` 请求/响应字段新增；`weather.condition` 枚举 9 种；规划器只做确定性折算。
+- 超时/可查询范围从 24h 放宽到 72h（为 今天/明天/后天 服务）。
+- 取消 `options.allow_unverified` 与 `NO_EDGE` 之外的旧错误码（`OUT_OF_SERVICE_HOURS` 未实现，不列出）。
+- `journeys[].legs[].steps[]` 新增（turn/direction/road_name/distance_m/minutes/instruction）；`geometry` 为 `[lon,lat]`（WGS84）。
+- `summary` 新增 `wait_minutes`/`ride_minutes`/`boardings`；`cost_cny` 仍为 null。
+
+**新增**：
+- `weather` 请求（可缺省，缺省=晴好）与响应的折算明细（步行速度因子/公交延误/可靠性/暴露权重/impacts）。
+- `options.include_modes`（walk / campus_bus）。
+- `path.waypoints` 提供直接可展示的路线节点（如 爱特楼 → 工大路 → 学海楼）。
+- 三校区地点、站点、路名（OSM）、班次（官方公众号）全部入图；`bus_rides` 支持 `service_days` 与中间站平移时刻。
+
+**兼容性**：算法（C++ CLI）与 Python 智能体同步升级；旧 v0.1 schema/样例保留于 `contract/v0.1/`，不再作为接入依据。
+
 ## v0.1（提案，未冻结）
 
 - 建立 `request.schema.json` / `response.schema.json`（JSON Schema 2020-12）。

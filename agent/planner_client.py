@@ -15,8 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 DEFAULT_GRAPH_CANDIDATES = [
-    ROOT / "data" / "graph.jianhu-bohu.json",
-    ROOT / "data" / "graph.sample.json",
+    ROOT / "data" / "graph.campus-mm.json",
 ]
 
 
@@ -46,12 +45,18 @@ def _find_backend() -> tuple[list[str], bool]:
     """
     env = os.environ.get("PLANNER_CLI")
     if env:
+        # 允许直接指向 Python 参考实现：PLANNER_CLI=tools/planner_reference.py
+        if env.lower().endswith(".py"):
+            return [sys.executable, env], True
         return [env], False
 
-    for name in ("planner_cli.exe", "planner_cli"):
-        cand = ROOT / "planner-cpp" / "build" / name
-        if cand.exists():
-            return [str(cand)], False
+    # 调试 / 联调用：PLANNER_BACKEND=reference 可强制走 Python 参考实现（默认仍优先 exe）
+    backend_pref = os.environ.get("PLANNER_BACKEND", "").strip().lower()
+    if backend_pref not in ("reference", "ref", "python"):
+        for name in ("planner_cli.exe", "planner_cli"):
+            cand = ROOT / "planner-cpp" / "build" / name
+            if cand.exists():
+                return [str(cand)], False
 
     ref = ROOT / "tools" / "planner_reference.py"
     if ref.exists():
