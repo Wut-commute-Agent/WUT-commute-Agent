@@ -50,6 +50,15 @@ def _clarify(parsed: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # 管道/重定向时 Windows 的 Python 默认用 GBK 写 stdout；这里统一成 UTF-8，保证 --json 可被程序解析，
+    # 也避免 `--help` 的中文说明在管道里乱码（所以必须放在 argparse 之前）。
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if hasattr(stream, "reconfigure"):
+                stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # pragma: no cover - 某些被替换的流不支持 reconfigure
+            pass
+
     ap = argparse.ArgumentParser(description="WUT 通勤智能体 · 命令行（三校区 · 天气感知）")
     ap.add_argument("text", help="自然语言问题")
     ap.add_argument("--graph", default=None, help="图数据文件路径（默认 data/graph.campus-mm.json）")
@@ -57,14 +66,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-weather", action="store_true", help="不查天气：路线按晴好天气估算；天气问题不回答")
     ap.add_argument("--now", default=None, help="调试用：注入当前时间（ISO 8601，如 2026-12-20T07:00:00+08:00）")
     args = ap.parse_args(argv)
-
-    # 管道/重定向时 Windows 的 Python 默认用 GBK 写 stdout；这里统一成 UTF-8，保证 --json 可被程序解析。
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            if hasattr(stream, "reconfigure"):
-                stream.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:  # pragma: no cover - 某些被替换的流不支持 reconfigure
-            pass
 
     try:
         result = ask(

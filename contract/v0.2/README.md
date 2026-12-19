@@ -1,6 +1,7 @@
 # 契约 v0.2（三校区 · 天气感知 · 多候选）
 
-> 状态：**实现中 / 待最终样例回填**（2026-12-19）。`schema_version = "0.2"`；图数据版本 `campus-mm-0.3`。
+> 状态：**已完成并通过校验（2026-12-19）**。`schema_version = "0.2"`；图数据版本 `campus-mm-0.3`。
+> 5 个请求样例 + 5 个响应样例由真实 exe 生成并通过 JSON Schema 校验（见 `examples/README.md`）。
 > 变更要点见 [`../CHANGELOG.md`](../CHANGELOG.md)。v0.1 保留仅供历史对照，新调用方一律用 v0.2。
 
 ## 谁调谁
@@ -16,8 +17,8 @@
 | `request.schema.json` | 请求：origin/destination/time/preferences/options/weather |
 | `response.schema.json` | 响应：status/weather/best_journey_id/journeys[]/error/... |
 | `examples/req-*.json` | 请求样例（arrive_by / depart_now / 带天气） |
-| `examples/resp-*.json` | 响应样例：纯步行、雨天公交推荐、迟到不可达、无天气 |
-| `examples/*.out` | 样例对应的实际 CLI 输出（由 `tools/gen_contract_examples.py` 生成，见脚本） |
+| `examples/resp-*.json` | 响应样例：纯步行、晴天步行推荐、雨天公交推荐、少走路、迟到不可达（由真实 `planner_cli.exe` 生成） |
+| `examples/README.md` | 样例说明、生成时快照说明、重新生成/校验命令 |
 
 ## 请求速查
 
