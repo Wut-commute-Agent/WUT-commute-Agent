@@ -17,6 +17,9 @@ __pycache__/
 # lead 的临时分析/草稿目录（规范已归档到 docs/10）
 _work/
 
+# 本地周报/同步文档（只给本地队友看，不入库）
+docs/12-本周进展同步-Java与前端.md
+
 # 系统文件
 .DS_Store
 Thumbs.db
