@@ -24,11 +24,14 @@ invalid_request / need_clarification / weather_ok / weather_error / weather_disa
 
 from __future__ import annotations
 
+import json
+import os
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from . import chat as chat_core
@@ -37,6 +40,14 @@ from . import weather_client as weather_client_mod
 
 TZ = timezone(timedelta(hours=8))
 VERSION = "0.3.0"
+MAP_DIR = Path(__file__).resolve().parents[1] / "data" / "map"
+MAP_LAYERS = {
+    "zones": "whut_campus_zones.geojson",
+    "roads": "whut_campus_roads.geojson",
+    "buildings": "whut_campus_buildings.geojson",
+    "pois": "whut_campus_pois.geojson",
+    "hotspots": "whut_official_hotspots.geojson",
+}
 
 app = FastAPI(title="WUT Commute Agent", version=VERSION, description="三校区 · 天气感知 · 多候选路线智能体")
 
@@ -174,6 +185,38 @@ def chat(body: TextIn) -> dict:
         weather_client=weather_client_mod.get_default_client(),
         now=_now_from(body.now),
     )
+
+
+@app.get("/map")
+def map_manifest() -> dict:
+    """校园地图图层索引（不含高德 key；数据来自官方校园 GIS + OSM，已转 WGS84）。
+
+    前端可直接按 manifest.layers[].file 取 `/map/{id}` 的 GeoJSON 画图；
+    `/map/preview` 是静态 PNG，可用于答辩/PPT。
+    """
+    path = MAP_DIR / "manifest.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="校园地图尚未生成：运行 python tools/build_campus_map.py")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.get("/map/preview")
+def map_preview():
+    path = MAP_DIR / "whut_campus_map.png"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="静态地图尚未生成：python tools/build_campus_map.py")
+    return FileResponse(path, media_type="image/png", filename="whut_campus_map.png")
+
+
+@app.get("/map/{layer}")
+def map_layer(layer: str):
+    """返回指定图层的 GeoJSON（zones/roads/buildings/pois/hotspots）。"""
+    if layer not in MAP_LAYERS:
+        raise HTTPException(status_code=404, detail=f"未知图层 {layer}；可选：{', '.join(MAP_LAYERS)}")
+    path = MAP_DIR / MAP_LAYERS[layer]
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="校园地图尚未生成：运行 python tools/build_campus_map.py")
+    return JSONResponse(json.loads(path.read_text(encoding="utf-8")))
 
 
 def main() -> None:

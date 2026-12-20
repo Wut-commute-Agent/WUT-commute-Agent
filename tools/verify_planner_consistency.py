@@ -11,7 +11,7 @@
   后再从字段比较中忽略（下一条：id 由输出顺序决定，也一并核对）。
 - 只忽略随运行时刻变化的 generated_at；对 depart_now / 临近 deadline 的“时间敏感”用例，
   额外忽略 start_at/end_at/depart_at/arrive_at（同一分钟内两次运行应完全一致；不一致会重试）。
-- 用例由图节点别名自动解析（真实图 40 节点；也支持 planner-cpp/tests/fixture_graph.json 小图）。
+- 用例由图节点别名自动解析（真实图 69 节点；也支持 planner-cpp/tests/fixture_graph.json 小图）。
   缺节点时该用例标记 [跳过]，不算失败；真实图上应全部执行。
 - 覆盖：纯步行、鉴湖→南湖、鉴湖→马房山、南湖→马房山、跨校区、arrive_by、depart_now、
   depart_at、雨天/晴天/大雪/高温大风、least_walk/fastest/least_transfer、include_modes、

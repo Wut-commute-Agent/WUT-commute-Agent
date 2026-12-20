@@ -56,6 +56,19 @@ def next_weekday_0800() -> datetime | None:
     return None
 
 
+def weekend_evening_within_72h() -> datetime | None:
+    """72 小时内最近的周六/周日 19:00；没有则 None。
+
+    周末校园巴士/慧园专线停运，只有步行 + 鉴湖线/西院线，用于验证“晴天步行 vs 雨天叮叮车”的对照。
+    工作日早上校园巴士也会参与竞争（可能成为 best），所以这几条对照用例只在周末跑。
+    """
+    for add in range(0, 4):
+        dt = (now_local() + timedelta(days=add)).replace(hour=19, minute=0, second=0, microsecond=0)
+        if dt > now_local() and dt.weekday() >= 5 and dt <= now_local() + timedelta(hours=72):
+            return dt
+    return None
+
+
 def weather(condition: str = "rain", label: str = "小雨") -> dict:
     return {
         "valid_at": iso(now_local() + timedelta(hours=1)),
@@ -110,7 +123,9 @@ class PlannerCases(unittest.TestCase):
 
     # ---- 2. 八点前到：晴天步行第一 + 鉴湖线备选；最晚出发 & 准时概率 ----
     def test_arrive_by_clear_best_walk(self):
-        target = (now_local() + timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0)
+        target = weekend_evening_within_72h()
+        if target is None:
+            self.skipTest("72 小时内没有周末 19:00（工作日校园巴士会参与竞争，跳过「步行 vs 鉴湖线」对照）")
         r = run_planner(self._req("jh_aite", "nh_bohu_zhu", mode="arrive_by", value=iso(target)))
         self.assertEqual(r["status"], "OK")
         titles = [j["title"] for j in r["journeys"]]
@@ -129,7 +144,9 @@ class PlannerCases(unittest.TestCase):
 
     # ---- 3. 同一问句换成雨天：步行降速 + 淋雨惩罚 → 叮叮车反超 ----
     def test_arrive_by_rain_prefers_bus(self):
-        target = (now_local() + timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0)
+        target = weekend_evening_within_72h()
+        if target is None:
+            self.skipTest("72 小时内没有周末 19:00（工作日校园巴士会参与竞争，跳过「晴天步行 vs 雨天叮叮车」对照）")
         r = run_planner(self._req("jh_aite", "nh_bohu_zhu", mode="arrive_by", value=iso(target), weather_obj=weather("rain", "小雨")))
         self.assertEqual(r["status"], "OK")
         w = r["weather"]
@@ -150,7 +167,9 @@ class PlannerCases(unittest.TestCase):
 
     # ---- 4. 少走路偏好：晴天也会选叮叮车 ----
     def test_least_walk_prefers_bus(self):
-        target = (now_local() + timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0)
+        target = weekend_evening_within_72h()
+        if target is None:
+            self.skipTest("72 小时内没有周末 19:00（工作日校园巴士会参与竞争，跳过「least_walk 选叮叮车」对照）")
         r = run_planner(self._req("jh_aite", "nh_bohu_zhu", mode="arrive_by", value=iso(target),
                                   preferences=["least_walk"]))
         self.assertEqual(r["status"], "OK")

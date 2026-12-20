@@ -1,13 +1,13 @@
 {
   "best_journey_id": "j-001",
   "data_freshness": {
-    "graph_updated_at": "2026-12-20T00:00:00+08:00",
-    "graph_version": "campus-mm-0.3",
+    "graph_updated_at": "2026-12-20T16:00:00+08:00",
+    "graph_version": "campus-mm-0.4",
     "realtime_available": false,
     "weather_source": null,
     "weather_valid_at": null
   },
-  "generated_at": "2026-12-19T23:41:00+08:00",
+  "generated_at": "2026-12-20T16:00:00+08:00",
   "journeys": [
     {
       "confidence": "L1",
@@ -18,7 +18,7 @@
         {
           "confidence": "L1",
           "distance_m": 404,
-          "end_at": "2026-12-19T23:46:00+08:00",
+          "end_at": "2026-12-20T16:05:00+08:00",
           "from": {
             "lat": 30.51529,
             "lon": 114.33838,
@@ -70,7 +70,7 @@
             "type": "openstreetmap",
             "updated_at": "2026-12-19"
           },
-          "start_at": "2026-12-19T23:41:00+08:00",
+          "start_at": "2026-12-20T16:00:00+08:00",
           "steps": [
             {
               "direction": "东",
@@ -142,10 +142,10 @@
         "total": 8.0
       },
       "summary": {
-        "arrive_at": "2026-12-19T23:46:00+08:00",
+        "arrive_at": "2026-12-20T16:05:00+08:00",
         "boardings": 0,
         "cost_cny": null,
-        "depart_at": "2026-12-19T23:41:00+08:00",
+        "depart_at": "2026-12-20T16:00:00+08:00",
         "ride_minutes": 0,
         "total_minutes": 5,
         "transfers": 0,

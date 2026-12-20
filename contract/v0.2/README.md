@@ -1,6 +1,6 @@
 # 契约 v0.2（三校区 · 天气感知 · 多候选）
 
-> 状态：**已完成并通过校验（2026-12-19）**。`schema_version = "0.2"`；图数据版本 `campus-mm-0.3`。
+> 状态：**已完成并通过校验（2026-12-19）**。`schema_version = "0.2"`；图数据版本 `campus-mm-0.4`。
 > 5 个请求样例 + 5 个响应样例由真实 exe 生成并通过 JSON Schema 校验（见 `examples/README.md`）。
 > 变更要点见 [`../CHANGELOG.md`](../CHANGELOG.md)。v0.1 保留仅供历史对照，新调用方一律用 v0.2。
 

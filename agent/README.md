@@ -20,7 +20,7 @@
 | `reply_renderer.py` | `render(response, weather=..., weather_status=...)` → `{text, mode, warnings}`；`validate_text()` 事实校验；含 9 段回复结构与失败态文案 |
 | `chat.py` | 全链路 `ask()`（CLI 与 `/chat` 共用）；`build_clarify_reply()`；`stage` 判定；夜间班车提示 |
 | `planner_client.py` | 调规划器：默认图 `data/graph.campus-mm.json`；优先 `planner_cli.exe`，退回 `planner_reference.py` |
-| `web_service.py` | FastAPI：`/health` `/weather` `/nlu/parse` `/plan` `/chat` |
+| `web_service.py` | FastAPI：`/health` `/weather` `/nlu/parse` `/plan` `/chat` + 校园地图 `/map` `/map/{layer}` `/map/preview` |
 | `cli.py` | `python -m agent.cli "..."`（`--json` `--no-weather` `--graph` `--now`） |
 | `llm_adapter.py` | LLM 可选适配层（预留，未接入；规则解析优先） |
 | `tests/` | 离线单测（236 条）+ `fixtures.py`（假 Open-Meteo 响应、假 PlannerResponse、假 fetcher/planner） |
@@ -269,6 +269,9 @@ result = ask("从爱特楼到博学主楼，八点前到", now=datetime(2026,12,
 | `POST /nlu/parse` | `{...parsed, need_confirmation}`；`now` 非法 → 400 |
 | `POST /plan` | 原样转发 `query` 给规划器（不查天气、不改写）；规划器进程失败 → 503 + `{schema_version,status:"PLANNER_ERROR",generated_at,error}` |
 | `POST /chat` | 全链路，返回 `chat.ask` 结果（200；失败看 `stage`） |
+| `GET /map` | 校园地图图层索引（`data/map/manifest.json`）：layers、bounds、署名、`no_api_key` 说明 |
+| `GET /map/{layer}` | GeoJSON：`zones` / `roads` / `buildings` / `pois` / `hotspots`；未知图层 404 |
+| `GET /map/preview` | 静态地图 PNG（`data/map/whut_campus_map.png`，2000×1500） |
 
 ```bash
 curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" \
@@ -280,7 +283,13 @@ curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" \
 curl "http://127.0.0.1:8000/weather?date=2026-12-20&at=2026-12-20T08:00:00%2B08:00"
 curl -X POST http://127.0.0.1:8000/nlu/parse -H "Content-Type: application/json" \
   -d '{"text":"博学楼怎么走","now":"2026-12-20T07:00:00+08:00"}'
+curl http://127.0.0.1:8000/map          # 图层索引
+curl http://127.0.0.1:8000/map/pois     # 69 节点 + 7 校门 GeoJSON
+curl -o campus.png http://127.0.0.1:8000/map/preview
 ```
+
+> 地图数据（`data/map/`）由 `tools/build_campus_map.py` 从官方校园 GIS 快照 + OSM 生成，**不调用高德/百度 key**；
+> 新增地点（食堂/宿舍/学院）来自官方 GIS，见 [docs/11-校园地图与地点扩展.md](../docs/11-校园地图与地点扩展.md)。`/map` 需要先生成过地图资产（仓库已提交）。
 
 ## 验收问句与时间语义（重要）
 

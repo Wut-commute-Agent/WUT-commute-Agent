@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""规划器参考实现（与 planner-cpp 同协议、同算法，v0.3 / campus-mm-0.3）。
+"""规划器参考实现（与 planner-cpp 同协议、同算法，v0.3 / campus-mm-0.4）。
 
 职责：
   1. 给 C++ 实现提供第二双眼睛（tools/verify_planner_consistency.py 逐字段比对）；
@@ -357,7 +357,7 @@ def weather_json(wd: dict) -> dict:
 # ---------- 图 ----------
 
 class Graph:
-    """campus-mm-0.3 图（nodes / walk_edges / bus_rides）。"""
+    """campus-mm-0.4 图（nodes / walk_edges / bus_rides）。"""
 
     def __init__(self, data: dict) -> None:
         self.version = _get_str(data, "version", "unknown")

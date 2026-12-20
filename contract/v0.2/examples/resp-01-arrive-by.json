@@ -1,13 +1,13 @@
 {
   "best_journey_id": "j-001",
   "data_freshness": {
-    "graph_updated_at": "2026-12-20T00:00:00+08:00",
-    "graph_version": "campus-mm-0.3",
+    "graph_updated_at": "2026-12-20T16:00:00+08:00",
+    "graph_version": "campus-mm-0.4",
     "realtime_available": false,
     "weather_source": null,
     "weather_valid_at": null
   },
-  "generated_at": "2026-12-19T23:41:00+08:00",
+  "generated_at": "2026-12-20T15:59:00+08:00",
   "journeys": [
     {
       "confidence": "L1",
@@ -18,7 +18,7 @@
         {
           "confidence": "L1",
           "distance_m": 1179,
-          "end_at": "2026-12-20T07:53:00+08:00",
+          "end_at": "2026-12-20T18:53:00+08:00",
           "from": {
             "lat": 30.51529,
             "lon": 114.33838,
@@ -293,7 +293,7 @@
             "type": "openstreetmap",
             "updated_at": "2026-12-19"
           },
-          "start_at": "2026-12-20T07:35:00+08:00",
+          "start_at": "2026-12-20T18:35:00+08:00",
           "steps": [
             {
               "direction": "西",
@@ -385,8 +385,8 @@
           "叮叮车/校园巴士按表列班次与准点率假设估算，未含实时到站",
           "未计入排队、找车等额外耗时"
         ],
-        "deadline": "2026-12-20T08:00:00+08:00",
-        "latest_depart_at": "2026-12-20T07:35:00+08:00",
+        "deadline": "2026-12-20T19:00:00+08:00",
+        "latest_depart_at": "2026-12-20T18:35:00+08:00",
         "level": "safe",
         "probability": 0.987
       },
@@ -424,10 +424,10 @@
         "total": 28.8
       },
       "summary": {
-        "arrive_at": "2026-12-20T07:53:00+08:00",
+        "arrive_at": "2026-12-20T18:53:00+08:00",
         "boardings": 0,
         "cost_cny": null,
-        "depart_at": "2026-12-20T07:35:00+08:00",
+        "depart_at": "2026-12-20T18:35:00+08:00",
         "ride_minutes": 0,
         "total_minutes": 18,
         "transfers": 0,
@@ -455,7 +455,7 @@
         {
           "confidence": "L1",
           "distance_m": 251,
-          "end_at": "2026-12-20T07:32:00+08:00",
+          "end_at": "2026-12-20T18:32:00+08:00",
           "from": {
             "lat": 30.51529,
             "lon": 114.33838,
@@ -507,7 +507,7 @@
             "type": "openstreetmap",
             "updated_at": "2026-12-19"
           },
-          "start_at": "2026-12-20T07:29:00+08:00",
+          "start_at": "2026-12-20T18:29:00+08:00",
           "steps": [
             {
               "direction": "东南",
@@ -538,7 +538,7 @@
         {
           "confidence": "L0",
           "distance_m": 0,
-          "end_at": "2026-12-20T07:40:00+08:00",
+          "end_at": "2026-12-20T18:40:00+08:00",
           "from": {
             "lat": 30.51443,
             "lon": 114.33956,
@@ -547,12 +547,12 @@
           },
           "minutes": 8,
           "mode": "wait",
-          "notes": "在鉴湖站等 8 分钟，乘 07:40 鉴湖线（去行）",
+          "notes": "在鉴湖站等 8 分钟，乘 18:40 鉴湖线（去行）",
           "source": {
             "type": "official",
             "updated_at": "2026-12-09"
           },
-          "start_at": "2026-12-20T07:32:00+08:00",
+          "start_at": "2026-12-20T18:32:00+08:00",
           "to": {
             "lat": 30.51443,
             "lon": 114.33956,
@@ -564,7 +564,7 @@
           "confidence": "L0",
           "direction": "去行",
           "distance_m": null,
-          "end_at": "2026-12-20T07:48:00+08:00",
+          "end_at": "2026-12-20T18:48:00+08:00",
           "from": {
             "lat": 30.51443,
             "lon": 114.33956,
@@ -580,7 +580,7 @@
             "type": "official",
             "updated_at": "2026-12-09"
           },
-          "start_at": "2026-12-20T07:40:00+08:00",
+          "start_at": "2026-12-20T18:40:00+08:00",
           "stops": [
             "鉴湖站",
             "博学东楼站"
@@ -596,7 +596,7 @@
         {
           "confidence": "L0",
           "distance_m": 250,
-          "end_at": "2026-12-20T07:51:00+08:00",
+          "end_at": "2026-12-20T18:51:00+08:00",
           "from": {
             "lat": 30.51441,
             "lon": 114.3299,
@@ -623,7 +623,7 @@
             "type": "manual-estimate",
             "updated_at": "2026-12-19"
           },
-          "start_at": "2026-12-20T07:48:00+08:00",
+          "start_at": "2026-12-20T18:48:00+08:00",
           "steps": [
             {
               "direction": "西",
@@ -653,8 +653,8 @@
           "叮叮车/校园巴士按表列班次与准点率假设估算，未含实时到站",
           "未计入排队、找车等额外耗时"
         ],
-        "deadline": "2026-12-20T08:00:00+08:00",
-        "latest_depart_at": "2026-12-20T07:29:00+08:00",
+        "deadline": "2026-12-20T19:00:00+08:00",
+        "latest_depart_at": "2026-12-20T18:29:00+08:00",
         "level": "safe",
         "probability": 0.949
       },
@@ -687,10 +687,10 @@
         "total": 30.8
       },
       "summary": {
-        "arrive_at": "2026-12-20T07:51:00+08:00",
+        "arrive_at": "2026-12-20T18:51:00+08:00",
         "boardings": 1,
         "cost_cny": null,
-        "depart_at": "2026-12-20T07:29:00+08:00",
+        "depart_at": "2026-12-20T18:29:00+08:00",
         "ride_minutes": 8,
         "total_minutes": 22,
         "transfers": 0,
@@ -713,7 +713,7 @@
     }
   ],
   "request_echo": {
-    "deadline": "2026-12-20T08:00:00+08:00",
+    "deadline": "2026-12-20T19:00:00+08:00",
     "destination": {
       "name": "博学主楼",
       "node_id": "nh_bohu_zhu"

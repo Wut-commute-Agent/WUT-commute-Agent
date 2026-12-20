@@ -1,4 +1,4 @@
-"""规划器参考实现（tools/planner_reference.py）的单元测试 —— v0.3 / campus-mm-0.3。
+"""规划器参考实现（tools/planner_reference.py）的单元测试 —— v0.3 / campus-mm-0.4。
 
 纯标准库、不依赖网络；用 `planner-cpp/tests/fixture_graph.json` 小图锁定确定性行为，
 有真实图 `data/graph.campus-mm.json` 时再跑一组真实 OD 的回归测试（缺失则跳过）。
@@ -1054,10 +1054,21 @@ class TestRealGraph(unittest.TestCase):
     def ddl_08(self):
         return rp.format_iso(_next_clock(self.real_now, "08:00", 150))
 
+    def ddl_weekend_evening(self):
+        """72h 内最近的周六/周日 19:00（周末校园巴士/慧园专线停运，用于步行 vs 鉴湖线对照）。"""
+        day = (self.real_now + 8 * 60) // 1440
+        for add in range(0, 4):
+            d = day + add
+            cand = d * 1440 + 19 * 60 - 8 * 60
+            if cand > self.real_now + 5 and rp.iso_weekday(d) >= 6 and cand <= self.real_now + 72 * 60:
+                return rp.format_iso(cand)
+        return None
+
     def test_graph_shape(self):
-        self.assertEqual(self.raw.get("version"), "campus-mm-0.3")
-        self.assertEqual(len(self.raw["nodes"]), 40)
-        self.assertEqual(len(self.raw["walk_edges"]), 1560)
+        # 2026-12-20：v0.4 增加了食堂/宿舍/学院地点（40 → 69 节点）
+        self.assertEqual(self.raw.get("version"), "campus-mm-0.4")
+        self.assertEqual(len(self.raw["nodes"]), 69)
+        self.assertEqual(len(self.raw["walk_edges"]), 4692)
         self.assertEqual(len(self.raw["bus_rides"]), 41)
         # 短名是展示名：爱特楼（鉴湖主楼）→ 爱特楼；东院教四楼（弘毅楼）已更新
         self.assertEqual(self.graph.display("jh_aite"), "爱特楼")
@@ -1089,7 +1100,9 @@ class TestRealGraph(unittest.TestCase):
         self.assertEqual(j["score"]["total"], 8.0)
 
     def test_aite_bohu_weather_compare(self):
-        ddl = self.ddl_08()
+        ddl = self.ddl_weekend_evening()
+        if ddl is None:
+            self.skipTest("72 小时内没有周末 19:00；工作日早高峰校园巴士会参与竞争，跳过步行 vs 鉴湖线对照")
         clear = self.run_real("jh_aite", "nh_bohu_zhu", "arrive_by", ddl, weather=_clear_arrive())
         rain = self.run_real("jh_aite", "nh_bohu_zhu", "arrive_by", ddl, weather=_rain())
         heavy = self.run_real("jh_aite", "nh_bohu_zhu", "arrive_by", ddl, weather=_heavy_arrive())
