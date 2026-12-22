@@ -1,0 +1,28 @@
+import { defineConfig } from "vite";
+import uni from "@dcloudio/vite-plugin-uni";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [uni()],
+  server: {
+    host: "127.0.0.1",
+    port: 5173,
+    strictPort: false,
+    proxy: {
+      // 开发时把 /agent/* 转发到本地 agent（默认 :8000），规避 agent 未开放 CORS 的问题
+      "/agent": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/agent/, ""),
+        configure: (proxy) => {
+          proxy.on("error", (_err: any, _req: any, res: any) => {
+            if (res && !res.headersSent && typeof res.writeHead === "function") {
+              res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
+              res.end(JSON.stringify({ detail: "无法连接本地 Agent（127.0.0.1:8000），请确认服务已启动" }));
+            }
+          });
+        },
+      },
+    },
+  },
+});

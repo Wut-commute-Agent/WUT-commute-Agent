@@ -1,0 +1,19 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "WUT 通勤智能体",
+        "navigationStyle": "custom",
+        "backgroundColor": "#e8f1f9",
+        "disableScroll": true
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "WUT 通勤智能体",
+    "navigationBarBackgroundColor": "#07182b",
+    "backgroundColor": "#e8f1f9"
+  }
+}

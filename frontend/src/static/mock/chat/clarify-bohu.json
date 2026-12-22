@@ -1,0 +1,116 @@
+{
+  "stage": "need_clarification",
+  "intent": "route",
+  "reply": "你说的「博学楼」终点是指哪一个：博学主楼、博学东楼、博学西楼、博学北楼？ 你从哪里出发？",
+  "parsed": {
+    "intent": "route",
+    "query": {
+      "time": {
+        "mode": "depart_now",
+        "value": null
+      },
+      "preferences": [],
+      "options": {
+        "max_candidates": 5,
+        "include_modes": [
+          "walk",
+          "campus_bus"
+        ],
+        "locale": "zh-CN"
+      },
+      "destination": {
+        "node_id": "nh_bohu_zhu",
+        "name": "博学主楼"
+      }
+    },
+    "weather_target": {
+      "date": "2026-12-20",
+      "at": "2026-12-20T07:00:00+08:00",
+      "is_today": true,
+      "at_specified": false
+    },
+    "missing": [
+      "origin"
+    ],
+    "ambiguous": [
+      {
+        "slot": "destination",
+        "matched": "博学楼",
+        "candidates": [
+          {
+            "node_id": "nh_bohu_zhu",
+            "name": "博学主楼"
+          },
+          {
+            "node_id": "nh_bohu_e",
+            "name": "博学东楼"
+          },
+          {
+            "node_id": "nh_bohu_w",
+            "name": "博学西楼"
+          },
+          {
+            "node_id": "nh_bohu_n",
+            "name": "博学北楼"
+          }
+        ]
+      }
+    ],
+    "confidence": 0.35,
+    "notes": [
+      "没提到时间，默认按现在出发"
+    ],
+    "raw_text": "博学楼怎么走",
+    "time_in_past_today": false,
+    "same_place": false,
+    "time": {
+      "mode": "depart_now",
+      "value": null
+    },
+    "time_mode": "depart_now",
+    "time_value": null
+  },
+  "need_confirmation": true,
+  "clarify": {
+    "missing": [
+      "origin"
+    ],
+    "ambiguous": [
+      {
+        "slot": "destination",
+        "matched": "博学楼",
+        "candidates": [
+          {
+            "node_id": "nh_bohu_zhu",
+            "name": "博学主楼"
+          },
+          {
+            "node_id": "nh_bohu_e",
+            "name": "博学东楼"
+          },
+          {
+            "node_id": "nh_bohu_w",
+            "name": "博学西楼"
+          },
+          {
+            "node_id": "nh_bohu_n",
+            "name": "博学北楼"
+          }
+        ]
+      }
+    ],
+    "time_in_past_today": false,
+    "same_place": false
+  },
+  "weather": null,
+  "weather_report": null,
+  "weather_status": "not_requested",
+  "weather_error": null,
+  "query": null,
+  "response": null,
+  "journeys": [],
+  "best_journey_id": null,
+  "error": null,
+  "render_mode": null,
+  "render_warnings": []
+}

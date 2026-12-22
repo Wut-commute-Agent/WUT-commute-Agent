@@ -1,0 +1,204 @@
+{
+  "best_journey_id": "j-001",
+  "data_freshness": {
+    "graph_updated_at": "2026-12-20T16:00:00+08:00",
+    "graph_version": "campus-mm-0.4",
+    "realtime_available": false,
+    "weather_source": null,
+    "weather_valid_at": null
+  },
+  "generated_at": "2026-12-20T16:00:00+08:00",
+  "journeys": [
+    {
+      "confidence": "L1",
+      "is_best": true,
+      "journey_id": "j-001",
+      "label": "recommended",
+      "legs": [
+        {
+          "confidence": "L1",
+          "distance_m": 404,
+          "end_at": "2026-12-20T16:05:00+08:00",
+          "from": {
+            "lat": 30.51529,
+            "lon": 114.33838,
+            "name": "爱特楼",
+            "node_id": "jh_aite"
+          },
+          "geometry": [
+            [
+              114.33838,
+              30.51529
+            ],
+            [
+              114.33845,
+              30.515525
+            ],
+            [
+              114.338855,
+              30.515435
+            ],
+            [
+              114.338923,
+              30.515418
+            ],
+            [
+              114.339741,
+              30.515191
+            ],
+            [
+              114.339974,
+              30.516354
+            ],
+            [
+              114.340119,
+              30.51715
+            ],
+            [
+              114.34041,
+              30.51711
+            ]
+          ],
+          "minutes": 5,
+          "mode": "walk",
+          "notes": "OSM 路网最短路；步行耗时按距离 / 1.2 m/s 估算；未经实地实测",
+          "road_names": [
+            "校内道路",
+            "工大路"
+          ],
+          "source": {
+            "type": "openstreetmap",
+            "updated_at": "2026-12-19"
+          },
+          "start_at": "2026-12-20T16:00:00+08:00",
+          "steps": [
+            {
+              "direction": "东",
+              "distance_m": 156,
+              "index": 1,
+              "instruction": "从爱特楼（鉴湖主楼）出发，步行约 27 米到校内道路，沿校内道路向东步行约 129 米",
+              "minutes": 2,
+              "road_name": "校内道路",
+              "turn": "start"
+            },
+            {
+              "direction": "北",
+              "distance_m": 248,
+              "index": 2,
+              "instruction": "左转进入工大路，向北步行约 248 米到达学海楼（鉴4）",
+              "minutes": 3,
+              "road_name": "工大路",
+              "turn": "arrive"
+            }
+          ],
+          "to": {
+            "lat": 30.51711,
+            "lon": 114.34041,
+            "name": "学海楼",
+            "node_id": "jh_xuehai"
+          }
+        }
+      ],
+      "modes": [
+        "walk"
+      ],
+      "on_time": {
+        "assumptions": [
+          "步行耗时按 p50 估算，σ 由 p90 反推",
+          "叮叮车/校园巴士按表列班次与准点率假设估算，未含实时到站",
+          "未计入排队、找车等额外耗时"
+        ],
+        "deadline": null,
+        "latest_depart_at": null,
+        "level": "unknown",
+        "probability": null
+      },
+      "path": {
+        "nodes": [
+          "jh_aite",
+          "jh_xuehai"
+        ],
+        "road_names": [
+          "校内道路",
+          "工大路"
+        ],
+        "waypoints": [
+          "爱特楼",
+          "工大路",
+          "学海楼"
+        ]
+      },
+      "score": {
+        "breakdown": {
+          "boarding": 0.0,
+          "time": 5.0,
+          "wait": 0.0,
+          "walk": 3.0,
+          "weather": 0.0
+        },
+        "reasons": [
+          "全程步行约 5 分钟，步行约 404 米"
+        ],
+        "total": 8.0
+      },
+      "summary": {
+        "arrive_at": "2026-12-20T16:05:00+08:00",
+        "boardings": 0,
+        "cost_cny": null,
+        "depart_at": "2026-12-20T16:00:00+08:00",
+        "ride_minutes": 0,
+        "total_minutes": 5,
+        "transfers": 0,
+        "wait_minutes": 0,
+        "walk_meters": 404,
+        "walk_minutes": 5
+      },
+      "title": "步行 · 经工大路",
+      "unverified_conditions": [
+        "步行耗时按 OSM 距离与 1.2 m/s 估算，未经实地实测"
+      ],
+      "weather_adjustment": {
+        "applied": false,
+        "bus_ride_delay_minutes": 0,
+        "notes": [],
+        "walk_speed_factor": 1.0
+      }
+    }
+  ],
+  "request_echo": {
+    "deadline": null,
+    "destination": {
+      "name": "学海楼",
+      "node_id": "jh_xuehai"
+    },
+    "origin": {
+      "name": "爱特楼",
+      "node_id": "jh_aite"
+    },
+    "time_mode": "depart_now",
+    "weather_used": false
+  },
+  "schema_version": "0.2",
+  "status": "OK",
+  "warnings": [
+    "结果不含实时数据（无实时到站/路况）",
+    "步行耗时与班次均为估算，未经实地实测",
+    "未提供天气数据，按晴好天气估算"
+  ],
+  "weather": {
+    "bus_reliability": 0.95,
+    "bus_ride_delay_minutes": 0,
+    "condition": null,
+    "exposure_weights": {
+      "wait": 0.0,
+      "walk": 0.0
+    },
+    "impacts": [
+      "未提供天气数据，按晴好天气估算"
+    ],
+    "label": "未提供（按晴好天气）",
+    "provided": false,
+    "valid_at": null,
+    "walk_speed_factor": 1.0
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "stage": "need_clarification",
+  "intent": "route",
+  "reply": "今天 06:00 已经过了，要查明天 06:00 吗？请换个时间，或直接说“明天06:00出发”。",
+  "parsed": {
+    "intent": "route",
+    "query": {
+      "time": {
+        "mode": "depart_at",
+        "value": "2026-12-20T06:00:00+08:00"
+      },
+      "preferences": [],
+      "options": {
+        "max_candidates": 5,
+        "include_modes": [
+          "walk",
+          "campus_bus"
+        ],
+        "locale": "zh-CN"
+      },
+      "origin": {
+        "node_id": "jh_aite",
+        "name": "爱特楼"
+      },
+      "destination": {
+        "node_id": "nh_bohu_zhu",
+        "name": "博学主楼"
+      }
+    },
+    "weather_target": {
+      "date": "2026-12-20",
+      "at": "2026-12-20T06:00:00+08:00",
+      "is_today": true,
+      "at_specified": true
+    },
+    "missing": [],
+    "ambiguous": [],
+    "confidence": 0.98,
+    "notes": [
+      "今天 06:00 已经过了",
+      "今天该时刻已过：不会自动改成明天，请确认"
+    ],
+    "raw_text": "从爱特楼到博学主楼，今天早上6点出发",
+    "time_in_past_today": true,
+    "same_place": false,
+    "time": {
+      "mode": "depart_at",
+      "value": "2026-12-20T06:00:00+08:00"
+    },
+    "time_mode": "depart_at",
+    "time_value": "2026-12-20T06:00:00+08:00"
+  },
+  "need_confirmation": true,
+  "clarify": {
+    "missing": [],
+    "ambiguous": [],
+    "time_in_past_today": true,
+    "same_place": false
+  },
+  "weather": null,
+  "weather_report": null,
+  "weather_status": "not_requested",
+  "weather_error": null,
+  "query": null,
+  "response": null,
+  "journeys": [],
+  "best_journey_id": null,
+  "error": null,
+  "render_mode": null,
+  "render_warnings": []
+}

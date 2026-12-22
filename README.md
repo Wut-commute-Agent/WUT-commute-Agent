@@ -2,7 +2,7 @@
 
 > 一句话：**你问“从鉴湖爱特楼到学海楼怎么走”，智能体先查当天天气，再给出若干条路线（步行 / 叮叮车 / 校园巴士 / 教学通勤班车）、明确的路线节点和分步导航，并告诉你为什么推荐这一条。**
 >
-> 仓库只包含**算法（C++ 规划器）**与**智能体（Python）**两个岗位的代码；**不含 Java 后端、不含前端页面**。前后端按 [`contract/v0.2/`](contract/v0.2/README.md) 接入即可。
+> 仓库包含**算法（C++ 规划器）**、**智能体（Python）**与 **H5 前端（uni-app Vue3+TS）** 的代码；**不含 Java 后端**。接口按 [`contract/v0.2/`](contract/v0.2/README.md) 对齐；前端说明与截图见 [`frontend/README.md`](frontend/README.md)。
 
 ## 现在能做什么
 
@@ -35,6 +35,11 @@ python -m agent.cli --no-weather "从鉴湖到马房山图书馆怎么走"   # �
 # 3) 或起 HTTP 服务给网关调
 pip install -r agent/requirements.txt
 uvicorn agent.web_service:app --port 8000
+
+# 4) H5 前端（默认离线 MOCK，可演示；AGENT 模式经 /agent 代理到 :8000）
+cd frontend
+npm install
+npm run dev:h5   # http://127.0.0.1:5173/
 ```
 
 > 运行时需要 Python 3.10+；本机 `python` 不在 PATH 时用 `py -3` 或完整路径。
@@ -102,6 +107,7 @@ $ python -m agent.cli "从东院教四楼到管理学院，后天早上8点前�
 | --- | --- |
 | [`planner-cpp/`](planner-cpp/README.md) | **C++ 路线规划器** `planner_cli`（stdin JSON → stdout JSON）：候选生成、天气折算、打分、准时概率、导航步骤 |
 | [`agent/`](agent/README.md) | **Python 智能体**：天气查询、自然语言理解、调规划器、渲染回复；CLI + FastAPI |
+| [`frontend/`](frontend/README.md) | **H5 前端（uni-app Vue3+TS）**：离线校园地图（Leaflet+GeoJSON）、路线/天气/反问/错误结构化渲染、数据说明页；默认离线 MOCK，可切本地 AGENT |
 | [`contract/v0.2/`](contract/v0.2/README.md) | **接口契约**：请求/响应 JSON Schema + 样例（v0.1 旧版仅留档） |
 | [`data/graph.campus-mm.json`](data/graph.campus-mm.json) | **多校区多模式图**：78 节点 / 6006 步行边 / 220 条公交乘车段（WGS84；含 steps 与 geometry） |
 | [`data/map/`](data/map/) | **校园地图资产**：校区边界/功能区/道路/建筑轮廓/POI 的 GeoJSON + 静态 PNG + manifest（官方 GIS + OSM，**无高德 key**） |
