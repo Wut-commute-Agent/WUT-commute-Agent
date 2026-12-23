@@ -4,11 +4,18 @@
 
     <HudHeader :link-status="linkStatus" @open-data="dataOpen = true" />
 
-    <view v-if="showDetailPanel" class="detail-panel">
-      <JourneyDetail :journey="activeJourney" :closable="isMobile" @close="closeDetail" @example="onExample" />
+    <view v-if="showDetailPanel" class="detail-panel" :class="{ retracted: !isMobile && detailCollapsed }">
+      <JourneyDetail
+        :journey="activeJourney"
+        :closable="isMobile"
+        :collapsible="!isMobile"
+        @close="closeDetail"
+        @collapse="toggleDetailPanel"
+        @example="onExample"
+      />
     </view>
 
-    <view class="chat-panel" :class="{ collapsed: isMobile && chatCollapsed }">
+    <view class="chat-panel" :class="{ collapsed: isMobile && chatCollapsed, retracted: !isMobile && chatRetracted }">
       <view v-if="isMobile" class="chat-grip" @click="chatCollapsed = !chatCollapsed">
         <view class="grip-bar"></view>
       </view>
@@ -23,8 +30,8 @@
             <view class="mode-tab" :class="{ active: mode === 'mock', disabled: busy }" @click.stop="setMode('mock')">MOCK</view>
             <view class="mode-tab" :class="{ active: mode === 'agent', disabled: busy }" @click.stop="setMode('agent')">AGENT</view>
           </view>
-          <view v-if="isMobile" class="collapse-btn" hover-class="collapse-btn-hover" @click.stop="chatCollapsed = !chatCollapsed">
-            <UiIcon name="chevronDown" :size="16" color="#dff5ff" />
+          <view class="collapse-btn" hover-class="collapse-btn-hover" @click.stop="toggleChatPanel">
+            <UiIcon :name="isMobile ? 'chevronDown' : 'chevronRight'" :size="16" color="#dff5ff" />
           </view>
         </view>
         <view class="chat-sub">
@@ -155,6 +162,27 @@
       </view>
     </view>
 
+    <view
+      v-if="!isMobile"
+      class="edge-toggle detail-edge"
+      :class="{ show: detailCollapsed }"
+      hover-class="edge-toggle-hover"
+      @click="detailCollapsed = false"
+    >
+      <text class="edge-label mono">ROUTE</text>
+      <UiIcon name="chevronRight" :size="14" color="#cdefff" />
+    </view>
+    <view
+      v-if="!isMobile"
+      class="edge-toggle chat-edge"
+      :class="{ show: chatRetracted }"
+      hover-class="edge-toggle-hover"
+      @click="chatRetracted = false"
+    >
+      <UiIcon name="chevronLeft" :size="14" color="#cdefff" />
+      <text class="edge-label mono">CHAT</text>
+    </view>
+
     <DataSheet
       :visible="dataOpen"
       :payload="latestPayload"
@@ -233,7 +261,9 @@ const mapManifest = ref<MapManifest | null>(null);
 const viewportW = ref(1280);
 const viewportH = ref(800);
 const mobileDetailOpen = ref(false);
+const detailCollapsed = ref(false);
 const chatCollapsed = ref(false);
+const chatRetracted = ref(false);
 const chatScrollTop = ref(0);
 
 const isMobile = computed(() => viewportW.value <= 1023);
@@ -274,10 +304,33 @@ const mapPad = computed(() => {
     return { top, right: 14, bottom, left: 14 };
   }
   if (viewportW.value >= 1280) {
-    return { top: 84, right: 452, bottom: 26, left: 420 };
+    return {
+      top: 84,
+      right: chatRetracted.value ? 36 : 452,
+      bottom: 26,
+      left: detailCollapsed.value ? 36 : 420,
+    };
   }
-  return { top: 82, right: 398, bottom: 26, left: 366 };
+  return {
+    top: 82,
+    right: chatRetracted.value ? 36 : 398,
+    bottom: 26,
+    left: detailCollapsed.value ? 36 : 366,
+  };
 });
+
+function toggleDetailPanel() {
+  if (isMobile.value) return;
+  detailCollapsed.value = !detailCollapsed.value;
+}
+
+function toggleChatPanel() {
+  if (isMobile.value) {
+    chatCollapsed.value = !chatCollapsed.value;
+    return;
+  }
+  chatRetracted.value = !chatRetracted.value;
+}
 
 function newId(prefix: string): string {
   seq += 1;
@@ -369,6 +422,8 @@ function activateForMessage(msgId: string, payload: ChatPayload) {
     if (isMobile.value) {
       mobileDetailOpen.value = false;
       chatCollapsed.value = false;
+    } else {
+      detailCollapsed.value = false;
     }
     return;
   }
@@ -409,6 +464,8 @@ function onSelectJourney(msgId: string, journeyId: string) {
   if (isMobile.value) {
     mobileDetailOpen.value = true;
     chatCollapsed.value = true;
+  } else {
+    detailCollapsed.value = false;
   }
 }
 
@@ -779,7 +836,7 @@ onUnmounted(() => {
 }
 
 .collapse-btn {
-  display: none;
+  display: flex;
   width: 26px;
   height: 26px;
   align-items: center;
@@ -798,6 +855,58 @@ onUnmounted(() => {
 
 .chat-panel.collapsed .collapse-btn {
   transform: rotate(180deg);
+}
+
+.edge-toggle {
+  position: absolute;
+  top: 50%;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 30px;
+  height: 88px;
+  border: 1px solid rgba(111, 227, 255, 0.4);
+  background: linear-gradient(180deg, rgba(7, 29, 53, 0.96), rgba(10, 55, 100, 0.96));
+  box-shadow: 0 12px 30px rgba(2, 18, 38, 0.45);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, background 0.16s ease;
+}
+
+.detail-edge {
+  left: 0;
+  border-left: none;
+  border-radius: 0 5px 5px 0;
+  transform: translate3d(-100%, -50%, 0);
+}
+
+.chat-edge {
+  right: 0;
+  border-right: none;
+  border-radius: 5px 0 0 5px;
+  transform: translate3d(100%, -50%, 0);
+}
+
+.edge-toggle.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, -50%, 0);
+}
+
+.edge-toggle-hover {
+  background: linear-gradient(180deg, rgba(14, 61, 108, 0.98), rgba(24, 94, 163, 0.98));
+}
+
+.edge-label {
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  writing-mode: vertical-rl;
+  line-height: 1;
 }
 
 .chat-sub {
@@ -1213,6 +1322,32 @@ onUnmounted(() => {
     --detail-w: 340px;
     --chat-w: 372px;
     --gap: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .detail-panel,
+  .chat-panel {
+    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+    will-change: transform;
+  }
+
+  .detail-panel.retracted {
+    transform: translate3d(calc(-100% - var(--gap)), 0, 0);
+    pointer-events: none;
+  }
+
+  .chat-panel.retracted {
+    transform: translate3d(calc(100% + var(--gap)), 0, 0);
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-panel,
+  .chat-panel,
+  .edge-toggle {
+    transition: none !important;
   }
 }
 

@@ -58,6 +58,7 @@ const ICONS: Record<string, string> = {
     A +
     "/>",
   chevronDown: '<path d="M6 9l6 6 6-6" ' + A + "/>",
+  chevronLeft: '<path d="M15 6l-6 6 6 6" ' + A + "/>",
   chevronRight: '<path d="M9 6l6 6-6 6" ' + A + "/>",
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6" ' + A + "/>",
   warning:

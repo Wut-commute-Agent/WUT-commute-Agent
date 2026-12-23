@@ -10,6 +10,10 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: false,
+    watch: {
+      // 编辑器原子保存时可能生成临时目录，watch 到会触发 EBUSY；忽略这些噪声文件
+      ignored: ["**/.*.tmpdir/**", "**/*.tmpdir/**", "**/*.tmp"],
+    },
     proxy: {
       // 开发时把 /agent/* 转发到本地 agent（默认 :8000），规避 agent 未开放 CORS 的问题
       "/agent": {

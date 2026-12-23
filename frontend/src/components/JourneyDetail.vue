@@ -10,6 +10,9 @@
           </view>
         </view>
       </view>
+      <view v-if="collapsible" class="d-close d-collapse" hover-class="d-close-hover" @click="emit('collapse')">
+        <UiIcon name="chevronLeft" :size="17" color="#dcefff" />
+      </view>
       <view v-if="closable" class="d-close" hover-class="d-close-hover" @click="emit('close')">
         <UiIcon name="close" :size="16" color="#dcefff" />
       </view>
@@ -306,12 +309,14 @@ const props = withDefaults(
   defineProps<{
     journey: Journey | null;
     closable?: boolean;
+    collapsible?: boolean;
   }>(),
-  { closable: false }
+  { closable: false, collapsible: false }
 );
 
 const emit = defineEmits<{
   (e: "close"): void;
+  (e: "collapse"): void;
   (e: "example", text: string): void;
 }>();
 
