@@ -1,0 +1,455 @@
+{
+  "best_journey_id": null,
+  "error": {
+    "code": "DEADLINE_INFEASIBLE",
+    "hint": "可考虑提前出发、改用其他交通方式，或放宽到达时间",
+    "message": "无法在 2026-12-20T16:05:00+08:00 前到达；按当前时间出发最快 2026-12-20T16:29:00+08:00 到达，准时概率 0"
+  },
+  "fastest_partial": {
+    "confidence": "L0",
+    "is_best": false,
+    "journey_id": "j-001",
+    "label": "fastest",
+    "legs": [
+      {
+        "confidence": "L1",
+        "distance_m": 251,
+        "end_at": "2026-12-20T16:03:00+08:00",
+        "from": {
+          "lat": 30.51529,
+          "lon": 114.33838,
+          "name": "爱特楼",
+          "node_id": "jh_aite"
+        },
+        "geometry": [
+          [
+            114.33838,
+            30.51529
+          ],
+          [
+            114.33845,
+            30.515525
+          ],
+          [
+            114.338855,
+            30.515435
+          ],
+          [
+            114.338923,
+            30.515418
+          ],
+          [
+            114.338762,
+            30.514543
+          ],
+          [
+            114.339485,
+            30.514426
+          ],
+          [
+            114.339556,
+            30.514414
+          ],
+          [
+            114.33956,
+            30.51443
+          ]
+        ],
+        "minutes": 3,
+        "mode": "walk",
+        "notes": "OSM 路网最短路；步行耗时按距离 / 1.2 m/s 估算；未经实地实测",
+        "road_names": [
+          "校内道路",
+          "鉴湖路"
+        ],
+        "source": {
+          "type": "openstreetmap",
+          "updated_at": "2026-12-19"
+        },
+        "start_at": "2026-12-20T16:00:00+08:00",
+        "steps": [
+          {
+            "direction": "东南",
+            "distance_m": 172,
+            "index": 1,
+            "instruction": "从爱特楼（鉴湖主楼）出发，步行约 27 米到校内道路，沿校内道路向东南步行约 145 米",
+            "minutes": 2,
+            "road_name": "校内道路",
+            "turn": "start"
+          },
+          {
+            "direction": "东",
+            "distance_m": 79,
+            "index": 2,
+            "instruction": "左转进入鉴湖路，向东步行约 79 米到达叮叮车·鉴湖站",
+            "minutes": 1,
+            "road_name": "鉴湖路",
+            "turn": "arrive"
+          }
+        ],
+        "to": {
+          "lat": 30.51443,
+          "lon": 114.33956,
+          "name": "鉴湖站",
+          "node_id": "jh_dingding_stop"
+        }
+      },
+      {
+        "confidence": "L0",
+        "distance_m": 0,
+        "end_at": "2026-12-20T16:10:00+08:00",
+        "from": {
+          "lat": 30.51443,
+          "lon": 114.33956,
+          "name": "鉴湖站",
+          "node_id": "jh_dingding_stop"
+        },
+        "minutes": 7,
+        "mode": "wait",
+        "notes": "在鉴湖站等 7 分钟，乘 16:10 西院线（回行）",
+        "source": {
+          "type": "official",
+          "updated_at": "2026-12-09"
+        },
+        "start_at": "2026-12-20T16:03:00+08:00",
+        "to": {
+          "lat": 30.51443,
+          "lon": 114.33956,
+          "name": "鉴湖站",
+          "node_id": "jh_dingding_stop"
+        }
+      },
+      {
+        "confidence": "L0",
+        "direction": "回行",
+        "distance_m": null,
+        "end_at": "2026-12-20T16:17:00+08:00",
+        "from": {
+          "lat": 30.51443,
+          "lon": 114.33956,
+          "name": "鉴湖站",
+          "node_id": "jh_dingding_stop"
+        },
+        "line_id": "xiyuan",
+        "line_name": "西院线",
+        "minutes": 7,
+        "mode": "campus_bus",
+        "notes": "西院线回行：博学东楼站→鉴湖站→飞马广场站；07:20-21:00，15 分钟一班；乘车时长为估算",
+        "source": {
+          "type": "official",
+          "updated_at": "2026-12-09"
+        },
+        "start_at": "2026-12-20T16:10:00+08:00",
+        "stops": [
+          "鉴湖站",
+          "飞马广场站"
+        ],
+        "to": {
+          "lat": 30.52437,
+          "lon": 114.34312,
+          "name": "飞马广场站",
+          "node_id": "xy_feima_stop"
+        },
+        "vehicle": "叮叮车"
+      },
+      {
+        "confidence": "L1",
+        "distance_m": 871,
+        "end_at": "2026-12-20T16:29:00+08:00",
+        "from": {
+          "lat": 30.52437,
+          "lon": 114.34312,
+          "name": "飞马广场站",
+          "node_id": "xy_feima_stop"
+        },
+        "geometry": [
+          [
+            114.34312,
+            30.52437
+          ],
+          [
+            114.343574,
+            30.524377
+          ],
+          [
+            114.343582,
+            30.523977
+          ],
+          [
+            114.344437,
+            30.524012
+          ],
+          [
+            114.344907,
+            30.524031
+          ],
+          [
+            114.345111,
+            30.52404
+          ],
+          [
+            114.345371,
+            30.52405
+          ],
+          [
+            114.345435,
+            30.524053
+          ],
+          [
+            114.345498,
+            30.524049
+          ],
+          [
+            114.345507,
+            30.524116
+          ],
+          [
+            114.345531,
+            30.52418
+          ],
+          [
+            114.345569,
+            30.524239
+          ],
+          [
+            114.345712,
+            30.524132
+          ],
+          [
+            114.345753,
+            30.524177
+          ],
+          [
+            114.345809,
+            30.524209
+          ],
+          [
+            114.345873,
+            30.524224
+          ],
+          [
+            114.34594,
+            30.52422
+          ],
+          [
+            114.346001,
+            30.524197
+          ],
+          [
+            114.346051,
+            30.524159
+          ],
+          [
+            114.346084,
+            30.524109
+          ],
+          [
+            114.34625,
+            30.524209
+          ],
+          [
+            114.346281,
+            30.524146
+          ],
+          [
+            114.347082,
+            30.524154
+          ],
+          [
+            114.347077,
+            30.524059
+          ],
+          [
+            114.347781,
+            30.524055
+          ],
+          [
+            114.347769,
+            30.523618
+          ],
+          [
+            114.347768,
+            30.523454
+          ],
+          [
+            114.347767,
+            30.523338
+          ],
+          [
+            114.347772,
+            30.522624
+          ],
+          [
+            114.347778,
+            30.521781
+          ],
+          [
+            114.348248,
+            30.521783
+          ],
+          [
+            114.34825,
+            30.52146
+          ]
+        ],
+        "minutes": 12,
+        "mode": "walk",
+        "notes": "OSM 路网最短路；步行耗时按距离 / 1.2 m/s 估算；未经实地实测",
+        "road_names": [
+          "腾飞东路",
+          "马房山大道西",
+          "校内道路",
+          "校内步道",
+          "武工路",
+          "桂竹园南路"
+        ],
+        "source": {
+          "type": "openstreetmap",
+          "updated_at": "2026-12-19"
+        },
+        "start_at": "2026-12-20T16:17:00+08:00",
+        "steps": [
+          {
+            "direction": "东南",
+            "distance_m": 88,
+            "index": 1,
+            "instruction": "从叮叮车·飞马广场站出发，步行约 44 米到腾飞东路，沿腾飞东路向东南步行约 44 米",
+            "minutes": 1,
+            "road_name": "腾飞东路",
+            "turn": "start"
+          },
+          {
+            "direction": "东",
+            "distance_m": 184,
+            "index": 2,
+            "instruction": "左转进入马房山大道西，向东步行约 184 米",
+            "minutes": 3,
+            "road_name": "马房山大道西",
+            "turn": "left"
+          },
+          {
+            "direction": "北",
+            "distance_m": 22,
+            "index": 3,
+            "instruction": "左转进入校内道路，向北步行约 22 米",
+            "minutes": 1,
+            "road_name": "校内道路",
+            "turn": "left"
+          },
+          {
+            "direction": "东",
+            "distance_m": 82,
+            "index": 4,
+            "instruction": "右转进入校内步道，向东步行约 82 米",
+            "minutes": 1,
+            "road_name": "校内步道",
+            "turn": "right"
+          },
+          {
+            "direction": "东南",
+            "distance_m": 242,
+            "index": 5,
+            "instruction": "右转进入校内道路，向东南步行约 242 米",
+            "minutes": 3,
+            "road_name": "校内道路",
+            "turn": "right"
+          },
+          {
+            "direction": "南",
+            "distance_m": 172,
+            "index": 6,
+            "instruction": "右转进入武工路，向南步行约 172 米",
+            "minutes": 2,
+            "road_name": "武工路",
+            "turn": "right"
+          },
+          {
+            "direction": "东南",
+            "distance_m": 81,
+            "index": 7,
+            "instruction": "左转进入桂竹园南路，向东南步行约 81 米到达马房山图书馆（东院图书馆）",
+            "minutes": 1,
+            "road_name": "桂竹园南路",
+            "turn": "arrive"
+          }
+        ],
+        "to": {
+          "lat": 30.52146,
+          "lon": 114.34825,
+          "name": "马房山图书馆",
+          "node_id": "mfs_library"
+        }
+      }
+    ],
+    "modes": [
+      "walk",
+      "campus_bus"
+    ],
+    "on_time": {
+      "assumptions": [
+        "步行耗时按 p50 估算，σ 由 p90 反推",
+        "叮叮车/校园巴士按表列班次与准点率假设估算，未含实时到站",
+        "未计入排队、找车等额外耗时"
+      ],
+      "deadline": "2026-12-20T16:05:00+08:00",
+      "latest_depart_at": "2026-12-20T15:29:00+08:00",
+      "level": "late",
+      "probability": 0.0
+    },
+    "path": {
+      "nodes": [
+        "jh_aite",
+        "jh_dingding_stop",
+        "xy_feima_stop",
+        "mfs_library"
+      ],
+      "road_names": [],
+      "waypoints": [
+        "爱特楼",
+        "鉴湖站",
+        "飞马广场站",
+        "马房山图书馆"
+      ]
+    },
+    "score": {
+      "breakdown": {
+        "boarding": 2.0,
+        "time": 29.0,
+        "wait": 2.8,
+        "walk": 9.0,
+        "weather": 0.0
+      },
+      "reasons": [
+        "乘 西院线（回行）约 7 分钟；全程约 29 分钟，其中步行 15 分钟、候车 7 分钟"
+      ],
+      "total": 42.8
+    },
+    "summary": {
+      "arrive_at": "2026-12-20T16:29:00+08:00",
+      "boardings": 1,
+      "cost_cny": null,
+      "depart_at": "2026-12-20T16:00:00+08:00",
+      "ride_minutes": 7,
+      "total_minutes": 29,
+      "transfers": 0,
+      "wait_minutes": 7,
+      "walk_meters": 1122,
+      "walk_minutes": 15
+    },
+    "title": "叮叮车 · 西院线（回行）",
+    "unverified_conditions": [
+      "步行耗时按 OSM 距离与 1.2 m/s 估算，未经实地实测",
+      "叮叮车/校园巴士乘车时长与发班间隔含估算假设，未含满载拒载"
+    ],
+    "weather_adjustment": {
+      "applied": false,
+      "bus_ride_delay_minutes": 0,
+      "notes": [],
+      "walk_speed_factor": 1.0
+    }
+  },
+  "generated_at": "2026-12-20T16:00:00+08:00",
+  "journeys": [],
+  "schema_version": "0.2",
+  "status": "NO_ROUTE"
+}

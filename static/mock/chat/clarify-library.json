@@ -1,0 +1,108 @@
+{
+  "stage": "need_clarification",
+  "intent": "route",
+  "reply": "你说的「图书馆」起点是指哪一个：南湖图书馆、马房山图书馆、西院图书馆？",
+  "parsed": {
+    "intent": "route",
+    "query": {
+      "time": {
+        "mode": "depart_now",
+        "value": null
+      },
+      "preferences": [],
+      "options": {
+        "max_candidates": 5,
+        "include_modes": [
+          "walk",
+          "campus_bus"
+        ],
+        "locale": "zh-CN"
+      },
+      "origin": {
+        "node_id": "nh_library",
+        "name": "南湖图书馆"
+      },
+      "destination": {
+        "node_id": "jh_aite",
+        "name": "爱特楼"
+      }
+    },
+    "weather_target": {
+      "date": "2026-12-20",
+      "at": "2026-12-20T07:00:00+08:00",
+      "is_today": true,
+      "at_specified": false
+    },
+    "missing": [],
+    "ambiguous": [
+      {
+        "slot": "origin",
+        "matched": "图书馆",
+        "candidates": [
+          {
+            "node_id": "nh_library",
+            "name": "南湖图书馆"
+          },
+          {
+            "node_id": "mfs_library",
+            "name": "马房山图书馆"
+          },
+          {
+            "node_id": "mfs_w_library",
+            "name": "西院图书馆"
+          }
+        ]
+      }
+    ],
+    "confidence": 0.75,
+    "notes": [
+      "没提到时间，默认按现在出发"
+    ],
+    "raw_text": "从图书馆到爱特楼",
+    "time_in_past_today": false,
+    "same_place": false,
+    "time": {
+      "mode": "depart_now",
+      "value": null
+    },
+    "time_mode": "depart_now",
+    "time_value": null
+  },
+  "need_confirmation": true,
+  "clarify": {
+    "missing": [],
+    "ambiguous": [
+      {
+        "slot": "origin",
+        "matched": "图书馆",
+        "candidates": [
+          {
+            "node_id": "nh_library",
+            "name": "南湖图书馆"
+          },
+          {
+            "node_id": "mfs_library",
+            "name": "马房山图书馆"
+          },
+          {
+            "node_id": "mfs_w_library",
+            "name": "西院图书馆"
+          }
+        ]
+      }
+    ],
+    "time_in_past_today": false,
+    "same_place": false
+  },
+  "weather": null,
+  "weather_report": null,
+  "weather_status": "not_requested",
+  "weather_error": null,
+  "query": null,
+  "response": null,
+  "journeys": [],
+  "best_journey_id": null,
+  "error": null,
+  "render_mode": null,
+  "render_warnings": []
+}

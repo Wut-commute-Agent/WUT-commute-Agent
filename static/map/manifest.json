@@ -1,0 +1,95 @@
+{
+  "version": "whut-campus-map-0.1",
+  "generated_at": "2026-12-23T09:01:53+08:00",
+  "graph_version": "campus-mm-0.5",
+  "coordinate_system": "WGS84 (EPSG:4326)",
+  "bounds": {
+    "west": 114.3205,
+    "south": 30.503,
+    "east": 114.3565,
+    "north": 30.5295
+  },
+  "static_bounds_note": "whut_campus_map.png 与 zones/roads/buildings 图层聚焦三校区（鉴湖/南湖/马房山）；pois 另含余家头/徐东 5 个教学班车停靠点（static_outside_ids），本轮未重绘余区 OSM 底图。",
+  "static_outside_ids": [
+    "yu_activity_center",
+    "yu_xian_hotel",
+    "yu_wuche_road_w",
+    "yu_cheguan_suo",
+    "yu_youyi_xiaoqu"
+  ],
+  "layers": [
+    {
+      "id": "zones",
+      "name": "校区边界与功能区",
+      "file": "whut_campus_zones.geojson",
+      "geometry": "Polygon",
+      "count": 88,
+      "description": "官方校区边界 + 教学科研区/生活服务区/文体活动区；属性 kind=campus|zone"
+    },
+    {
+      "id": "roads",
+      "name": "道路",
+      "file": "whut_campus_roads.geojson",
+      "geometry": "LineString",
+      "count": 1122,
+      "description": "OpenStreetMap 道路（name/highway/osm_id）"
+    },
+    {
+      "id": "buildings",
+      "name": "建筑轮廓",
+      "file": "whut_campus_buildings.geojson",
+      "geometry": "Polygon",
+      "count": 1343,
+      "description": "OpenStreetMap 建筑轮廓（name/building/osm_id）"
+    },
+    {
+      "id": "pois",
+      "name": "地点清单（78 节点 + 校门）",
+      "file": "whut_campus_pois.geojson",
+      "geometry": "Point",
+      "count": 85,
+      "description": "规划器图中地点/站点（type/campus/aliases）+ 官方校门；含 2026-12-23 新增的余家头/徐东教学班车停靠点（在静态图视野之外）"
+    },
+    {
+      "id": "hotspots",
+      "name": "官方建筑热点",
+      "file": "whut_official_hotspots.geojson",
+      "geometry": "Point",
+      "count": 385,
+      "description": "官方校园 GIS 385 个建筑热点（仅点，无路网信息；不能用于规划）"
+    },
+    {
+      "id": "preview",
+      "name": "静态地图（PNG）",
+      "file": "whut_campus_map.png",
+      "geometry": "Raster",
+      "available": true
+    }
+  ],
+  "static_image": "whut_campus_map.png",
+  "attribution": [
+    "校园边界/功能区/学院/食堂/校门/建筑热点：武汉理工大学校园地图服务系统 https://gis.whut.edu.cn/index.shtml（公开页面数据，2026-12-20 抓取；版权归学校）",
+    "建筑轮廓/道路：© OpenStreetMap contributors，ODbL（2026-12-19 湖北 extract 快照）"
+  ],
+  "coordinate_note": "官方 GIS 使用站点本地 OCN 坐标；以 6 个已知同名建筑为锚点做仿射拟合转 WGS84（约 10–50m 误差，L0，不是实测）；OSM 为 WGS84。高德/腾讯底图是 GCJ-02，混用需转换。",
+  "no_api_key": "本图完全离线生成：官方校园 GIS 公开数据 + OpenStreetMap；不需要高德/百度 API key，也不请求高德瓦片。",
+  "serve": {
+    "manifest": "/map",
+    "layer": "/map/{id}",
+    "preview": "/map/preview"
+  },
+  "files": {
+    "whut_campus_zones": "whut_campus_zones.geojson",
+    "whut_campus_roads": "whut_campus_roads.geojson",
+    "whut_campus_buildings": "whut_campus_buildings.geojson",
+    "whut_campus_pois": "whut_campus_pois.geojson",
+    "whut_official_hotspots": "whut_official_hotspots.geojson"
+  },
+  "sizes_kb": {
+    "whut_campus_zones": 51,
+    "whut_campus_roads": 332,
+    "whut_campus_buildings": 447,
+    "whut_campus_pois": 29,
+    "whut_official_hotspots": 57
+  }
+}
