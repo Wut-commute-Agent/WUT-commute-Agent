@@ -39,7 +39,7 @@ pip install -r agent/requirements.txt
 uvicorn agent.web_service:app --port 8000
 ```
 
-前端开发服务器已配置代理：`/agent/*` → `http://127.0.0.1:8000/*`。agent 现已开放 CORS（`AGENT_CORS_ORIGINS`，默认 `*`），线上构建可直接配置完整后端地址。
+前端开发服务器已配置代理：`/agent/*` → `http://127.0.0.1:8000/*`，本地开发不需要跨域。线上静态站点（GitHub Pages 无代理）通过 `VITE_AGENT_API=https://<render-service>.onrender.com` 直连后端，跨域由 `deploy/agent_server.py` 的 CORS 包装层处理（`AGENT_CORS_ORIGINS`，默认 `*`）；`agent.web_service` 本身未改。
 
 - 页面右上角切换 **AGENT**；
 - 或 URL 带参数：`http://127.0.0.1:5173/?source=agent&api=/agent`；
@@ -48,6 +48,13 @@ uvicorn agent.web_service:app --port 8000
 - 生产构建（`frontend/dist/build/h5/`）没有 dev 代理：请把 `/agent` 反向代理到 agent，或用 `?api=https://…` / localStorage 指定可访问的 base；也可在构建时设置 `VITE_AGENT_API`（完整后端地址）与 `VITE_DEFAULT_SOURCE=agent`。
 
 **接口约定**（前端实际调用）：`GET /health`、`POST /chat` `{ "text": "...", "use_weather": true }`；类型与 `contract/v0.2` 对齐（`journeys` / `journey_id` / `on_time` / `legs[].steps` 等）。`POST /plan` 的封装也保留在 `src/api/http.ts` / `service.ts`，当前 UI 只走 `/chat`（由 agent 统一做 NLU + 规划 + 渲染）。
+
+### 部署到公网（GitHub Pages + Render）
+
+- 前端静态站点由 `.github/workflows/deploy-pages.yml` 构建并发布到 GitHub Pages；需要仓库管理员在 Settings → Pages 把 Source 设为 **GitHub Actions**。
+- 构建变量在仓库 Actions Variables 中配置：`VITE_AGENT_API=https://<render-service>.onrender.com`、`VITE_DEFAULT_SOURCE=agent`（不设置则默认 MOCK）；本地构建可参考 `frontend/.env.example`。
+- 后端由仓库根目录 `render.yaml` + `deploy/Dockerfile` 部署到 Render（Docker 镜像内同时构建 C++ 规划器）；`deploy/agent_server.py` 只加 CORS 与 HOST/PORT 适配，不修改 `agent/**`。
+- 完整步骤、权限要求、临时 `gh-pages` 预览与验证清单见 [deploy/README.md](../deploy/README.md)。
 
 ## 模式与样例
 

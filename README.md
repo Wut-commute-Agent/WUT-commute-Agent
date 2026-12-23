@@ -46,6 +46,12 @@ npm run dev:h5   # http://127.0.0.1:5173/
 > 智能体需要访问 `api.open-meteo.com` 查天气；没有网络时用 `--no-weather`（或 HTTP `use_weather=false`）。
 > 调试可用 `--now 2026-12-20T07:00:00+08:00` 固定 NLU / 天气参考时间（`depart_now` 的出发时刻仍由规划器按真实当前时间算；确定性验收请用 `arrive_by`/`depart_at`）。
 
+## 部署（公网演示）
+
+- **前端**：GitHub Pages（`.github/workflows/deploy-pages.yml`）；**后端**：Render 免费 Docker Web Service（根目录 `render.yaml` + `deploy/Dockerfile`，镜像内多阶段构建 C++ 规划器）。
+- `deploy/agent_server.py` 是部署包装层，只补 CORS 与 `HOST/PORT`，不修改 `agent/**`；`agent.web_service` 的本地启动方式不变。
+- 权限（管理员开启 Pages / 登录 Render）、环境变量、Pages 子路径、免费实例冷启动与验证步骤见 [deploy/README.md](deploy/README.md)。
+
 ## 实际输出（把“从鉴湖爱特楼到学海楼怎么走”问出来）
 
 <!-- SAMPLE_START -->

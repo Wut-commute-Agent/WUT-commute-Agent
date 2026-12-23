@@ -1,0 +1,16 @@
+.git
+.github
+frontend
+docs
+contract
+tests
+scripts
+third_party/tests
+agent/tests
+agent/__pycache__
+**/__pycache__
+**/*.pyc
+data/sources
+data/graph.jianhu-bohu.json
+data/graph.sample.json
+data/README.md

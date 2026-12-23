@@ -82,11 +82,13 @@ export interface AgentHealth {
 }
 
 export function agentHealth(base: string): Promise<AgentHealth> {
-  return requestJson<AgentHealth>(base, "/health", "GET", undefined, 8000);
+  // Render 免费实例休眠后冷启动可能需要数十秒；探活保持较短，避免页面长时间卡在 checking
+  return requestJson<AgentHealth>(base, "/health", "GET", undefined, 20000);
 }
 
 export function agentChat(base: string, text: string): Promise<ChatPayload> {
-  return requestJson<ChatPayload>(base, "/chat", "POST", { text, use_weather: true }, 45000);
+  // 首次请求可能触发 Render 免费实例冷启动（约 30–60s），给足等待时间
+  return requestJson<ChatPayload>(base, "/chat", "POST", { text, use_weather: true }, 120000);
 }
 
 export function agentPlan(base: string, query: PlanRequest): Promise<PlanResponse> {

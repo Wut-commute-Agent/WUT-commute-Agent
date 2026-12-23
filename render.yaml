@@ -1,0 +1,22 @@
+# Render Blueprint：WUT 通勤智能体后端（FastAPI + C++ planner）
+# 用法：Render Dashboard → New → Blueprint → 连接本仓库；或手动 New → Web Service 选择 Docker。
+# 说明：
+# - 仓库分支先合入 main 再创建 Blueprint（Blueprint 按 branch 跟踪 main）。
+# - 免费实例 15 分钟无流量会休眠，冷启动约 30–60 秒；前端 /chat 超时已放宽到 120 秒。
+services:
+  - type: web
+    name: wut-commute-agent-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PLANNER_GRAPH
+        value: /app/data/graph.campus-mm.json
+      # 允许的跨域来源：默认 *；上线后可改为具体 Pages 域名（逗号分隔）
+      - key: AGENT_CORS_ORIGINS
+        value: "*"
