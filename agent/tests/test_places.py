@@ -14,7 +14,7 @@ from agent import places  # noqa: E402
 class TestPlaces(unittest.TestCase):
     def test_graph_loaded(self):
         g = places.load_graph()
-        self.assertEqual(places.graph_version(), "campus-mm-0.4")
+        self.assertEqual(places.graph_version(), "campus-mm-0.5")
         self.assertGreaterEqual(len(g["nodes"]), 40)
         self.assertGreaterEqual(len(places.nodes()), 40)
         self.assertEqual(places.graph_path().name, "graph.campus-mm.json")
@@ -94,7 +94,7 @@ class TestPlaces(unittest.TestCase):
         places.reload()
         third = places.load_graph()
         self.assertIsNot(first, third)
-        self.assertEqual(third["version"], "campus-mm-0.4")
+        self.assertEqual(third["version"], "campus-mm-0.5")
 
 
 if __name__ == "__main__":

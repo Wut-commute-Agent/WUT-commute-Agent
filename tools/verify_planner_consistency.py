@@ -11,7 +11,7 @@
   后再从字段比较中忽略（下一条：id 由输出顺序决定，也一并核对）。
 - 只忽略随运行时刻变化的 generated_at；对 depart_now / 临近 deadline 的“时间敏感”用例，
   额外忽略 start_at/end_at/depart_at/arrive_at（同一分钟内两次运行应完全一致；不一致会重试）。
-- 用例由图节点别名自动解析（真实图 69 节点；也支持 planner-cpp/tests/fixture_graph.json 小图）。
+- 用例由图节点别名自动解析（真实图 78 节点；也支持 planner-cpp/tests/fixture_graph.json 小图）。
   缺节点时该用例标记 [跳过]，不算失败；真实图上应全部执行。
 - 覆盖：纯步行、鉴湖→南湖、鉴湖→马房山、南湖→马房山、跨校区、arrive_by、depart_now、
   depart_at、雨天/晴天/大雪/高温大风、least_walk/fastest/least_transfer、include_modes、
@@ -129,6 +129,12 @@ def build_cases(graph_path: str) -> list[dict]:
     HONGYI = nid(idx, "mfs_hongyi", "弘毅楼", "东院教四楼")
     GLXY = nid(idx, "nh_glxy", "管理学院楼")
     BOHU_W = nid(idx, "nh_bohu_w", "博学西楼")
+    # 2026-12-23：教学通勤班车（余区/徐东）停靠点（真实图有；fixture 没有则 skip）
+    YU_ACT = nid(idx, "yu_activity_center", "余区大学生活动中心")
+    YU_YOUYI = nid(idx, "yu_youyi_xiaoqu", "友谊小区")
+    NH_SOUTH = nid(idx, "nh_south_gate", "南湖南院南门")
+    MFS_FEIMA = nid(idx, "mfs_feima", "飞马广场")
+    NH_MATH = nid(idx, "nh_math_stats", "数学与统计楼")
 
     # 回退：小 fixture 里没有的节点，用“不同校区的一对楼”代替，保证用例仍能跑。
     def pair(*pairs: tuple[str | None, str | None]) -> tuple[str, str] | None:
@@ -151,6 +157,8 @@ def build_cases(graph_path: str) -> list[dict]:
     ddl_soon = iso(now + 15)                           # 15 分钟后到 → 大概率 DEADLINE_INFEASIBLE
     ddl_past = iso(now - 10)                           # 已过去 → INVALID_REQUEST
     dep_far = iso(now + 73 * 60)                       # 超过 72h → INVALID_REQUEST
+    ddl_0900 = iso(next_clock(now, "09:00", 150))      # 09:00 前到（教学通勤班车 07:30 班可用）
+    ddl_1900 = iso(next_clock(now, "19:00", 150))      # 19:00 前到（教学通勤班车 17:30 回行可用）
 
     rain = {
         "valid_at": ddl_far, "condition": "rain", "label": "小雨",
@@ -356,6 +364,18 @@ def build_cases(graph_path: str) -> list[dict]:
     } if P_JH_NH else None)
     add("58-invalid-preferences-not-array", req(P_JH_NH[0], P_JH_NH[1], "depart_at", dep_fixed,
                                                 preferences="fastest") if P_JH_NH else None)
+
+    # --- 教学通勤班车（2026-12-23 新增；真实图才跑） ---
+    add("59-teaching1-yuqu-maqu-arrive_by",
+        req(YU_ACT, MFS_FEIMA, "arrive_by", ddl_0900) if YU_ACT and MFS_FEIMA else None)
+    add("60-teaching3-dongyuan-nanhu-arrive_by",
+        req(HONGYI, E, "arrive_by", ddl_far) if HONGYI and E else None)
+    add("61-teaching2-nanhu-yuqu-arrive_by",
+        req(NH_SOUTH, YU_ACT, "arrive_by", ddl_far) if NH_SOUTH and YU_ACT else None)
+    add("62-teaching2-yuqu-nanhu-arrive_by",
+        req(YU_ACT, NH_SOUTH, "arrive_by", ddl_far) if YU_ACT and NH_SOUTH else None)
+    add("63-teaching1-maqu-yuqu-arrive_by",
+        req(MFS_FEIMA, YU_ACT, "arrive_by", ddl_1900) if MFS_FEIMA and YU_ACT else None)
 
     # 供“真实 OD 摘要”使用的请求（单独跑一次 exe 展示）。
     showcase: list[tuple[str, dict]] = []

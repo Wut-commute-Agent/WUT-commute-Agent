@@ -67,7 +67,7 @@ def validate_graph() -> list[str]:
         for k in ("id", "name", "type", "campus", "lon", "lat"):
             if k not in n:
                 problems.append(f"节点 {n.get('id')} 缺 {k}")
-        if not (114.30 <= n.get("lon", 0) <= 114.40 and 30.47 <= n.get("lat", 0) <= 30.56):
+        if not (114.30 <= n.get("lon", 0) <= 114.40 and 30.47 <= n.get("lat", 0) <= 30.63):
             problems.append(f"节点 {n.get('id')} 坐标越界: {n.get('lon')},{n.get('lat')}")
 
     pairs = {(e["from"], e["to"]) for e in g["walk_edges"]}

@@ -46,7 +46,7 @@ class MapAssets(unittest.TestCase):
         layer_by_id = {x["id"]: x for x in self.manifest["layers"]}
         for lid, n in counts.items():
             self.assertEqual(layer_by_id[lid]["count"], n, lid)
-        # 官方 385 个建筑热点；图里 69 节点 + 7 校门 = 76
+        # 官方 385 个建筑热点（三校区快照）；图里 78 节点 + 7 校门 = 85
         self.assertEqual(counts["hotspots"], 385)
         self.assertEqual(counts["pois"], len(self.graph["nodes"]) + 7)
         self.assertEqual(counts["zones"], 88)
@@ -54,7 +54,10 @@ class MapAssets(unittest.TestCase):
         pois = json.loads((MAP / self.layer_files["pois"]).read_text(encoding="utf-8"))["features"]
         for f in pois:
             lon, lat = f["geometry"]["coordinates"]
-            self.assertTrue(114.30 < lon < 114.37 and 30.49 < lat < 30.54, f["properties"]["name"])
+            self.assertTrue(114.30 < lon < 114.37 and 30.49 < lat < 30.62, f["properties"]["name"])
+        # 静态图/底图聚焦三校区；余区/徐东 5 个班车停靠点在 pois 里但不在静态图视野
+        outside = self.manifest["static_outside_ids"]
+        self.assertEqual(set(outside), {"yu_activity_center", "yu_xian_hotel", "yu_wuche_road_w", "yu_cheguan_suo", "yu_youyi_xiaoqu"})
 
     def test_zones_and_preview(self):
         zones = json.loads((MAP / self.layer_files["zones"]).read_text(encoding="utf-8"))["features"]
@@ -142,13 +145,84 @@ class PlaceExpansion(unittest.TestCase):
         g = json.loads(GRAPH.read_text(encoding="utf-8"))
         from collections import Counter
         c = Counter(n["type"] for n in g["nodes"])
-        self.assertEqual(len(g["nodes"]), 69)
+        self.assertEqual(len(g["nodes"]), 78)
         self.assertEqual(c["dormitory"], 7)
         self.assertEqual(c["canteen"], 9)
         self.assertEqual(c["college"], 15)
-        self.assertEqual(c["stop"], 10)
-        self.assertEqual(c["building"], 24)
+        self.assertEqual(c["stop"], 15)
+        self.assertEqual(c["building"], 25)
         self.assertEqual(c["landmark"], 4)
+        self.assertEqual(c["gate"], 3)
+
+    def test_teaching_shuttle_aliases(self):
+        """2026-12-23 新增：教学通勤班车停靠点 / 官方站名别名。"""
+        cases = {
+            "从余区大学生活动中心到马区西院飞马广场怎么走": ("yu_activity_center", "mfs_feima"),
+            "从南湖南院南门到东院教四楼怎么走": ("nh_south_gate", "mfs_hongyi"),
+            "从希岸酒店门口到马区东院大门口怎么走": ("yu_xian_hotel", "mfs_e_gate"),
+            "从数学与统计楼到东院桂竹园南路图书馆怎么走": ("nh_math_stats", "mfs_library"),
+            "从江南车管所到友谊小区怎么走": ("yu_cheguan_suo", "yu_youyi_xiaoqu"),
+            "从武车路（西）到西院大门口怎么走": ("yu_wuche_road_w", "mfs_w_gate"),
+            "从南院博学东楼到北院爱特楼怎么走": ("nh_bohu_e", "jh_aite"),
+            "从化学化工学院到西院飞马广场怎么走": ("nh_chem", "mfs_feima"),
+        }
+        for text, (o, d) in cases.items():
+            p = self._parse(text)
+            self.assertEqual(p["intent"], "route", text)
+            self.assertEqual(p["query"]["origin"]["node_id"], o, text)
+            self.assertEqual(p["query"]["destination"]["node_id"], d, text)
+
+
+class TeachingShuttleData(unittest.TestCase):
+    """教学通勤班车（后勤集团 2026-11-09 通知）时刻表入图校验。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.graph = json.loads(GRAPH.read_text(encoding="utf-8"))
+        cls.rides = [r for r in cls.graph["bus_rides"] if str(r.get("line_id", "")).startswith("teaching_")]
+
+    def _ride(self, line, direction, frm, to):
+        return next(r for r in self.rides if r["line_id"] == line and r["direction"] == direction and r["from"] == frm and r["to"] == to)
+
+    def test_lines_and_counts(self):
+        from collections import Counter
+        c = Counter(r["line_id"] for r in self.rides)
+        self.assertEqual(c, {"teaching_1": 56, "teaching_2": 81, "teaching_3": 42})
+        self.assertEqual(len(self.graph["bus_rides"]), 220)
+        for r in self.rides:
+            self.assertEqual(r["service_days"], [1, 2, 3, 4, 5])
+            self.assertEqual(r["board_buffer_minutes"], 5)
+            self.assertEqual(r["vehicle"], "教学通勤班车")
+            self.assertIn("教职工", r["note"])
+            self.assertEqual(r["source"]["updated_at"], "2026-11-09")
+
+    def test_route1_timetable(self):
+        go = self._ride("teaching_1", "去行", "yu_activity_center", "mfs_hongyi")
+        self.assertEqual(go["departures"], ["07:30", "13:30", "17:30"])
+        self.assertEqual(go["ride_minutes"], 52)
+        self.assertEqual(go["stops"][0], "余区大学生活动中心")
+        self.assertEqual(go["stops"][-1], "弘毅楼（原东院教四楼）")
+        back = self._ride("teaching_1", "回行", "mfs_hongyi", "yu_activity_center")
+        self.assertEqual(back["departures"], ["17:30"])
+        self.assertEqual(back["ride_minutes"], 49)
+
+    def test_route2_timetable(self):
+        go = self._ride("teaching_2", "去行", "nh_south_gate", "yu_activity_center")
+        self.assertEqual(go["departures"], ["06:50", "08:40", "09:50", "12:30", "13:00", "15:50", "18:30", "21:35"])
+        self.assertEqual(go["ride_minutes"], 57)
+        back = self._ride("teaching_2", "回行", "yu_activity_center", "nh_south_gate")
+        self.assertEqual(back["departures"], ["06:50", "08:40", "09:50", "12:30", "13:00", "15:50", "18:30", "21:35"])
+        self.assertEqual(back["ride_minutes"], 58)
+        self.assertEqual(back["stops"][0], "余区大学生活动中心")
+        self.assertEqual(back["stops"][-1], "南湖南院南门（卓越路转盘）")
+
+    def test_route3_timetable(self):
+        go = self._ride("teaching_3", "去行", "mfs_hongyi", "nh_bohu_e")
+        self.assertEqual(go["departures"], ["07:15", "08:10", "09:10", "13:30", "16:00", "17:10", "18:30"])
+        self.assertEqual(go["ride_minutes"], 15)
+        back = self._ride("teaching_3", "回行", "nh_bohu_e", "mfs_hongyi")
+        self.assertEqual(back["departures"], ["10:00", "12:40", "16:45", "17:10", "18:40", "21:45"])
+        self.assertEqual(back["ride_minutes"], 15)
 
 
 class MapEndpoint(unittest.TestCase):

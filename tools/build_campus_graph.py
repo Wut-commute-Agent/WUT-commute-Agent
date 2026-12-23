@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""从 OpenStreetMap 湖北 extract 构建三校区多模式图 `data/graph.campus-mm.json`。
+"""从 OpenStreetMap 湖北 extract 构建多校区多模式图 `data/graph.campus-mm.json`。
 
 用途：把 OSM 步行路网压成「任意两个地点/站点之间的最短步行路径」（带逐步导航、路名、
-      几何折线），再叠加叮叮车/校园巴士班次（docs/07 官方运营方案）。
+      几何折线），再叠加叮叮车 / 校园巴士 / 教学通勤班车班次（docs/07 官方运营方案）。
 
 用法（仓库根目录）：
     pip install osmium
@@ -19,8 +19,9 @@
 - 注意：高德/百度 Web 均反爬（无开放平台 key），故未直接采用；坐标为 WGS84。
 
 生成物：data/graph.campus-mm.json
-- nodes: 59 个地点 + 10 个站点
-- walk_edges: 任意两节点间有向最短步行路径（69×68=4692 条，含 steps/geometry/way_ids）
+- nodes: 63 个地点 + 15 个站点（鉴湖/南湖/马房山 + 余家头校区，2026-12-23 起）
+- walk_edges: 任意两节点间有向最短步行路径（78×77=6006 条，含 steps/geometry/way_ids）；
+  OSM extract 范围扩到 30.494–30.622°N / 114.300–114.385°E，覆盖余区与徐东停靠点
 - bus_rides: 每条线路每个可上车站→可下车站一条（含该上车站的班次时刻、乘车分钟、站序）
 - 路线规划（C++）只读这个 JSON，不依赖 OSM/网络。
 """
@@ -41,7 +42,7 @@ sys.path.insert(0, HERE)
 
 from campus_places import AMBIGUOUS_ALIASES, BUS_SCHEDULES, MANUAL_WALK_OVERRIDES, POIS  # noqa: E402
 
-BBOX = (30.500, 114.322, 30.531, 114.357)  # lat0, lon0, lat1, lon1
+BBOX = (30.494, 114.300, 30.622, 114.385)  # lat0, lon0, lat1, lon1（3 校区 + 余家头 + 徐东停靠点）
 EXPAND = 0.004
 WALK_HW = {
     "footway", "pedestrian", "steps", "path", "living_street", "residential", "service",
@@ -55,7 +56,7 @@ ROAD_RENAME = {
 }
 WALK_M_PER_MIN = 72.0       # 1.2 m/s
 P90_M_PER_MIN = 55.0        # 0.92 m/s
-UPDATED_AT = "2026-12-20T16:00:00+08:00"
+UPDATED_AT = "2026-12-23T09:00:00+08:00"
 OSM_URL = "https://download.openstreetmap.fr/extracts/asia/china/hubei.osm.pbf"
 
 
@@ -166,7 +167,7 @@ class WalkNet:
 
     def _project(self, lon, lat):
         """把地点投影到最近步行边上，返回 (距离m, 投影lon, 投影lat, 边信息, t)。"""
-        coslat = math.cos(math.radians(30.515))
+        coslat = math.cos(math.radians((BBOX[0] + BBOX[2]) / 2.0))
         px, py = lon * coslat * 111320.0, lat * 110540.0
         best = None
         for (a, b, d, road, hw, way) in self.edges:
@@ -410,10 +411,14 @@ def build_bus_rides(places):
     names = {p["id"]: p["name"] for p in places}
     rides = []
     for sch in BUS_SCHEDULES:
-        base = []
-        for (w0, w1) in sch["windows"]:
-            base += gen_departures(w0, w1, sch["headway_min"])
-        base = sorted(set(base))
+        if sch.get("departures"):
+            # 固定时刻表（教学通勤班车：官方通知原表，逐班次）
+            base = sorted(set(hhmm_to_min(t) for t in sch["departures"]))
+        else:
+            base = []
+            for (w0, w1) in sch["windows"]:
+                base += gen_departures(w0, w1, sch["headway_min"])
+            base = sorted(set(base))
         stops = sch["stops"]
         for i in range(len(stops) - 1):
             for j in range(i + 1, len(stops)):
@@ -426,11 +431,11 @@ def build_bus_rides(places):
                     vehicle=sch["vehicle"], direction=sch["direction"],
                     departures=deps,
                     ride_minutes=cum_j - cum_i,
-                    board_buffer_minutes=3,
+                    board_buffer_minutes=sch.get("board_buffer_minutes", 3),
                     service_days=sch["service_days"],
                     stops=[names[stops[k][0]] for k in range(i, j + 1)],
                     confidence="L0",
-                    source={"type": "official", "updated_at": "2026-12-09"},
+                    source={"type": "official", "updated_at": sch.get("source_updated_at", "2026-12-09")},
                     note=sch["note"],
                 ))
     rides.sort(key=lambda r: (r["line_id"], r["direction"], r["from_"], r["to_"]))
@@ -522,9 +527,9 @@ def main(argv=None):
         })
 
     graph = {
-        "version": "campus-mm-0.4",
+        "version": "campus-mm-0.5",
         "updated_at": UPDATED_AT,
-        "name": "武汉理工大学三校区多模式通勤图（鉴湖 / 南湖 / 马房山）",
+        "name": "武汉理工大学多校区多模式通勤图（鉴湖 / 南湖 / 马房山 / 余家头 + 徐东停靠点）",
         "coordinate_system": "WGS84",
         "sources": [
             {"type": "openstreetmap", "name": "OpenStreetMap 湖北 extract",
@@ -533,11 +538,14 @@ def main(argv=None):
              "url": "http://fgb.whut.edu.cn/xygh/202007/P020200922369097337364.pdf"},
             {"type": "official", "name": "武理出行-叮叮车最新运营方案（微信公众号）",
              "url": "https://mp.weixin.qq.com/s/dm-enRsdnDsZhuUR1wpFgQ", "snapshot": "2026-12-09"},
+            {"type": "official", "name": "关于2026年秋季学期教学通勤班车安排的通知（后勤集团，2026-11-09）",
+             "url": "http://hq.whut.edu.cn/xwzx/xwdt/202611/t20261124_1431212.shtml", "snapshot": "2026-11-09"},
         ],
         "notes": [
             "步行路网、建筑坐标与路名来自 OpenStreetMap（WGS84）；任意两节点间的步行边是 OSM 步行网络最短路。",
             "地点坐标取 OSM 建筑/节点中心，再投影到最近步行边；楼到路的接入段按直线计。",
             "叮叮车/校园巴士班次依据 docs/07 官方运营方案；乘车时长、校园巴士 20 分钟间隔、慧园专线 10 分钟间隔、工作日假设均为估算（L0）。",
+            "教学通勤班车 1/2/3 号线依据后勤集团《2026年秋季学期教学通勤班车安排的通知》（2026-11-09）；发车时刻为原表逐班次，周一至周五、周末及节假日停运、提前5分钟候车；乘车时长为估算（L0）；面向教职工，学生乘车以学校规定为准。",
             "大环线因原文未附固定时刻表，未建模。",
             "步行耗时 = 距离/1.2 m/s，p90 = 距离/0.92 m/s；未经实地实测（L1=公开地图推算）。",
         ],

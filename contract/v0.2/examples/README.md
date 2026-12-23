@@ -1,6 +1,6 @@
 # 契约 v0.2 样例（真实 planner_cli 生成）
 
-> 由 2026-12-20 16:00 的 `planner-cpp/build/planner_cli.exe` + `data/graph.campus-mm.json`（**campus-mm-0.4**，69 节点）实际运行生成。
+> 由 2026-12-20 16:00 的 `planner-cpp/build/planner_cli.exe` + `data/graph.campus-mm.json`（**campus-mm-0.4**，69 节点；**当前图已升级到 campus-mm-0.5 / 78 节点**，新增教学通勤班车；本目录是 0.4 快照，schema 仍 v0.2，校验通过）实际运行生成。
 > 时间是**生成时快照**：`depart_now` 的出发时刻、`generated_at`、天气会随运行时刻不同；结构与语义是契约依据。
 > `resp-04` 的 deadline（2026-12-20T16:05）只在生成时有效（生成时 now≈16:00，deadline=now+5min）；重跑请改成未来 5 分钟左右的 deadline。
 > 三个 arrive_by 样例统一用 **2026-12-20 19:00（周日）**：周日晚校园巴士/慧园专线停运，只有步行 + 鉴湖线/西院线，用来对照“晴天步行 vs 雨天叮叮车”。（若换成工作日 08:00，校园巴士会参与竞争，甚至成为最佳。）

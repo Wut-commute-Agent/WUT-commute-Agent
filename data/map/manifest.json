@@ -1,7 +1,7 @@
 {
   "version": "whut-campus-map-0.1",
-  "generated_at": "2026-12-20T15:56:14+08:00",
-  "graph_version": "campus-mm-0.4",
+  "generated_at": "2026-12-23T09:01:53+08:00",
+  "graph_version": "campus-mm-0.5",
   "coordinate_system": "WGS84 (EPSG:4326)",
   "bounds": {
     "west": 114.3205,
@@ -9,6 +9,14 @@
     "east": 114.3565,
     "north": 30.5295
   },
+  "static_bounds_note": "whut_campus_map.png 与 zones/roads/buildings 图层聚焦三校区（鉴湖/南湖/马房山）；pois 另含余家头/徐东 5 个教学班车停靠点（static_outside_ids），本轮未重绘余区 OSM 底图。",
+  "static_outside_ids": [
+    "yu_activity_center",
+    "yu_xian_hotel",
+    "yu_wuche_road_w",
+    "yu_cheguan_suo",
+    "yu_youyi_xiaoqu"
+  ],
   "layers": [
     {
       "id": "zones",
@@ -36,11 +44,11 @@
     },
     {
       "id": "pois",
-      "name": "地点清单（69 节点 + 校门）",
+      "name": "地点清单（78 节点 + 校门）",
       "file": "whut_campus_pois.geojson",
       "geometry": "Point",
-      "count": 76,
-      "description": "规划器图中地点/站点（type/campus/aliases）+ 官方校门"
+      "count": 85,
+      "description": "规划器图中地点/站点（type/campus/aliases）+ 官方校门；含 2026-12-23 新增的余家头/徐东教学班车停靠点（在静态图视野之外）"
     },
     {
       "id": "hotspots",
@@ -81,7 +89,7 @@
     "whut_campus_zones": 51,
     "whut_campus_roads": 332,
     "whut_campus_buildings": 447,
-    "whut_campus_pois": 26,
+    "whut_campus_pois": 29,
     "whut_official_hotspots": 57
   }
 }

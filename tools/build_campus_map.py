@@ -38,7 +38,7 @@ BOUNDS = {"west": 114.3205, "south": 30.5030, "east": 114.3565, "north": 30.5295
 
 TYPE_COLOR = {
     "building": "#B03A2E", "college": "#7B2D8E", "canteen": "#E67E22",
-    "dormitory": "#2471A3", "stop": "#1E8449", "landmark": "#566573",
+    "dormitory": "#2471A3", "stop": "#1E8449", "landmark": "#566573", "gate": "#8E5B2E",
 }
 TYPE_LABEL = {
     "building": "教学楼/建筑", "college": "学院/教学科研单位", "canteen": "食堂",
@@ -186,10 +186,10 @@ def render_png(snap, osm, graph, path):
     dr.text((36, 18), "武汉理工大学三校区校园地图", fill=(25, 35, 45, 255), font=f_title)
     dr.text((38, 62), "鉴湖（南湖校区北院） · 南湖（南院） · 马房山（东院/西院）｜底图：官方校园 GIS + OpenStreetMap（无需高德 API key）", fill=(90, 95, 100, 255), font=f_sub)
     # 图例（左下）
-    lx, ly = 30, H - 170
-    dr.rounded_rectangle([lx, ly, lx + 330, ly + 140], radius=8, fill=(255, 255, 255, 232), outline=(200, 195, 185, 255))
+    lx, ly = 30, H - 195
+    dr.rounded_rectangle([lx, ly, lx + 330, ly + 165], radius=8, fill=(255, 255, 255, 232), outline=(200, 195, 185, 255))
     dr.text((lx + 12, ly + 8), "图例", fill=(30, 30, 30, 255), font=f_sub)
-    items = [("building", "教学楼/建筑"), ("college", "学院/教学科研单位"), ("canteen", "食堂"), ("dormitory", "学生宿舍"), ("stop", "叮叮车/校园巴士站"), ("landmark", "地标")]
+    items = [("building", "教学楼/建筑"), ("college", "学院/教学科研单位"), ("canteen", "食堂"), ("dormitory", "学生宿舍"), ("stop", "班车站/停靠点"), ("landmark", "地标"), ("gate", "校门")]
     for i, (tp, lab) in enumerate(items):
         yy = ly + 40 + i * 16
         dr.ellipse([lx + 14, yy + 3, lx + 22, yy + 11], fill=TYPE_COLOR[tp])
@@ -236,6 +236,8 @@ def main(argv=None):
         "graph_version": graph["version"],
         "coordinate_system": "WGS84 (EPSG:4326)",
         "bounds": BOUNDS,
+        "static_bounds_note": "whut_campus_map.png 与 zones/roads/buildings 图层聚焦三校区（鉴湖/南湖/马房山）；pois 另含余家头/徐东 5 个教学班车停靠点（static_outside_ids），本轮未重绘余区 OSM 底图。",
+        "static_outside_ids": [n["id"] for n in graph["nodes"] if not (BOUNDS["west"] <= n["lon"] <= BOUNDS["east"] and BOUNDS["south"] <= n["lat"] <= BOUNDS["north"])],
         "layers": [
             {"id": "zones", "name": "校区边界与功能区", "file": "whut_campus_zones.geojson", "geometry": "Polygon", "count": len(zones),
              "description": "官方校区边界 + 教学科研区/生活服务区/文体活动区；属性 kind=campus|zone"},
@@ -243,8 +245,8 @@ def main(argv=None):
              "description": "OpenStreetMap 道路（name/highway/osm_id）"},
             {"id": "buildings", "name": "建筑轮廓", "file": "whut_campus_buildings.geojson", "geometry": "Polygon", "count": len(buildings),
              "description": "OpenStreetMap 建筑轮廓（name/building/osm_id）"},
-            {"id": "pois", "name": "地点清单（69 节点 + 校门）", "file": "whut_campus_pois.geojson", "geometry": "Point", "count": len(pois),
-             "description": "规划器图中地点/站点（type/campus/aliases）+ 官方校门"},
+            {"id": "pois", "name": "地点清单（%d 节点 + 校门）" % len(graph["nodes"]), "file": "whut_campus_pois.geojson", "geometry": "Point", "count": len(pois),
+             "description": "规划器图中地点/站点（type/campus/aliases）+ 官方校门；含 2026-12-23 新增的余家头/徐东教学班车停靠点（在静态图视野之外）"},
             {"id": "hotspots", "name": "官方建筑热点", "file": "whut_official_hotspots.geojson", "geometry": "Point", "count": len(hotspots),
              "description": "官方校园 GIS 385 个建筑热点（仅点，无路网信息；不能用于规划）"},
             {"id": "preview", "name": "静态地图（PNG）", "file": "whut_campus_map.png", "geometry": "Raster", "available": png_ok},

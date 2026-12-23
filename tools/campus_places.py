@@ -4,6 +4,7 @@
 CAMPUS_JH = "鉴湖校区"
 CAMPUS_NH = "南湖校区"
 CAMPUS_MFS = "马房山校区"
+CAMPUS_YU = "余家头校区"
 
 # id, name, short_name, type, campus, lon, lat, aliases, confidence
 POIS = [
@@ -11,7 +12,7 @@ POIS = [
     dict(id="jh_aite", name="爱特楼（鉴湖主楼）", short_name="爱特楼", type="building", campus=CAMPUS_JH,
          lon=114.33838, lat=30.51529, confidence="L1",
          aliases=["爱特楼", "鉴湖爱特楼", "鉴湖主楼", "鉴湖的主楼", "鉴主楼", "鉴主教学楼", "鉴湖教学楼", "爱特楼（鉴湖主楼）", "IT楼", "鉴湖",
-                  "信息工程学院", "信息工程学院（爱特楼）"]),
+                  "信息工程学院", "信息工程学院（爱特楼）", "南湖北院爱特楼", "北院爱特楼"]),
     dict(id="jh_xuehai", name="学海楼（鉴4）", short_name="学海楼", type="building", campus=CAMPUS_JH,
          lon=114.34041, lat=30.51711, confidence="L1",
          aliases=["学海楼", "鉴4", "鉴4教学楼", "鉴四", "鉴四教学楼", "学海楼（鉴4）",
@@ -37,7 +38,7 @@ POIS = [
          aliases=["博学主楼", "博学主楼（新1）", "新一教学楼", "新1教学楼", "新一", "新1", "新一教", "博学楼"]),
     dict(id="nh_bohu_e", name="博学东楼（新2）", short_name="博学东楼", type="building", campus=CAMPUS_NH,
          lon=114.32985, lat=30.51406, confidence="L1",
-         aliases=["博学东楼", "博学东楼（新2）", "新二教学楼", "新2教学楼", "新二", "新2", "东楼"]),
+         aliases=["博学东楼", "博学东楼（新2）", "新二教学楼", "新2教学楼", "新二", "新2", "东楼", "南院博学东楼", "南湖博学东楼"]),
     dict(id="nh_bohu_w", name="博学西楼（新3）", short_name="博学西楼", type="building", campus=CAMPUS_NH,
          lon=114.32661, lat=30.51462, confidence="L1",
          aliases=["博学西楼", "博学西楼（新3）", "新三教学楼", "新3教学楼", "新三", "新3", "西楼"]),
@@ -68,7 +69,7 @@ POIS = [
     # ---------------- 马房山校区 ----------------
     dict(id="mfs_library", name="马房山图书馆（东院图书馆）", short_name="马房山图书馆", type="building", campus=CAMPUS_MFS,
          lon=114.34825, lat=30.52146, confidence="L1",
-         aliases=["马房山图书馆", "东院图书馆", "马房山校区图书馆", "马房山东院图书馆", "图书馆"]),
+         aliases=["马房山图书馆", "东院图书馆", "马房山校区图书馆", "马房山东院图书馆", "图书馆", "东院桂竹园南路图书馆", "桂竹园南路图书馆"]),
     dict(id="mfs_w_library", name="西院图书馆", short_name="西院图书馆", type="building", campus=CAMPUS_MFS,
          lon=114.34218, lat=30.52499, confidence="L1",
          aliases=["西院图书馆", "马房山西院图书馆", "图书馆"]),
@@ -77,7 +78,7 @@ POIS = [
          aliases=["西院教学楼", "西教学楼", "西院教一"]),
     dict(id="mfs_feima", name="飞马广场", short_name="飞马广场", type="landmark", campus=CAMPUS_MFS,
          lon=114.34312, lat=30.52437, confidence="L1",
-         aliases=["飞马广场", "飞马"]),
+         aliases=["飞马广场", "飞马", "西院飞马广场", "马区西院飞马广场"]),
     dict(id="mfs_e_teach1", name="东院一号教学楼", short_name="东院一号教学楼", type="building", campus=CAMPUS_MFS,
          lon=114.35274, lat=30.52117, confidence="L1",
          aliases=["东院一号教学楼", "东院一教", "东一教学楼", "一号教学楼"]),
@@ -86,7 +87,7 @@ POIS = [
          aliases=["东院二号教学楼", "东院二教", "东二教学楼", "二号教学楼"]),
     dict(id="mfs_hongyi", name="弘毅楼（原东院教四楼）", short_name="东院教四楼（弘毅楼）", type="building", campus=CAMPUS_MFS,
          lon=114.34920, lat=30.52241, confidence="L1",
-         aliases=["弘毅楼", "东院教四楼", "教四楼", "东院教四", "教四"]),
+         aliases=["弘毅楼", "东院教四楼", "教四楼", "东院教四", "教四", "马区东院教四楼"]),
     dict(id="mfs_jidian", name="机电学院楼", short_name="机电学院楼", type="building", campus=CAMPUS_MFS,
          lon=114.34924, lat=30.52015, confidence="L1",
          aliases=["机电学院楼", "机电学院", "机电楼", "机电工程学院"]),
@@ -193,7 +194,7 @@ POIS = [
          aliases=["外国语学院", "外语学院"]),
     dict(id="nh_chem", name="化学化工与生命科学学院（化学楼）", short_name="化学化工与生命科学学院", type="college", campus=CAMPUS_NH,
          lon=114.331015, lat=30.510965, confidence="L0",
-         aliases=["化学化工与生命科学学院", "化生学院", "化学楼"]),
+         aliases=["化学化工与生命科学学院", "化生学院", "化学楼", "化学化工学院"]),
     dict(id="nh_art", name="艺术与设计学院", short_name="艺术与设计学院", type="college", campus=CAMPUS_NH,
          lon=114.332927, lat=30.513121, confidence="L0",
          aliases=["艺术与设计学院", "艺设学院", "艺术设计学院"]),
@@ -230,6 +231,37 @@ POIS = [
     dict(id="mfs_safety", name="安全科学与应急管理学院", short_name="安全科学与应急管理学院", type="college", campus=CAMPUS_MFS,
          lon=114.349442, lat=30.516920, confidence="L0",
          aliases=["安全科学与应急管理学院", "安全应急学院"]),
+    # ---------------- 2026-12-23：教学通勤班车停靠点（新增 9 个） ----------------
+    # 校门（官方 GIS 热点“东院大门/西院大门/南院南门（卓越门）”OCN→WGS84，L0）
+    dict(id="mfs_e_gate", name="马区东院大门口", short_name="东院大门口", type="gate", campus=CAMPUS_MFS,
+         lon=114.346449, lat=30.523949, confidence="L0",
+         aliases=["东院大门口", "东院大门", "马区东院大门口"]),
+    dict(id="mfs_w_gate", name="马区西院大门口", short_name="西院大门口", type="gate", campus=CAMPUS_MFS,
+         lon=114.345212, lat=30.523946, confidence="L0",
+         aliases=["西院大门口", "西院大门", "马区西院大门口"]),
+    dict(id="nh_south_gate", name="南湖南院南门（卓越路转盘）", short_name="南湖南院南门", type="gate", campus=CAMPUS_NH,
+         lon=114.326296, lat=30.505436, confidence="L0",
+         aliases=["南湖南院南门", "南院南门", "卓越路转盘", "卓越门", "南湖南院南门（卓越门）"]),
+    # 南湖：数学与统计楼（官方 GIS 热点，L0）
+    dict(id="nh_math_stats", name="数学与统计楼", short_name="数学与统计楼", type="building", campus=CAMPUS_NH,
+         lon=114.330029, lat=30.512044, confidence="L0",
+         aliases=["数学与统计楼", "数学统计楼", "数统楼", "数学与统计学院"]),
+    # 余家头校区 / 徐东片区教学班车停靠点（坐标见 docs/07 §8；除余区活动中心为官方 GIS 点外，其余 L0 估算）
+    dict(id="yu_activity_center", name="余区大学生活动中心", short_name="余区大学生活动中心", type="stop", campus=CAMPUS_YU,
+         lon=114.351410, lat=30.609290, confidence="L0",
+         aliases=["余区大学生活动中心", "余家头大学生活动中心", "余区活动中心", "余区大活"]),
+    dict(id="yu_xian_hotel", name="希岸酒店门口", short_name="希岸酒店门口", type="stop", campus=CAMPUS_YU,
+         lon=114.329075, lat=30.585114, confidence="L0",
+         aliases=["希岸酒店门口", "希岸酒店", "希岸酒店（湖北大学地铁站店）"]),
+    dict(id="yu_wuche_road_w", name="武车路（西）", short_name="武车路（西）", type="stop", campus=CAMPUS_YU,
+         lon=114.317097, lat=30.580143, confidence="L0",
+         aliases=["武车路（西）", "武车路西"]),
+    dict(id="yu_cheguan_suo", name="江南车管所", short_name="江南车管所", type="stop", campus=CAMPUS_YU,
+         lon=114.326800, lat=30.586000, confidence="L0",
+         aliases=["江南车管所", "车管所", "江南考场"]),
+    dict(id="yu_youyi_xiaoqu", name="友谊小区", short_name="友谊小区", type="stop", campus=CAMPUS_YU,
+         lon=114.331709, lat=30.585025, confidence="L0",
+         aliases=["友谊小区", "理工大友谊小区", "武汉理工大学友谊小区"]),
 ]
 
 # 歧义组：单独说这些词时要反问
@@ -281,6 +313,46 @@ BUS_SCHEDULES = [
          stops=[("nh_dingding_stop", 0), ("hy_canteen_stop", 5)],
          windows=[("07:20", "08:00"), ("13:20", "14:00")], headway_min=10, service_days=[1, 2, 3, 4, 5],
          note="慧园专线回行：博学东楼站→慧苑食堂站；07:20-08:00、13:20-14:00；按 10 分钟假设；工作日假设；乘车时长为估算"),
+    # ================= 2026-12-23 新增：教学通勤班车（教职工通勤，非校内循环叮叮车） =================
+    # 来源：武汉理工大学后勤集团《关于2026年秋季学期教学通勤班车安排的通知》（2026-11-09，官方页面）
+    # 每周一至周五；周末及节假日停运；发车时刻为通知原表；提前5分钟候车；乘车时长为 L0 估算（见 docs/07 §8）。
+    dict(line_id="teaching_1", line_name="1号线（余区⇌马区）", vehicle="教学通勤班车", direction="去行",
+         stops=[("yu_activity_center", 0), ("yu_xian_hotel", 13), ("yu_wuche_road_w", 18), ("mfs_w_gate", 44),
+                ("mfs_feima", 46), ("mfs_e_gate", 48), ("mfs_library", 50), ("mfs_hongyi", 52)],
+         departures=["07:30", "13:30", "17:30"], board_buffer_minutes=5, service_days=[1, 2, 3, 4, 5],
+         source_updated_at="2026-11-09",
+         note="教学通勤班车1号线去行：余区大学生活动中心→希岸酒店门口→武车路（西）→马区西院大门口→马区西院飞马广场→马区东院大门口→东院桂竹园南路图书馆→东院教四楼；2026秋季学期周一至周五，周末及节假日停运；提前5分钟候车；教职工教学通勤班车（学生乘车以学校规定为准）；乘车时长为估算"),
+    dict(line_id="teaching_1", line_name="1号线（余区⇌马区）", vehicle="教学通勤班车", direction="回行",
+         stops=[("mfs_hongyi", 0), ("mfs_library", 2), ("mfs_e_gate", 4), ("mfs_feima", 6), ("mfs_w_gate", 8),
+                ("yu_cheguan_suo", 35), ("yu_youyi_xiaoqu", 37), ("yu_activity_center", 49)],
+         departures=["17:30"], board_buffer_minutes=5, service_days=[1, 2, 3, 4, 5],
+         source_updated_at="2026-11-09",
+         note="教学通勤班车1号线回行：马区东院教四楼→东院桂竹园南路图书馆→东院大门口→马区西院飞马广场→西院大门口→江南车管所→友谊小区→余区大学生活动中心；2026秋季学期周一至周五，周末及节假日停运；提前5分钟候车；教职工教学通勤班车（学生乘车以学校规定为准）；乘车时长为估算"),
+    dict(line_id="teaching_2", line_name="2号线（南湖南院⇌余区）", vehicle="教学通勤班车", direction="去行",
+         stops=[("nh_south_gate", 0), ("nh_chem", 3), ("nh_bohu_e", 5), ("jh_aite", 8), ("mfs_feima", 12),
+                ("mfs_w_gate", 14), ("mfs_e_gate", 16), ("yu_cheguan_suo", 43), ("yu_youyi_xiaoqu", 45),
+                ("yu_activity_center", 57)],
+         departures=["06:50", "08:40", "09:50", "12:30", "13:00", "15:50", "18:30", "21:35"],
+         board_buffer_minutes=5, service_days=[1, 2, 3, 4, 5], source_updated_at="2026-11-09",
+         note="教学通勤班车2号线去行：南湖南院南门（卓越路转盘）→化学化工学院→博学东楼→爱特楼→西院飞马广场→西院大门口→东院大门口→车管所→友谊小区→余区大学生活动中心；2026秋季学期周一至周五，周末及节假日停运；提前5分钟候车；教职工教学通勤班车（学生乘车以学校规定为准）；乘车时长为估算"),
+    dict(line_id="teaching_2", line_name="2号线（南湖南院⇌余区）", vehicle="教学通勤班车", direction="回行",
+         stops=[("yu_activity_center", 0), ("yu_xian_hotel", 13), ("yu_wuche_road_w", 18), ("mfs_w_gate", 44),
+                ("mfs_feima", 46), ("jh_aite", 50), ("nh_bohu_e", 53), ("nh_math_stats", 55), ("nh_south_gate", 58)],
+         departures=["06:50", "08:40", "09:50", "12:30", "13:00", "15:50", "18:30", "21:35"],
+         board_buffer_minutes=5, service_days=[1, 2, 3, 4, 5], source_updated_at="2026-11-09",
+         note="教学通勤班车2号线回行：余区大学生活动中心→希岸酒店门口→武车路（西）→西院大门口→西院飞马广场→爱特楼→南湖博学东楼→数学与统计楼→南湖南院南门（卓越路转盘）；2026秋季学期周一至周五，周末及节假日停运；提前5分钟候车；教职工教学通勤班车（学生乘车以学校规定为准）；乘车时长为估算"),
+    dict(line_id="teaching_3", line_name="3号线（马区东院⇌南湖南院）", vehicle="教学通勤班车", direction="去行",
+         stops=[("mfs_hongyi", 0), ("mfs_library", 2), ("mfs_e_gate", 4), ("mfs_w_gate", 6), ("mfs_feima", 8),
+                ("jh_aite", 12), ("nh_bohu_e", 15)],
+         departures=["07:15", "08:10", "09:10", "13:30", "16:00", "17:10", "18:30"],
+         board_buffer_minutes=5, service_days=[1, 2, 3, 4, 5], source_updated_at="2026-11-09",
+         note="教学通勤班车3号线去行：马区东院教四楼→东院桂竹园南路图书馆→东院大门口→西院大门口→西院飞马广场→南湖北院爱特楼→南院博学东楼；2026秋季学期周一至周五，周末及节假日停运；提前5分钟候车；教职工教学通勤班车（学生乘车以学校规定为准）；乘车时长为估算"),
+    dict(line_id="teaching_3", line_name="3号线（马区东院⇌南湖南院）", vehicle="教学通勤班车", direction="回行",
+         stops=[("nh_bohu_e", 0), ("jh_aite", 3), ("mfs_feima", 7), ("mfs_w_gate", 9), ("mfs_e_gate", 11),
+                ("mfs_library", 13), ("mfs_hongyi", 15)],
+         departures=["10:00", "12:40", "16:45", "17:10", "18:40", "21:45"],
+         board_buffer_minutes=5, service_days=[1, 2, 3, 4, 5], source_updated_at="2026-11-09",
+         note="教学通勤班车3号线回行：南湖南院博学东楼→北院爱特楼→马区西院飞马广场→西院大门口→东院大门口→东院桂竹园南路图书馆→东院教四楼；2026秋季学期周一至周五，周末及节假日停运；提前5分钟候车；教职工教学通勤班车（学生乘车以学校规定为准）；乘车时长为估算"),
 ]
 
 # 博学楼群内部步行捷径（OSM 未画楼群连廊/入口，自动路径会绕一大圈，例如新1→新2 走 OSM 要 466m）。

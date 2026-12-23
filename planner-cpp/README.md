@@ -1,7 +1,7 @@
 # planner-cpp
 
 WUT 通勤智能体的**算法侧**：C++17 规划器（独立命令行程序）+ 同语义 Python 参考实现 + 双跑一致性校验。
-契约 `contract/v0.2/`（schema_version `0.2`），图数据 `data/graph.campus-mm.json`（`campus-mm-0.4`，三校区 / 69 节点 / 4692 步行边 / 41 班次）。
+契约 `contract/v0.2/`（schema_version `0.2`），图数据 `data/graph.campus-mm.json`（`campus-mm-0.5`，多校区/徐东 / 78 节点 / 6006 步行边 / 220 班次；含教学通勤班车）。
 唯一实现依据：`docs/10-实现规范-v0.3.md` §2–§4、§3。
 
 ## 契约
@@ -80,7 +80,7 @@ $py = "$env:USERPROFILE\AppData\Local\Programs\Python\Python312\python.exe"
 - 用例覆盖：纯步行、鉴湖→南湖、鉴湖→马房山、南湖→马房山、跨校区、arrive_by、depart_now、depart_at、晴/小雨/大雨/大雪/毛毛雨/高温大风、least_walk/fastest/least_transfer、include_modes、max_candidates、DEADLINE_INFEASIBLE、各类 INVALID_REQUEST、天气脏字段。
 - 摘要打印：爱特楼→学海楼（depart_now）；爱特楼→博学主楼 arrive_by 08:00 晴/小雨/大雨（best + 步行备选 score/P/level）；鉴湖→马房山图书馆；东院教四楼→管理学院。
 
-### 当前实测（2026-12-19，图 `campus-mm-0.4` 69 节点 / 4692 边 / 41 班次）
+### 当前实测（2026-12-23，图 `campus-mm-0.5` 78 节点 / 6006 边 / 220 班次；以下 12-19 数据为历史参考）
 
 - 构建：零警告；单测 65 项通过；一致性 55/55 通过，CLI 检查 3/3。
 - 爱特楼→学海楼（depart_at 07:30）：`步行 · 经工大路` 5min/404m，waypoints `爱特楼 → 工大路 → 学海楼`，steps `校内道路(156m,2min) → 工大路(248m,3min)`；无公交备选（bus 被支配/裁剪）。
@@ -94,7 +94,7 @@ $py = "$env:USERPROFILE\AppData\Local\Programs\Python\Python312\python.exe"
 src/main.cpp        CLI 入口：stdin/stdout、退出码（按 status 决定 2/3）、图参数（位置参数，兼容 --graph）
 src/planner.cpp     请求校验 → 天气折算 → 步行图缩放/Dijkstra → 候选 → 概率 → 打分/裁剪/支配/选择 → 响应组装
 src/planner.hpp     对外接口：run(request, graph_path) / error_response(...)
-src/graph.hpp       图模型与 campus-mm-0.4 JSON 加载（steps/geometry/road_names/note、stops 短名映射）
+src/graph.hpp       图模型与 campus-mm-0.5 JSON 加载（steps/geometry/road_names/note、stops 短名映射）
 src/time_util.hpp   时间解析/格式化、本地日、ISO 星期（固定 +08:00，纯整数运算）
 tests/fixture_graph.json  单元测试用小手写图（非真实数据）
 build.ps1           中文路径安全构建（暂存临时目录 + 静态链接）
