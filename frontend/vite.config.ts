@@ -2,7 +2,9 @@ import { defineConfig } from "vite";
 import uni from "@dcloudio/vite-plugin-uni";
 
 // https://vitejs.dev/config/
+// 本地开发 base=/；GitHub Pages 构建时用 VITE_BASE=/WUT-commute-Agent/。
 export default defineConfig({
+  base: process.env.VITE_BASE || "/",
   plugins: [uni()],
   server: {
     host: "127.0.0.1",

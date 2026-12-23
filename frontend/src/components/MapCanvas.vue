@@ -91,6 +91,7 @@
 import { onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import type { Journey } from "../types/contract";
 import type { MapBounds, MapManifest } from "../types/map";
+import { withBase } from "../api/config";
 import UiIcon from "./UiIcon.vue";
 
 const props = withDefaults(
@@ -109,7 +110,7 @@ const emit = defineEmits<{
   (e: "loaded", manifest: MapManifest): void;
 }>();
 
-const MAP_DIR = "/static/map";
+const MAP_DIR = withBase("/static/map");
 const FALLBACK_BOUNDS: MapBounds = { west: 114.3205, south: 30.503, east: 114.3565, north: 30.5295 };
 
 const rootEl: any = ref(null);
@@ -122,7 +123,7 @@ const LAYER_DEFS = [
   { id: "zones", label: "校园边界 / 功能分区", desc: "官方 GIS 功能区块面" },
   { id: "roads", label: "道路网络", desc: "OpenStreetMap 道路线" },
   { id: "buildings", label: "建筑轮廓", desc: "OpenStreetMap 建筑面" },
-  { id: "pois", label: "地点清单", desc: "69 规划节点 + 7 校门" },
+  { id: "pois", label: "地点清单", desc: "78 规划节点 + 校门" },
   { id: "hotspots", label: "官方建筑热点", desc: "仅展示，不参与规划" },
 ];
 

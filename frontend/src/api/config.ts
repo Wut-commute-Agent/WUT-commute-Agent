@@ -9,6 +9,32 @@ export interface LaunchConfig {
 const MODE_KEY = "wut.mode";
 const API_KEY = "wut.api";
 
+/**
+ * 部署子路径（Vite base）。GitHub Pages 项目站点形如 /WUT-commute-Agent/；
+ * 开发模式缺省为 /。静态资源必须经 withBase() 拼接，才能在 Pages 子路径下正确加载。
+ */
+export function withBase(path: string): string {
+  if (/^(?:https?:)?\/\//.test(path) || path.startsWith("data:") || path.startsWith("blob:")) return path;
+  const raw = String((import.meta as any).env?.BASE_URL || "/");
+  const base = raw.endsWith("/") ? raw : `${raw}/`;
+  return `${base}${path.replace(/^\/+/, "")}`;
+}
+
+function envValue(name: string): string {
+  const env = (import.meta as any).env || {};
+  return typeof env[name] === "string" ? env[name] : "";
+}
+
+/** 线上部署可通过 VITE_AGENT_API 固化后端地址；未配置时沿用本机 /agent 代理。 */
+function defaultApiBase(): string {
+  return (envValue("VITE_AGENT_API") || "/agent").replace(/\/+$/, "") || "/agent";
+}
+
+/** 线上部署可通过 VITE_DEFAULT_SOURCE=agent 直接把默认数据源设为 AGENT。 */
+function defaultSourceMode(): DataSourceMode {
+  return envValue("VITE_DEFAULT_SOURCE") === "agent" ? "agent" : "mock";
+}
+
 function storageGet(key: string): string {
   try {
     const v = uni.getStorageSync(key);
@@ -65,8 +91,10 @@ export function readLaunchConfig(): LaunchConfig {
   const params = readQueryParams();
   const savedMode = storageGet(MODE_KEY);
   const paramMode = params.source || params.mode;
-  const mode: DataSourceMode = paramMode === "agent" || paramMode === "mock" ? paramMode : savedMode === "agent" ? "agent" : "mock";
-  const apiBase = (params.api || storageGet(API_KEY) || "/agent").replace(/\/+$/, "") || "/agent";
+  const fallbackMode = defaultSourceMode();
+  const mode: DataSourceMode = paramMode === "agent" || paramMode === "mock" ? paramMode : savedMode === "agent" || savedMode === "mock" ? savedMode : fallbackMode;
+  const fallbackApi = defaultApiBase();
+  const apiBase = (params.api || storageGet(API_KEY) || fallbackApi).replace(/\/+$/, "") || fallbackApi;
   return {
     mode,
     apiBase,

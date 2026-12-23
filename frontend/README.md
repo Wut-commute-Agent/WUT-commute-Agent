@@ -39,13 +39,13 @@ pip install -r agent/requirements.txt
 uvicorn agent.web_service:app --port 8000
 ```
 
-前端开发服务器已配置代理：`/agent/*` → `http://127.0.0.1:8000/*`（规避 agent 未开放 CORS）。
+前端开发服务器已配置代理：`/agent/*` → `http://127.0.0.1:8000/*`。agent 现已开放 CORS（`AGENT_CORS_ORIGINS`，默认 `*`），线上构建可直接配置完整后端地址。
 
 - 页面右上角切换 **AGENT**；
 - 或 URL 带参数：`http://127.0.0.1:5173/?source=agent&api=/agent`；
 - 可带 `?q=从爱特楼到博学主楼，晚上7点前到` 自动发起一次提问；
 - 切换后地址模式会写入 localStorage（`wut.mode`、`wut.api`）；`api` 可设为同源/跨域完整地址（跨域时需目标端允许 CORS）。
-- 生产构建（`frontend/dist/build/h5/`）没有 dev 代理：请把 `/agent` 反向代理到 agent，或用 `?api=https://…` / localStorage 指定可访问的 base。
+- 生产构建（`frontend/dist/build/h5/`）没有 dev 代理：请把 `/agent` 反向代理到 agent，或用 `?api=https://…` / localStorage 指定可访问的 base；也可在构建时设置 `VITE_AGENT_API`（完整后端地址）与 `VITE_DEFAULT_SOURCE=agent`。
 
 **接口约定**（前端实际调用）：`GET /health`、`POST /chat` `{ "text": "...", "use_weather": true }`；类型与 `contract/v0.2` 对齐（`journeys` / `journey_id` / `on_time` / `legs[].steps` 等）。`POST /plan` 的封装也保留在 `src/api/http.ts` / `service.ts`，当前 UI 只走 `/chat`（由 agent 统一做 NLU + 规划 + 渲染）。
 
@@ -106,7 +106,7 @@ frontend/
 ## 数据、坐标与边界（务必看清）
 
 - 地图数据来自官方校园 GIS + OpenStreetMap，坐标系统 **WGS84 (EPSG:4326)**；官方 OCN 坐标通过同名建筑锚点拟合到 WGS84，L0 估算误差约 **10–50m**，未实测。若底图使用 GCJ-02（高德/腾讯）需先做坐标转换，当前前端不叠加任何在线底图。
-- `manifest.json` 仅作图层目录：`zones`（88，校区边界+功能区）、`roads`（1122）、`buildings`（1343）、`pois`（76，覆盖 69 节点 + 校门）、`hotspots`（385，仅展示/参考点，不参与规划）。地图五个图层都可开关，默认开启 zones/roads/buildings/pois，`hotspots` 默认关闭且不参与路线计算。
+- `manifest.json` 仅作图层目录：`zones`（88，校区边界+功能区）、`roads`（1122）、`buildings`（1343）、`pois`（85，覆盖 78 规划节点 + 校门；含余区/徐东班车停靠点，部分位于三校区静态地图范围外，可平移查看）、`hotspots`（385，仅展示/参考点，不参与规划）。地图五个图层都可开关，默认开启 zones/roads/buildings/pois，`hotspots` 默认关闭且不参与路线计算。
 - 步行耗时是 OSM 最短路 + 速度估算（p50 1.2 m/s、p90 0.92 反推 σ），**非实地实测**；公交/叮叮车按时刻表与准点假设估算，**无实时到站**；费用 `cost_cny=null` 表示未计。
 - `on_time.probability` 是模型估计而非承诺；无截止时间时为 `null`、`level=unknown`。
 - 路线节点/分步导航/评分均来自算法与 agent；前端只做结构化展示、localStorage 配置与本地通勤建议（天气卡中标注 LOCAL ADVICE），不改变结果排序。

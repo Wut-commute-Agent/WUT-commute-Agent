@@ -7,9 +7,10 @@ import type {
   PlanResponse,
 } from "../types/contract";
 import { clip } from "../utils/format";
+import { withBase } from "./config";
 
-const CHAT_DIR = "/static/mock/chat";
-const PLAN_DIR = "/static/mock/plan";
+const CHAT_DIR = withBase("/static/mock/chat");
+const PLAN_DIR = withBase("/static/mock/plan");
 
 const cache = new Map<string, Promise<any>>();
 

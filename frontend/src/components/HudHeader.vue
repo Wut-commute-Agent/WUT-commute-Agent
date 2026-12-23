@@ -1,7 +1,7 @@
 <template>
   <view class="hud">
     <view class="hud-left">
-      <image class="emblem" src="/static/whut-emblem.png" mode="aspectFit" />
+      <image class="emblem" :src="emblemUrl" mode="aspectFit" />
       <view class="brand">
         <view class="brand-top">
           <text class="brand-code mono">WUT // CAMPUS TRANSIT</text>
@@ -42,6 +42,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import UiIcon from "./UiIcon.vue";
 import { clockHMS, dateLine } from "../utils/format";
+import { withBase } from "../api/config";
 
 const props = defineProps<{
   linkStatus: "mock" | "online" | "offline" | "checking";
@@ -51,6 +52,7 @@ const emit = defineEmits<{
   (e: "open-data"): void;
 }>();
 
+const emblemUrl = withBase("/static/whut-emblem.png");
 const clock = ref("00:00:00");
 const date = ref("----.--.-- / ---");
 let timer: any = null;
