@@ -74,7 +74,7 @@
 
     <view v-if="missingBusGeometry" class="jc-geo-note">
       <UiIcon name="info" :size="12" color="#8a641f" />
-      <text class="jc-geo-text">含校园巴士路段，线路几何暂缺，地图仅显示起终点。</text>
+      <text class="jc-geo-text">含校园巴士路段，线路几何暂缺，地图以浅蓝虚线连接起终点。</text>
     </view>
 
     <view class="jc-foot">

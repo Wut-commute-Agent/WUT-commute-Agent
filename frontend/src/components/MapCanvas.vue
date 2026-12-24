@@ -67,7 +67,11 @@
         </view>
         <view class="lg-row">
           <view class="lg-line bus"></view>
-          <text>校园巴士（直线示意）</text>
+          <text>校园巴士（线路几何）</text>
+        </view>
+        <view class="lg-row">
+          <view class="lg-line bus-fallback"></view>
+          <text>巴士几何暂缺（浅蓝虚线示意）</text>
         </view>
         <view class="lg-row">
           <view class="lg-line alt"></view>
@@ -573,24 +577,42 @@ function drawJourney(L: any, journey: Journey, isSel: boolean) {
       return;
     }
     if (leg.mode === "campus_bus") {
-      // 巴士线路必须使用后端返回的线路几何；缺失时不能用起终点直连伪装成线路。
       const pts = toLatLngs(leg.geometry);
-      if (pts.length < 2) return;
+      let drawPts = pts;
+      let fallback = false;
+      if (drawPts.length < 2) {
+        const from = endpointOf(leg.from);
+        const to = endpointOf(leg.to);
+        if (!from || !to) return;
+        // 线路几何暂缺时：以浅蓝直线虚线连接起终点，保持整条路线连续，明确区别于真实线路几何。
+        drawPts = [from, to];
+        fallback = true;
+      }
       if (isSel) {
-        addPolyline(pts, { color: "#fff1fb", weight: 7.4, opacity: 0.78 });
-        addPolyline(pts, { color: "#ff76c8", weight: 3.6, opacity: 1, dashArray: "8 6" });
-        const start = pts[0];
-        const end = pts[pts.length - 1];
+        if (fallback) {
+          addPolyline(drawPts, { color: "#e8f7ff", weight: 6.2, opacity: 0.42, dashArray: "4 8" });
+          addPolyline(drawPts, { color: "#9fdfff", weight: 2.6, opacity: 1, dashArray: "4 8" });
+        } else {
+          addPolyline(drawPts, { color: "#fff1fb", weight: 7.4, opacity: 0.78 });
+          addPolyline(drawPts, { color: "#ff76c8", weight: 3.6, opacity: 1, dashArray: "8 6" });
+        }
+        const start = drawPts[0];
+        const end = drawPts[drawPts.length - 1];
         const mid: [number, number] = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
-        const label = `${leg.line_name || "校园巴士"}${leg.direction ? ` · ${leg.direction}` : ""}`;
-        const html = `<div class="mc-bus-chip">${escapeHtml(label)}</div>`;
+        const label = `${leg.line_name || "校园巴士"}${leg.direction ? ` · ${leg.direction}` : ""}${fallback ? " · 示意" : ""}`;
+        const chipStyle = fallback
+          ? "position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:0.02em;color:#062437;background:#9fdfff;border:1px dashed #ffffff;padding:2px 7px;border-radius:2px;box-shadow:0 4px 12px rgba(0,0,0,0.35);pointer-events:none;"
+          : "position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:0.02em;color:#2b0820;background:#ff8fd4;border:1px solid #ffffff;padding:2px 7px;border-radius:2px;box-shadow:0 4px 12px rgba(0,0,0,0.35);pointer-events:none;";
+        const html = `<div class="mc-bus-chip${fallback ? " is-fallback" : ""}" style="${chipStyle}">${escapeHtml(label)}</div>`;
         L.marker(mid, {
           icon: L.divIcon({ className: "mc-divicon", html, iconSize: [0, 0], iconAnchor: [0, 0] }),
           interactive: false,
           zIndexOffset: 900,
         }).addTo(routeGroup);
+      } else if (fallback) {
+        addPolyline(drawPts, { color: "#9fdfff", weight: 1.8, opacity: 0.38, dashArray: "4 8" });
       } else {
-        addPolyline(pts, { color: "#ff9ed8", weight: 2.2, opacity: 0.28, dashArray: "6 7" });
+        addPolyline(drawPts, { color: "#ff9ed8", weight: 2.2, opacity: 0.28, dashArray: "6 7" });
       }
     }
   });
@@ -1008,6 +1030,12 @@ onUnmounted(() => {
   background: transparent;
 }
 
+.lg-line.bus-fallback {
+  height: 0;
+  border-top: 2px dashed #9fdfff;
+  background: transparent;
+}
+
 .lg-line.alt {
   height: 0;
   border-top: 2px dashed #6fb8ff;
@@ -1162,6 +1190,12 @@ onUnmounted(() => {
   border-radius: 2px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   pointer-events: none;
+}
+
+.mc-bus-chip.is-fallback {
+  color: #062437;
+  background: #9fdfff;
+  border: 1px dashed #ffffff;
 }
 
 .leaflet-tooltip.mc-tip {

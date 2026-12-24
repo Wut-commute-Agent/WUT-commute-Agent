@@ -329,7 +329,7 @@ const FIELDS = [
   },
   { k: "score", v: "total 是总评分，breakdown 包含 time、walk、wait、boarding、weather；reasons 是算法给出的事实理由。" },
   { k: "confidence", v: "可信度等级（样例中纯步行 L1、含公交 L0），是估算等级，不是实测认证。" },
-  { k: "legs[].mode", v: "只有 walk、wait、campus_bus 三种；wait 段没有 geometry，campus_bus 段在缺少线路几何时地图不画线，不代表真实线路。" },
+  { k: "legs[].mode", v: "只有 walk、wait、campus_bus 三种；wait 段没有 geometry，campus_bus 段缺少线路几何时地图以浅蓝直线虚线连接起终点（示意，不代表真实线路）。" },
   { k: "fastest_partial", v: "赶不上截止时间时，算法仍返回最快可达方案作为参考，不代表能准时到达。" },
   { k: "cost_cny", v: "为 null 表示没有计费/未提供费用，不等于 0 元。" },
   { k: "data_freshness", v: "realtime_available=false 表示没有实时到站或路况；graph_version 对应离线图数据版本。" },
