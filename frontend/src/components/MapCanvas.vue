@@ -573,13 +573,15 @@ function drawJourney(L: any, journey: Journey, isSel: boolean) {
       return;
     }
     if (leg.mode === "campus_bus") {
-      const a = endpointOf(leg.from);
-      const b = endpointOf(leg.to);
-      if (!a || !b) return;
+      // 巴士线路必须使用后端返回的线路几何；缺失时不能用起终点直连伪装成线路。
+      const pts = toLatLngs(leg.geometry);
+      if (pts.length < 2) return;
       if (isSel) {
-        addPolyline([a, b], { color: "#fff1fb", weight: 7.4, opacity: 0.78 });
-        addPolyline([a, b], { color: "#ff76c8", weight: 3.6, opacity: 1, dashArray: "8 6" });
-        const mid: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        addPolyline(pts, { color: "#fff1fb", weight: 7.4, opacity: 0.78 });
+        addPolyline(pts, { color: "#ff76c8", weight: 3.6, opacity: 1, dashArray: "8 6" });
+        const start = pts[0];
+        const end = pts[pts.length - 1];
+        const mid: [number, number] = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
         const label = `${leg.line_name || "校园巴士"}${leg.direction ? ` · ${leg.direction}` : ""}`;
         const html = `<div class="mc-bus-chip">${escapeHtml(label)}</div>`;
         L.marker(mid, {
@@ -588,7 +590,7 @@ function drawJourney(L: any, journey: Journey, isSel: boolean) {
           zIndexOffset: 900,
         }).addTo(routeGroup);
       } else {
-        addPolyline([a, b], { color: "#ff9ed8", weight: 2.2, opacity: 0.28, dashArray: "6 7" });
+        addPolyline(pts, { color: "#ff9ed8", weight: 2.2, opacity: 0.28, dashArray: "6 7" });
       }
     }
   });

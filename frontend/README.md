@@ -6,14 +6,14 @@
 
 ## 做了什么
 
-- **地图主界面**：Leaflet 离线渲染校园 GeoJSON（校区/功能区、道路、建筑、地点清单、官方建筑热点），无高德/百度 key、无在线瓦片；支持缩放、定位回全图、图层开关。路线按 `legs` 逐段绘制：步行段用 `legs[].geometry` 折线，公交乘车段用起终点连线 + 线路名标签；站点/起终点打点。
+- **地图主界面**：Leaflet 离线渲染校园 GeoJSON（校区/功能区、道路、建筑、地点清单、官方建筑热点），无高德/百度 key、无在线瓦片；支持缩放、定位回全图、图层开关。路线按 `legs` 逐段绘制：步行段与校园巴士乘车段都使用 `legs[].geometry` 折线（缺失时不画线，不用起终点直连代替）；站点/起终点打点。
 - **对话与结构化渲染**：只消费接口返回值，不重排候选、不重算时间、不伪造数据。
   - `route / late`：展示候选中所有 `journeys`（`best_journey_id` 标推荐；`late` 场景回退展示 `fastest_partial` 并明确提示“不代表能准时到达”）。
   - 准时卡：`on_time.level`、`probability`、`deadline`、`latest_depart_at`（`probability=null` 时显示 `unknown`，不冒充 safe）。
   - 行程卡：出发/到达、总时长、步行/候车/乘车、换乘与费用（`cost_cny=null` → “未计”）、推荐理由 `score.reasons`、`weather_adjustment`。
   - 行程详情：分段时间线、分步导航 `legs[].steps`、途经节点 `path.waypoints`、道路名、评分拆解、assumptions / unverified_conditions。
   - 天气卡：天气报告 `weather_report` + 快照 `weather`，三时段、降水/风/湿度/紫外线/AQI、本地通勤建议（明确标注 LOCAL ADVICE）。
-  - 反问卡：`need_clarification` 的缺失槽位、歧义候选（博学楼/图书馆等）一键补全；时间已过提示。
+  - 反问卡：`need_clarification` 的缺失槽位、歧义候选（博学楼/图书馆等）一键补全；来源与目的地候选名从本地 POI 快照按固定节点 ID 读取（缺节点/标签时直接不显示，不写死地点名称）；时间已过提示。反问阶段不重复展示通用回复气泡，补充说明以一行文字显示。
   - 错误卡：`error.code`（`BAD_REQUEST` / `NO_EDGE` / `DEADLINE_INFEASIBLE` / `PLANNER_ERROR`）与阶段错误。
 - **数据说明页**：显示当前响应 stage/status/schema、`data_freshness`、`request_echo`、warnings、当前选中方案边界、天气快照、字段读法、地图坐标说明与 Mock 规则。
 - **数据源切换**：`MOCK`（静态样例，不联网）↔ `AGENT`（`/health` 探活、`POST /chat`）。Agent 不可达时给出可重试/切回 MOCK 的错误提示。
@@ -72,7 +72,7 @@ uvicorn agent.web_service:app --port 8000
 ### AGENT（本地联调）
 
 - 请求路径：`GET {api}/health`、`POST {api}/chat`；`/agent` 在开发时被 Vite 代理剥离前缀。
-- Agent 未启动/代理不可达：Vite 代理返回 502 JSON，前端显示“无法连接本地 Agent（127.0.0.1:8000）…”并可“重试”或“切到 MOCK 重试”。
+- Agent 未启动/代理不可达：前端按当前 `apiBase` 显示“无法连接 {apiBase} · 请检查接口配置或服务状态”，错误卡给出 `{apiBase}/health` 排障提示（仅开发构建附带本地 Agent/代理提示），并可“重试”或“切到 MOCK 重试”。
 - Agent 返回的 `stage`：`ok` / `late` / `no_route` / `invalid_request` / `need_clarification` / `weather_ok` / `weather_error` / `weather_disabled` / `error` 均有对应渲染；`weather_report`、`clarify`、`error`、`fastest_partial` 按 contract v0.2 读取。
 
 ## 目录结构
@@ -141,11 +141,11 @@ npm.cmd run build:h5       # 产物在 dist/build/h5/
 | ![桌面天气](screenshots/desktop-05-weather.png) | |
 | ![桌面 AGENT 错误](screenshots/desktop-06-agent-error.png) | |
 
-> 截图为 2026-12-22 本机演示时生成；桌面 HUD 时间会随运行时刻变化。MOCK 样例固定为 2026-12-20（周日）07:00 的天气/班次语境。
+> 截图为 2026-12-22 / 2026-12-24 本机演示时生成；桌面 HUD 时间会随运行时刻变化。MOCK 样例固定为 2026-12-20（周日）07:00 的天气/班次语境。
 
 ## 已知限制 / 后续
 
 - 仅支持单轮问答展示，不清空/持久化历史；刷新后需重问（数据说明仍可查看本次响应）。
-- 路线按 `legs` 逐段绘制：步行段依赖 `legs[].geometry`，缺失时该段不画线（详情时间线仍完整）；公交乘车段为起终点直线示意。GPS 实时定位与在线底图不在本期范围。
+- 路线按 `legs` 逐段绘制：步行段与校园巴士乘车段都依赖 `legs[].geometry`，缺失时该段不画线（详情时间线仍完整）；含缺几何巴士段的行程卡片会显示“线路几何暂缺，地图仅显示起终点”的提示。GPS 实时定位与在线底图不在本期范围。
 - 地图 POI 与路线在低缩放级别较密，移动端靠图层开关与详情/抽屉分层承载信息。
 - 构建产物/依赖/日志不提交（见 `.gitignore`）；`screenshots/` 作为文档资产提交。

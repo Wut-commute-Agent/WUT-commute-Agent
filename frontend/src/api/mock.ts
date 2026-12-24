@@ -254,7 +254,7 @@ function unsupportedText(text: string): string {
     "· 从爱特楼到学海楼怎么走",
     "· 从爱特楼到马房山图书馆，16:05前到",
     "· 今天天气怎么样 / 明天天气怎么样",
-    "或切换 AGENT 模式直连本地 agent 接口。",
+    "或切换 AGENT 模式调用当前配置的接口。",
   ].join("\n");
 }
 

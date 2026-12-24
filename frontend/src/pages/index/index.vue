@@ -75,6 +75,10 @@
                   <text class="bubble-text">{{ msg.payload.reply }}</text>
                 </view>
 
+                <view v-if="clarifyExtra(msg.payload)" class="clarify-extra">
+                  <text class="clarify-extra-text">{{ clarifyExtra(msg.payload) }}</text>
+                </view>
+
                 <ClarifyCard
                   v-if="msg.payload.stage === 'need_clarification'"
                   :payload="msg.payload"
@@ -224,17 +228,26 @@ const QUICK_PROMPTS = [
   "从博学楼到图书馆怎么走",
 ];
 
-const WELCOME = [
-  "你好，我是 WUT 通勤智能体。",
-  "试试问我「从爱特楼到博学主楼，晚上 7 点前到」，或「今天天气怎么样」。",
-  "我会优先展示算法推荐的方案；点击卡片可以在左侧查看分段、用时、评分与数据边界，地图也会联动到对应路线。",
-  "右上角可切换数据源：离线 MOCK 使用 2026-12-20 的固定样例，不发起网络请求；AGENT 直连本地 /chat 接口（H5 通过 /agent 代理到 127.0.0.1:8000）。",
-].join("\n");
+function buildWelcome(currentMode: DataSourceMode, currentApi: string): string {
+  const lines = [
+    "你好，我是 WUT 通勤智能体。",
+    "试试问我「从爱特楼到博学主楼，晚上 7 点前到」，或「今天天气怎么样」。",
+    "我会优先展示算法推荐的方案；点击卡片可以在左侧查看分段、用时、评分与数据边界，地图也会联动到对应路线。",
+  ];
+  if (currentMode === "mock") {
+    lines.push("右上角可切换数据源：当前为离线 MOCK，使用内置固定样例，不发起网络请求。");
+  } else {
+    lines.push(`右上角可切换数据源：当前为 AGENT 模式，请求会发送到 ${currentApi}。`);
+  }
+  return lines.join("\n");
+}
 
 const launch = readLaunchConfig();
 
 const mode = ref<DataSourceMode>(launch.mode);
 const apiBase = ref(launch.apiBase);
+
+const WELCOME = buildWelcome(mode.value, apiBase.value);
 const health = ref<AgentHealth | null>(null);
 const checking = ref(false);
 let healthSeq = 0;
@@ -275,8 +288,9 @@ const linkStatus = computed<"mock" | "online" | "offline" | "checking">(() => {
 });
 
 const chatSubText = computed(() => {
-  if (mode.value === "mock") return "离线固定样例 · 2026-12-20 · 不发起网络请求";
-  if (checking.value) return `正在检测 ${apiBase.value}/health …`;
+  if (mode.value === "mock") return "离线固定样例 · 不发起网络请求";
+  const base = apiBase.value.replace(/\/+$/, "") || apiBase.value;
+  if (checking.value) return `正在检测 ${base}/health …`;
   if (health.value) {
     const parts: string[] = [];
     if (health.value.version) parts.push(`v${health.value.version}`);
@@ -284,7 +298,7 @@ const chatSubText = computed(() => {
     if (health.value.graph?.version) parts.push(`图 ${health.value.graph.version}`);
     return `AGENT 已连接${parts.length ? " · " + parts.join(" · ") : ""}`;
   }
-  return `无法连接 ${apiBase.value} · 请检查本地 Agent 或 /agent 代理`;
+  return `无法连接 ${base} · 请检查接口配置或服务状态`;
 });
 
 const activeJourney = computed<Journey | null>(() => {
@@ -406,7 +420,26 @@ function errorStatusOf(payload: ChatPayload): string {
 function showReply(payload: ChatPayload): boolean {
   const stage = String(payload.stage || "");
   if (stage === "weather_error" || stage === "weather_disabled") return false;
+  if (stage === "need_clarification" && payload.clarify) return false;
   return Boolean(payload.reply);
+}
+
+/** 反问阶段 ClarifyCard 已呈现问题；只从 reply 里提取卡片未覆盖的陈述句作为补充说明。 */
+function clarifyExtra(payload: ChatPayload): string {
+  if (String(payload.stage || "") !== "need_clarification" || !payload.clarify) return "";
+  const reply = String(payload.reply || "").trim();
+  if (!reply) return "";
+  const sentences = reply.match(/[^。！？!?]+[。！？!?]?/g) || [reply];
+  const extras: string[] = [];
+  for (const raw of sentences) {
+    const sentence = raw.trim();
+    if (!sentence) continue;
+    if (/[?？]\s*$/.test(sentence)) continue;
+    if (/(哪里|哪儿|哪一个|哪个|什么|是否|吗|呢|还是)/.test(sentence)) continue;
+    if (payload.clarify?.same_place && /相同|同一/.test(sentence)) continue;
+    extras.push(sentence);
+  }
+  return extras.join(" ").replace(/\s+/g, " ").trim();
 }
 
 function isSelected(msgId: string, journeyId: string): boolean {
@@ -568,9 +601,13 @@ async function send(rawText: string) {
     }
   } catch (e: any) {
     const detail = describeChatError(e);
+    const baseUrl = base.replace(/\/+$/, "") || base;
+    const devHint = (import.meta as any).env?.DEV
+      ? "\n开发环境请确认本地 Agent 已启动，并检查开发服务器代理配置。"
+      : "";
     const localText =
       useMode === "agent"
-        ? `请求失败：${detail}\n\n请确认本地 Agent 已启动（默认 http://127.0.0.1:8000），且 H5 开发服务器已将 /agent 代理到该地址；也可以切到 MOCK 模式继续演示。`
+        ? `请求失败：${detail}\n\n请确认当前数据源接口 ${baseUrl} 可访问（GET ${baseUrl}/health），或切到 MOCK 模式继续演示。${devHint}`
         : `本地样例加载失败：${detail}\n请确认 frontend/src/static/mock 下的 JSON 样例文件完整。`;
     const idx = messages.value.findIndex((m) => m.id === assistantId);
     if (idx >= 0) {
@@ -1065,6 +1102,17 @@ onUnmounted(() => {
 
 .assistant-bubble {
   border-top-left-radius: 1px;
+}
+
+.clarify-extra {
+  padding: 0 2px;
+}
+
+.clarify-extra-text {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #7a5a28;
 }
 
 .user-bubble {

@@ -3,8 +3,9 @@ export type ClarifyChoice =
   | { kind: "missing"; slot: "origin" | "destination"; value: string }
   | { kind: "time" };
 
-export const ORIGIN_SUGGESTIONS = ["爱特楼", "南湖图书馆", "马房山图书馆", "博学主楼"];
-export const DESTINATION_SUGGESTIONS = ["博学主楼", "南湖图书馆", "马房山图书馆", "学海楼"];
+/** 缺失槽位建议的固定节点顺序；显示名称从本地 POI 快照动态解析。 */
+export const ORIGIN_SUGGESTION_IDS = ["jh_aite", "nh_library", "mfs_library", "nh_bohu_zhu"];
+export const DESTINATION_SUGGESTION_IDS = ["nh_bohu_zhu", "nh_library", "mfs_library", "jh_xuehai"];
 
 function trimTail(text: string): string {
   return text.replace(/[\s，,。；;？?！!]+$/g, "").trim();

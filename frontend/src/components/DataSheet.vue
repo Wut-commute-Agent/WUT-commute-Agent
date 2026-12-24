@@ -329,7 +329,7 @@ const FIELDS = [
   },
   { k: "score", v: "total 是总评分，breakdown 包含 time、walk、wait、boarding、weather；reasons 是算法给出的事实理由。" },
   { k: "confidence", v: "可信度等级（样例中纯步行 L1、含公交 L0），是估算等级，不是实测认证。" },
-  { k: "legs[].mode", v: "只有 walk、wait、campus_bus 三种；wait 段没有 geometry，campus_bus 段只给出上下车站名与直线示意。" },
+  { k: "legs[].mode", v: "只有 walk、wait、campus_bus 三种；wait 段没有 geometry，campus_bus 段在缺少线路几何时地图不画线，不代表真实线路。" },
   { k: "fastest_partial", v: "赶不上截止时间时，算法仍返回最快可达方案作为参考，不代表能准时到达。" },
   { k: "cost_cny", v: "为 null 表示没有计费/未提供费用，不等于 0 元。" },
   { k: "data_freshness", v: "realtime_available=false 表示没有实时到站或路况；graph_version 对应离线图数据版本。" },
@@ -349,7 +349,7 @@ const BOUNDARIES = [
 ];
 
 const MOCK_LINES = [
-  "Mock 使用 contract/v0.2 示例改写的固定数据，样例日期为 2026-12-20（now 固定 07:00），明天为 2026-12-21。",
+  "Mock 使用 contract/v0.2 示例改写的固定数据，内置样例时间不随本机时间变化。",
   "只能匹配内置问题：爱特楼→博学主楼（晴/雨/少步行）、爱特楼→学海楼、爱特楼→马房山图书馆 16:05、今天/明天天气；其余输入会直接说明不支持，不会编造结果。",
   "Mock 的“今天已过时间”按 07:00 判断；真实接口以服务端时间为准。",
   "切到 AGENT 模式后会请求 /chat 与 /plan；若服务不可达，界面会显示离线与错误，不会自动回退到 Mock。",
@@ -371,7 +371,7 @@ const modeLine = computed(() => {
     if (props.health.graph?.nodes != null) parts.push(`${props.health.graph.nodes} 节点`);
     return `${parts.join(" · ") || "已连接"} · 接口 ${props.apiBase}`;
   }
-  return `未连接或未检测 · 接口 ${props.apiBase}（H5 开发服务器通过 /agent 代理，详见 README）`;
+  return `未连接或未检测 · 接口 ${props.apiBase}`;
 });
 
 const intentText = computed(() => {

@@ -72,6 +72,11 @@
       <text class="weather-text">{{ weatherNote }}</text>
     </view>
 
+    <view v-if="missingBusGeometry" class="jc-geo-note">
+      <UiIcon name="info" :size="12" color="#8a641f" />
+      <text class="jc-geo-text">含校园巴士路段，线路几何暂缺，地图仅显示起终点。</text>
+    </view>
+
     <view class="jc-foot">
       <text class="jc-legs">{{ journey.legs.length }} 段行程 · {{ journey.path.nodes.length }} 个途经节点</text>
       <view v-if="selected" class="jc-open">
@@ -116,6 +121,10 @@ const reason = computed(() => {
   const reasons = props.journey.score?.reasons;
   return reasons && reasons.length ? reasons[0] : "";
 });
+
+const missingBusGeometry = computed(() =>
+  props.journey.legs.some((leg) => leg.mode === "campus_bus" && (!Array.isArray(leg.geometry) || leg.geometry.length < 2))
+);
 
 const costText = computed(() => {
   const v = summary.value.cost_cny;
@@ -454,6 +463,23 @@ const weatherNote = computed(() => {
 
 .weather-text {
   line-height: 1.5;
+}
+
+.jc-geo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 5px 7px;
+  background: #fff8e8;
+  border-left: 2px solid #e7c06a;
+  border-radius: 2px;
+}
+
+.jc-geo-text {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #7b5c1a;
 }
 
 .jc-foot {

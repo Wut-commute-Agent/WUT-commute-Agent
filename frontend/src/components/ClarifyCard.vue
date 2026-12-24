@@ -65,10 +65,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
 import type { ChatPayload, ClarifyAmbiguous, ClarifyCandidate } from "../types/contract";
-import { DESTINATION_SUGGESTIONS, ORIGIN_SUGGESTIONS } from "../utils/clarify";
+import { DESTINATION_SUGGESTION_IDS, ORIGIN_SUGGESTION_IDS } from "../utils/clarify";
 import type { ClarifyChoice } from "../utils/clarify";
+import { loadPoiLabels } from "../utils/poi";
 import UiIcon from "./UiIcon.vue";
 
 const props = defineProps<{
@@ -106,8 +107,15 @@ const samePlace = computed(() => {
   return Boolean(props.payload.parsed?.same_place);
 });
 
+const poiLabels = ref<Record<string, string>>({});
+
+onMounted(async () => {
+  poiLabels.value = await loadPoiLabels();
+});
+
 function suggestions(slot: string): string[] {
-  return slot === "origin" ? ORIGIN_SUGGESTIONS : DESTINATION_SUGGESTIONS;
+  const ids = slot === "origin" ? ORIGIN_SUGGESTION_IDS : DESTINATION_SUGGESTION_IDS;
+  return ids.map((id) => poiLabels.value[id]).filter((name): name is string => Boolean(name));
 }
 
 function pickAmbiguous(group: ClarifyAmbiguous, candidate: ClarifyCandidate) {
