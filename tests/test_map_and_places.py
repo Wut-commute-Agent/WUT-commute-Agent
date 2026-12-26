@@ -193,7 +193,7 @@ class TeachingShuttleData(unittest.TestCase):
             self.assertEqual(r["service_days"], [1, 2, 3, 4, 5])
             self.assertEqual(r["board_buffer_minutes"], 5)
             self.assertEqual(r["vehicle"], "教学通勤班车")
-            self.assertIn("教职工", r["note"])
+            self.assertIn("学生可乘坐", r["note"])
             self.assertEqual(r["source"]["updated_at"], "2026-11-09")
 
     def test_route1_timetable(self):
