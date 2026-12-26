@@ -45,7 +45,7 @@ WUT 通勤智能体 · 四岗位技术框架与调用关系。**已定路线 B�
 ## 唯一真源
 
 - 接口契约：`contract/v0.2/`（request / response JSON Schema + 样例）——后端与算法/智能体之间的边界（v0.1 仅留档）
-- 图数据：`data/graph.campus-mm.json`（多校区/徐东、78 节点、6006 步行边、220 条公交乘车段；含教学通勤班车）
+- 图数据：`data/graph.campus-mm.json`（多校区/徐东、106 节点、11130 步行边、220 条公交乘车段；含教学通勤班车）
 - 地图资产：`data/map/`（官方校园 GIS + OSM → GeoJSON/PNG，**不调用高德 key**；agent `GET /map` `/map/{layer}` `/map/preview` 给前端画）；见 [docs/11](docs/11-校园地图与地点扩展.md)
 - 详细接入说明：见根目录 [README.md](README.md)；设计见 [docs/08](docs/08-三校区路网与天气感知设计.md)
 

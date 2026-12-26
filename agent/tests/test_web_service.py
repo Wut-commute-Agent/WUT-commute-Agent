@@ -48,7 +48,7 @@ class TestWebService(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["version"], "0.3.0")
         self.assertIsInstance(h["planner_backend"], str)
-        self.assertEqual(h["graph"]["version"], "campus-mm-0.5")
+        self.assertEqual(h["graph"]["version"], "campus-mm-0.6")
         self.assertGreaterEqual(h["graph"]["nodes"], 40)
         self.assertTrue(h["graph"]["aliases_ready"])
         self.assertEqual(h["weather"]["source"], "open-meteo")

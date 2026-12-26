@@ -284,7 +284,7 @@ curl "http://127.0.0.1:8000/weather?date=2026-12-20&at=2026-12-20T08:00:00%2B08:
 curl -X POST http://127.0.0.1:8000/nlu/parse -H "Content-Type: application/json" \
   -d '{"text":"博学楼怎么走","now":"2026-12-20T07:00:00+08:00"}'
 curl http://127.0.0.1:8000/map          # 图层索引
-curl http://127.0.0.1:8000/map/pois     # 78 节点 + 7 校门（85 点；余区/徐东 5 点在静态图视野外）GeoJSON
+curl http://127.0.0.1:8000/map/pois     # 106 节点 + 7 校门（113 点；余区/徐东 5 点在静态图视野外）GeoJSON
 curl -o campus.png http://127.0.0.1:8000/map/preview
 ```
 

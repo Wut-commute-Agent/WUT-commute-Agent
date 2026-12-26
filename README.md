@@ -2,11 +2,11 @@
 
 > 一句话：**你问“从鉴湖爱特楼到学海楼怎么走”，智能体先查当天天气，再给出若干条路线（步行 / 叮叮车 / 校园巴士 / 教学通勤班车）、明确的路线节点和分步导航，并告诉你为什么推荐这一条。**
 >
-> 仓库包含**算法（C++ 规划器）**、**智能体（Python）**与 **H5 前端（uni-app Vue3+TS）** 的代码；**不含 Java 后端**。接口按 [`contract/v0.2/`](contract/v0.2/README.md) 对齐；前端说明与截图见 [`frontend/README.md`](frontend/README.md)。
+> 仓库只包含**算法（C++ 规划器）**与**智能体（Python）**两个岗位的代码；**不含 Java 后端、不含前端页面**。前后端按 [`contract/v0.2/`](contract/v0.2/README.md) 接入即可。
 
 ## 现在能做什么
 
-- **四校区/徐东 78 节点（63 地点 + 15 站点）**：鉴湖（爱特楼、学海楼/鉴4、北教一/二/三、鉴湖足球场、雅苑/韵苑食堂、学海1–8舍…）、南湖（博学主楼/东楼/西楼/北楼、南湖图书馆、管理学院楼、南湖体育馆、智苑/越苑/慧苑餐厅、越苑/智苑/慧园宿舍、升升公寓…）、马房山（东院图书馆=马房山图书馆、西院图书馆、东院一/二号教学楼、弘毅楼=原教四楼、机电/汽车学院、莘子苑/临桂苑/恬苑食堂、东/西院宿舍区、东/西院大门口…）；**经济学院、自动化学院、外国语学院、化生学院、艺设学院、资环学院、土木、马院、安全应急等 15 个学院/单位**也在清单里；2026-12-23 起新增 **余家头校区/徐东 9 个停靠点**（余区大学生活动中心、希岸酒店门口、武车路（西）、江南车管所、友谊小区、数学与统计楼、南湖南院南门、东/西院大门口）。
+- **四校区/徐东 106 节点（91 地点 + 15 站点；含 2026-12-26 按官方 GIS 385 标注补齐的 28 个校内高频地点）**：鉴湖（爱特楼、学海楼/鉴4、北教一/二/三、鉴湖足球场、雅苑/韵苑食堂、学海1–8舍…）、南湖（博学主楼/东楼/西楼/北楼、南湖图书馆、管理学院楼、南湖体育馆、智苑/越苑/慧苑餐厅、越苑/智苑/慧园宿舍、升升公寓…）、马房山（东院图书馆=马房山图书馆、西院图书馆、东院一/二号教学楼、弘毅楼=原教四楼、机电/汽车学院、莘子苑/临桂苑/恬苑食堂、东/西院宿舍区、东/西院大门口…）；**经济学院、自动化学院、外国语学院、化生学院、艺设学院、资环学院、土木、马院、安全应急等 15 个学院/单位**也在清单里；2026-12-23 起新增 **余家头校区/徐东 9 个停靠点**（余区大学生活动中心、希岸酒店门口、武车路（西）、江南车管所、友谊小区、数学与统计楼、南湖南院南门、东/西院大门口）。
 - **校园地图（不需要高德/百度 API key）**：官方校园 GIS（校区边界、功能区、385 个建筑热点、学院/食堂/校门）+ OSM 建筑/道路 → `data/map/` GeoJSON + 静态 PNG；`GET /map`、`/map/{layer}`、`/map/preview` 直接给前端画。见 [docs/11](docs/11-校园地图与地点扩展.md)。静态图/底图仍聚焦三校区；余区/徐东 5 个停靠点只在 `/map/pois`（`manifest.static_outside_ids`）里，本轮未重绘余区底图。
 - **出行工具**：步行、叮叮车（鉴湖线 / 西院线 / 慧园专线）、校园巴士、**教学通勤班车（1/2/3 号线，余区↔马区、南湖南院↔余区、马区东院↔南湖南院；按后勤集团 2026-11-09 通知的逐班次时刻表入图，周一至周五）**；`include_modes` 可只走路或只坐车。✅ 教学通勤班车原通知面向教职工，**团队 2026-12-23 已确认学生可乘坐**（每条 leg 的 note 会提示）。
 - **多候选 + 最佳路线**：一次给 1–5 条候选（综合耗时、步行、候车、上车、天气暴露打分），`best_journey_id` 标最佳，`score.breakdown` 可解释。
@@ -35,22 +35,11 @@ python -m agent.cli --no-weather "从鉴湖到马房山图书馆怎么走"   # �
 # 3) 或起 HTTP 服务给网关调
 pip install -r agent/requirements.txt
 uvicorn agent.web_service:app --port 8000
-
-# 4) H5 前端（默认离线 MOCK，可演示；AGENT 模式经 /agent 代理到 :8000）
-cd frontend
-npm install
-npm run dev:h5   # http://127.0.0.1:5173/
 ```
 
 > 运行时需要 Python 3.10+；本机 `python` 不在 PATH 时用 `py -3` 或完整路径。
 > 智能体需要访问 `api.open-meteo.com` 查天气；没有网络时用 `--no-weather`（或 HTTP `use_weather=false`）。
 > 调试可用 `--now 2026-12-20T07:00:00+08:00` 固定 NLU / 天气参考时间（`depart_now` 的出发时刻仍由规划器按真实当前时间算；确定性验收请用 `arrive_by`/`depart_at`）。
-
-## 部署（公网演示）
-
-- **前端**：GitHub Pages（`.github/workflows/deploy-pages.yml`）；**后端**：Render 免费 Docker Web Service（根目录 `render.yaml` + `deploy/Dockerfile`，镜像内多阶段构建 C++ 规划器）。
-- `deploy/agent_server.py` 是部署包装层，只补 CORS 与 `HOST/PORT`，不修改 `agent/**`；`agent.web_service` 的本地启动方式不变。
-- 权限（管理员开启 Pages / 登录 Render）、环境变量、Pages 子路径、免费实例冷启动与验证步骤见 [deploy/README.md](deploy/README.md)。
 
 ## 实际输出（把“从鉴湖爱特楼到学海楼怎么走”问出来）
 
@@ -113,9 +102,8 @@ $ python -m agent.cli "从东院教四楼到管理学院，后天早上8点前�
 | --- | --- |
 | [`planner-cpp/`](planner-cpp/README.md) | **C++ 路线规划器** `planner_cli`（stdin JSON → stdout JSON）：候选生成、天气折算、打分、准时概率、导航步骤 |
 | [`agent/`](agent/README.md) | **Python 智能体**：天气查询、自然语言理解、调规划器、渲染回复；CLI + FastAPI |
-| [`frontend/`](frontend/README.md) | **H5 前端（uni-app Vue3+TS）**：离线校园地图（Leaflet+GeoJSON）、路线/天气/反问/错误结构化渲染、数据说明页；默认离线 MOCK，可切本地 AGENT |
 | [`contract/v0.2/`](contract/v0.2/README.md) | **接口契约**：请求/响应 JSON Schema + 样例（v0.1 旧版仅留档） |
-| [`data/graph.campus-mm.json`](data/graph.campus-mm.json) | **多校区多模式图**：78 节点 / 6006 步行边 / 220 条公交乘车段（WGS84；含 steps 与 geometry） |
+| [`data/graph.campus-mm.json`](data/graph.campus-mm.json) | **多校区多模式图**：106 节点 / 11130 步行边 / 220 条公交乘车段（WGS84；含 steps 与 geometry） |
 | [`data/map/`](data/map/) | **校园地图资产**：校区边界/功能区/道路/建筑轮廓/POI 的 GeoJSON + 静态 PNG + manifest（官方 GIS + OSM，**无高德 key**） |
 | [`data/sources/`](data/sources/) | 地图数据源快照：`gis_whut_snapshot.json`（官方 GIS，OCN→WGS 拟合参数）、`osm_campus_map_extract.json`（OSM 建筑/道路） |
 | [`tools/build_campus_graph.py`](tools/build_campus_graph.py) | 图构建脚本：OSM 湖北 extract → 步行最短路 + 指南 + 班次（`tools/campus_places.py` 地点/线路定义） |
@@ -176,7 +164,7 @@ String response = new String(p.getInputStream().readAllBytes(), StandardCharsets
 - `legs[].confidence`（L3 实时 ~ L-1 未知）与 `source.updated_at`：显示数据来源/新旧；`cost_cny=null` 表示未知。
 - 错误统一看 `status` + `error.code`（`BAD_REQUEST` / `NO_EDGE` / `DEADLINE_INFEASIBLE` / `PLANNER_ERROR`）。
 - **地图**：`GET /map` 拿图层索引 → `GET /map/{zones|roads|buildings|pois|hotspots}` 拿 GeoJSON → 用 MapLibre/Leaflet 的 GeoJSON 图层画；`GET /map/preview` 直接拿静态 PNG。全部 WGS84，**不需要高德 key**；要叠高德/腾讯底图请先 GCJ-02 转换。
-- `pois` 图层含 `type`（building/college/canteen/dormitory/stop/landmark/gate）、`campus`、`aliases`，与规划器 78 节点对应，另含 7 个校门（共 85 点），可直接做地图搜索/点选。
+- `pois` 图层含 `type`（building/college/canteen/dormitory/stop/landmark/gate）、`campus`、`aliases`，与规划器 106 节点对应，另含 7 个校门（共 113 点），可直接做地图搜索/点选。
 
 ## 校园地图（不需要高德 key）
 
@@ -184,7 +172,7 @@ String response = new String(p.getInputStream().readAllBytes(), StandardCharsets
 
 - **校区边界 + 功能区**：官方校园 GIS 的 4 个校区边界 + 84 个功能区（教学科研区/生活服务区/文体活动区）→ `whut_campus_zones.geojson`；
 - **建筑/道路**：OpenStreetMap 1343 个建筑轮廓 + 1122 条道路 → `whut_campus_buildings.geojson` / `whut_campus_roads.geojson`；
-- **地点**：图中 78 节点 + 7 个校门 → `whut_campus_pois.geojson`（85 点）；官方 385 个建筑热点 → `whut_official_hotspots.geojson`（只做地图搜索底库，不进规划）；余区/徐东 5 个班车停靠点不在静态图视野（`manifest.static_outside_ids`）；
+- **地点**：图中 106 节点 + 7 个校门 → `whut_campus_pois.geojson`（113 点）；官方 385 个建筑热点 → `whut_official_hotspots.geojson`（只做地图搜索底库，不进规划）；余区/徐东 5 个班车停靠点不在静态图视野（`manifest.static_outside_ids`）；
 - 官方 GIS 是 OCN 局部坐标，用 6 个已知建筑锚点做仿射拟合转 WGS84（约 10–50m 误差，L0）；OSM 是 WGS84。详见 [docs/11](docs/11-校园地图与地点扩展.md)。
 - **不调用任何高德/百度 API key、不请求高德瓦片**；数据全部来自公开页面 + OSM，已入库可离线重建。
 

@@ -127,7 +127,7 @@ const LAYER_DEFS = [
   { id: "zones", label: "校园边界 / 功能分区", desc: "官方 GIS 功能区块面" },
   { id: "roads", label: "道路网络", desc: "OpenStreetMap 道路线" },
   { id: "buildings", label: "建筑轮廓", desc: "OpenStreetMap 建筑面" },
-  { id: "pois", label: "地点清单", desc: "78 规划节点 + 校门" },
+  { id: "pois", label: "地点清单", desc: "106 规划节点 + 校门" },
   { id: "hotspots", label: "官方建筑热点", desc: "仅展示，不参与规划" },
 ];
 

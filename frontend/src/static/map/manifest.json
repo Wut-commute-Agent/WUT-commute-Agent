@@ -1,7 +1,7 @@
 {
   "version": "whut-campus-map-0.1",
-  "generated_at": "2026-12-23T09:01:53+08:00",
-  "graph_version": "campus-mm-0.5",
+  "generated_at": "2026-12-26T17:32:21+08:00",
+  "graph_version": "campus-mm-0.6",
   "coordinate_system": "WGS84 (EPSG:4326)",
   "bounds": {
     "west": 114.3205,
@@ -44,10 +44,10 @@
     },
     {
       "id": "pois",
-      "name": "地点清单（78 节点 + 校门）",
+      "name": "地点清单（106 节点 + 校门）",
       "file": "whut_campus_pois.geojson",
       "geometry": "Point",
-      "count": 85,
+      "count": 113,
       "description": "规划器图中地点/站点（type/campus/aliases）+ 官方校门；含 2026-12-23 新增的余家头/徐东教学班车停靠点（在静态图视野之外）"
     },
     {
@@ -89,7 +89,7 @@
     "whut_campus_zones": 51,
     "whut_campus_roads": 332,
     "whut_campus_buildings": 447,
-    "whut_campus_pois": 29,
+    "whut_campus_pois": 41,
     "whut_official_hotspots": 57
   }
 }

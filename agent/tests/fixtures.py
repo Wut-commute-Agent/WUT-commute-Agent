@@ -594,7 +594,7 @@ def rainy_response() -> dict:
         "best_journey_id": "j-001",
         "journeys": [bus_best_journey(), walk_journey(), west_line_alt(), huixing_alt(), fifth_alt()],
         "data_freshness": {
-            "graph_version": "campus-mm-0.5",
+            "graph_version": "campus-mm-0.6",
             "graph_updated_at": "2026-12-20T00:00:00+08:00",
             "realtime_available": False,
             "weather_source": "open-meteo",
@@ -691,7 +691,7 @@ def walk_only_response() -> dict:
             }
         ],
         "data_freshness": {
-            "graph_version": "campus-mm-0.5",
+            "graph_version": "campus-mm-0.6",
             "graph_updated_at": "2026-12-20T00:00:00+08:00",
             "realtime_available": False,
             "weather_source": None,
@@ -785,7 +785,7 @@ def deadline_infeasible_response() -> dict:
             "hint": "建议提前出发或改乘更早班次",
         },
         "data_freshness": {
-            "graph_version": "campus-mm-0.5",
+            "graph_version": "campus-mm-0.6",
             "graph_updated_at": "2026-12-20T00:00:00+08:00",
             "realtime_available": False,
             "weather_source": None,

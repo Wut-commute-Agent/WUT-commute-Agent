@@ -46,7 +46,7 @@ class MapAssets(unittest.TestCase):
         layer_by_id = {x["id"]: x for x in self.manifest["layers"]}
         for lid, n in counts.items():
             self.assertEqual(layer_by_id[lid]["count"], n, lid)
-        # 官方 385 个建筑热点（三校区快照）；图里 78 节点 + 7 校门 = 85
+        # 官方 385 个建筑热点（三校区快照）；图里 106 节点 + 7 校门 = 113
         self.assertEqual(counts["hotspots"], 385)
         self.assertEqual(counts["pois"], len(self.graph["nodes"]) + 7)
         self.assertEqual(counts["zones"], 88)
@@ -145,14 +145,14 @@ class PlaceExpansion(unittest.TestCase):
         g = json.loads(GRAPH.read_text(encoding="utf-8"))
         from collections import Counter
         c = Counter(n["type"] for n in g["nodes"])
-        self.assertEqual(len(g["nodes"]), 78)
-        self.assertEqual(c["dormitory"], 7)
+        self.assertEqual(len(g["nodes"]), 106)
+        self.assertEqual(c["dormitory"], 11)
         self.assertEqual(c["canteen"], 9)
         self.assertEqual(c["college"], 15)
         self.assertEqual(c["stop"], 15)
-        self.assertEqual(c["building"], 25)
-        self.assertEqual(c["landmark"], 4)
-        self.assertEqual(c["gate"], 3)
+        self.assertEqual(c["building"], 33)
+        self.assertEqual(c["landmark"], 8)
+        self.assertEqual(c["gate"], 15)
 
     def test_teaching_shuttle_aliases(self):
         """2026-12-23 新增：教学通勤班车停靠点 / 官方站名别名。"""
@@ -165,6 +165,31 @@ class PlaceExpansion(unittest.TestCase):
             "从武车路（西）到西院大门口怎么走": ("yu_wuche_road_w", "mfs_w_gate"),
             "从南院博学东楼到北院爱特楼怎么走": ("nh_bohu_e", "jh_aite"),
             "从化学化工学院到西院飞马广场怎么走": ("nh_chem", "mfs_feima"),
+        }
+        for text, (o, d) in cases.items():
+            p = self._parse(text)
+            self.assertEqual(p["intent"], "route", text)
+            self.assertEqual(p["query"]["origin"]["node_id"], o, text)
+            self.assertEqual(p["query"]["destination"]["node_id"], d, text)
+
+    def test_gis_map_places(self):
+        """2026-12-26：官方 GIS 385 标注补齐的三校区高频地点（28 个新节点 + 别名）。"""
+        cases = {
+            "从北1舍到博学主楼怎么走": ("jh_dorm_beiyuan", "nh_bohu_zhu"),
+            "从卓园2舍到越苑食堂怎么走": ("nh_dorm_zhuoyuan", "nh_yueyuan"),
+            "从升升公寓F栋到南湖图书馆怎么走": ("ss_dorm", "nh_library"),
+            "从西22栋到东院南门怎么走": ("mfs_dorm_west2", "mfs_e_south_gate"),
+            "从鉴湖大门到逸夫楼怎么走": ("jh_jiandihu_gate", "mfs_yifu"),
+            "从南湖体育场到南湖体育中心怎么走": ("nh_stadium", "nh_sports_center"),
+            "从西院校医院到管理学院怎么走": ("mfs_w_hospital", "nh_glxy"),
+            "从北院学生公寓到博学主楼怎么走": ("jh_dorm_beiyuan", "nh_bohu_zhu"),
+            "从东院南区宿舍到东院科研楼群怎么走": ("mfs_dorm_south", "mfs_e_research"),
+            "从立行楼到化学化工学院怎么走": ("nh_lizi", "nh_chem"),
+            "从南湖超市到南湖体育馆怎么走": ("nh_service_building", "nh_gym"),
+            "从西院留学生公寓到西院图书馆怎么走": ("mfs_dorm_west", "mfs_w_library"),
+            "从东院留学生公寓到东院体育馆怎么走": ("mfs_dorm_east", "mfs_e_gym"),
+            "从文荟东门到南湖南院南门怎么走": ("nh_wenhui_gate", "nh_south_gate"),
+            "从致远楼到思源楼怎么走": ("mfs_zhiyuan", "mfs_siyuan"),
         }
         for text, (o, d) in cases.items():
             p = self._parse(text)

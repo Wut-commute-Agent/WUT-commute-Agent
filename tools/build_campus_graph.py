@@ -19,8 +19,8 @@
 - 注意：高德/百度 Web 均反爬（无开放平台 key），故未直接采用；坐标为 WGS84。
 
 生成物：data/graph.campus-mm.json
-- nodes: 63 个地点 + 15 个站点（鉴湖/南湖/马房山 + 余家头校区，2026-12-23 起）
-- walk_edges: 任意两节点间有向最短步行路径（78×77=6006 条，含 steps/geometry/way_ids）；
+- nodes: 91 个地点 + 15 个站点（鉴湖/南湖/马房山 + 余家头校区；2026-12-26 按官方 GIS 385 标注补齐 28 个：宿舍/校门/体育/服务/医院/教学科研簇）
+- walk_edges: 任意两节点间有向最短步行路径（106×105=11130 条，含 steps/geometry/way_ids）；
   OSM extract 范围扩到 30.494–30.622°N / 114.300–114.385°E，覆盖余区与徐东停靠点
 - bus_rides: 每条线路每个可上车站→可下车站一条（含该上车站的班次时刻、乘车分钟、站序）
 - 路线规划（C++）只读这个 JSON，不依赖 OSM/网络。
@@ -56,7 +56,7 @@ ROAD_RENAME = {
 }
 WALK_M_PER_MIN = 72.0       # 1.2 m/s
 P90_M_PER_MIN = 55.0        # 0.92 m/s
-UPDATED_AT = "2026-12-23T09:45:00+08:00"
+UPDATED_AT = "2026-12-26T18:10:00+08:00"
 OSM_URL = "https://download.openstreetmap.fr/extracts/asia/china/hubei.osm.pbf"
 
 
@@ -527,7 +527,7 @@ def main(argv=None):
         })
 
     graph = {
-        "version": "campus-mm-0.5",
+        "version": "campus-mm-0.6",
         "updated_at": UPDATED_AT,
         "name": "武汉理工大学多校区多模式通勤图（鉴湖 / 南湖 / 马房山 / 余家头 + 徐东停靠点）",
         "coordinate_system": "WGS84",

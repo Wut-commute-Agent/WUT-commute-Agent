@@ -1,4 +1,4 @@
-"""规划器参考实现（tools/planner_reference.py）的单元测试 —— v0.3 / campus-mm-0.5。
+"""规划器参考实现（tools/planner_reference.py）的单元测试 —— v0.3 / campus-mm-0.6。
 
 纯标准库、不依赖网络；用 `planner-cpp/tests/fixture_graph.json` 小图锁定确定性行为，
 有真实图 `data/graph.campus-mm.json` 时再跑一组真实 OD 的回归测试（缺失则跳过）。
@@ -1065,10 +1065,10 @@ class TestRealGraph(unittest.TestCase):
         return None
 
     def test_graph_shape(self):
-        # 2026-12-23：v0.5 加入教学通勤班车（3 线 6 方向）与余区/徐东停靠点（69 → 78 节点）
-        self.assertEqual(self.raw.get("version"), "campus-mm-0.5")
-        self.assertEqual(len(self.raw["nodes"]), 78)
-        self.assertEqual(len(self.raw["walk_edges"]), 6006)
+        # 2026-12-26：v0.6 按官方 GIS 385 标注补齐校内高频地点（78 → 106 节点）
+        self.assertEqual(self.raw.get("version"), "campus-mm-0.6")
+        self.assertEqual(len(self.raw["nodes"]), 106)
+        self.assertEqual(len(self.raw["walk_edges"]), 11130)
         self.assertEqual(len(self.raw["bus_rides"]), 220)
         # 短名是展示名：爱特楼（鉴湖主楼）→ 爱特楼；东院教四楼（弘毅楼）已更新
         self.assertEqual(self.graph.display("jh_aite"), "爱特楼")
