@@ -624,7 +624,17 @@ function drawJourney(L: any, journey: Journey, isSel: boolean) {
 
   const addPin = (ll: [number, number] | null, letter: "A" | "B", name: string, extraClass: string) => {
     if (!ll) return;
-    const html = `<div class="mc-pin ${extraClass} ${isSel ? "" : "is-dim"}"><div class="mc-pin-badge">${letter}</div><div class="mc-pin-name">${escapeHtml(name)}</div></div>`;
+    const isEnd = extraClass === "is-end";
+    const badgeBg = isEnd ? "#6fe3ff" : "#ffe066";
+    const badgeGlow = isEnd
+      ? "0 0 0 2px rgba(111,227,255,0.26), 0 6px 14px rgba(0,0,0,0.42)"
+      : "0 0 0 2px rgba(255,224,102,0.26), 0 6px 14px rgba(0,0,0,0.42)";
+    // Leaflet 动态插入的元素拿不到 scoped 样式，这里直接内联，确保 A/B 名称在深色地图上可读
+    const html =
+      `<div class="mc-pin ${extraClass}" style="position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,${isEnd ? "0" : "-100%"});pointer-events:none;white-space:nowrap;opacity:${isSel ? "1" : "0.4"};">` +
+      `<div class="mc-pin-badge" style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:12px;color:#031426;background:${badgeBg};border:2px solid #ffffff;box-shadow:${badgeGlow};">${letter}</div>` +
+      `<div class="mc-pin-name" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:600;letter-spacing:0.01em;line-height:1.35;color:#ffffff;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.55);padding:3px 9px;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,0.32);text-shadow:0 1px 2px rgba(0,0,0,0.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);">${escapeHtml(name)}</div>` +
+      `</div>`;
     L.marker(ll, {
       icon: L.divIcon({ className: "mc-divicon", html, iconSize: [0, 0], iconAnchor: [0, 0] }),
       interactive: false,
@@ -777,7 +787,7 @@ onUnmounted(() => {
   max-width: min(360px, 86vw);
   background: rgba(4, 21, 40, 0.9);
   border: 1px solid rgba(111, 227, 255, 0.34);
-  border-radius: 3px;
+  border-radius: 10px;
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(6px);
 }
@@ -822,7 +832,7 @@ onUnmounted(() => {
   font-weight: 600;
   color: #06192e;
   background: linear-gradient(120deg, #ffe066, #ffcf33);
-  border-radius: 2px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -841,7 +851,7 @@ onUnmounted(() => {
   padding: 5px;
   background: rgba(4, 20, 38, 0.78);
   border: 1px solid rgba(111, 227, 255, 0.3);
-  border-radius: 4px;
+  border-radius: 10px;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
   backdrop-filter: blur(8px);
 }
@@ -852,7 +862,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 2px;
+  border-radius: 8px;
   border: 1px solid rgba(111, 227, 255, 0.16);
   background: rgba(10, 44, 78, 0.42);
   cursor: pointer;
@@ -881,7 +891,7 @@ onUnmounted(() => {
   padding: 12px 12px 10px;
   background: linear-gradient(160deg, rgba(6, 26, 48, 0.96), rgba(4, 18, 34, 0.96));
   border: 1px solid rgba(111, 227, 255, 0.4);
-  border-radius: 3px;
+  border-radius: 10px;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
   backdrop-filter: blur(10px);
 }
@@ -922,7 +932,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   border: 1px solid rgba(111, 227, 255, 0.22);
-  border-radius: 2px;
+  border-radius: 8px;
   background: rgba(10, 44, 78, 0.38);
   cursor: pointer;
 }
@@ -946,7 +956,7 @@ onUnmounted(() => {
   height: 14px;
   flex-shrink: 0;
   border: 1px solid rgba(111, 227, 255, 0.45);
-  border-radius: 2px;
+  border-radius: 6px;
   background: rgba(5, 22, 40, 0.7);
   display: flex;
   align-items: center;
@@ -1160,17 +1170,22 @@ onUnmounted(() => {
 }
 
 .mc-pin-name {
-  max-width: 160px;
+  max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: #f2fbff;
-  background: rgba(4, 22, 42, 0.9);
-  border: 1px solid rgba(111, 227, 255, 0.35);
-  padding: 2px 7px;
-  border-radius: 2px;
+  line-height: 1.35;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  padding: 3px 9px;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 
 .mc-bus-chip {
@@ -1187,7 +1202,7 @@ onUnmounted(() => {
   background: #ff8fd4;
   border: 1px solid #ffffff;
   padding: 2px 7px;
-  border-radius: 2px;
+  border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   pointer-events: none;
 }
@@ -1196,7 +1211,7 @@ onUnmounted(() => {
   background: rgba(5, 24, 44, 0.95);
   border: 1px solid rgba(111, 227, 255, 0.42);
   color: #dcf4ff;
-  border-radius: 2px;
+  border-radius: 6px;
   font-family: inherit;
   font-size: 11px;
   padding: 5px 8px;

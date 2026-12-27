@@ -11,10 +11,10 @@
         </view>
       </view>
       <view v-if="collapsible" class="d-close d-collapse" hover-class="d-close-hover" @click="emit('collapse')">
-        <UiIcon name="chevronLeft" :size="17" color="#dcefff" />
+        <UiIcon name="chevronLeft" :size="17" color="#12375c" />
       </view>
       <view v-if="closable" class="d-close" hover-class="d-close-hover" @click="emit('close')">
-        <UiIcon name="close" :size="16" color="#dcefff" />
+        <UiIcon name="close" :size="16" color="#12375c" />
       </view>
       <view class="d-head-accent">
         <view class="acc-y"></view>
@@ -94,22 +94,22 @@
       </view>
 
       <view class="metric-grid">
-        <view class="mg">
+        <view class="mg lift">
           <text class="mg-k">步行距离</text>
           <text class="mg-v mono">{{ metersText(summary.walk_meters) }}</text>
           <text class="mg-s">步行 {{ summary.walk_minutes }} 分钟</text>
         </view>
-        <view class="mg">
+        <view class="mg lift">
           <text class="mg-k">候车</text>
           <text class="mg-v mono">{{ summary.wait_minutes }}<text class="mg-u"> 分钟</text></text>
           <text class="mg-s">登车 {{ summary.boardings }} 次</text>
         </view>
-        <view class="mg">
+        <view class="mg lift">
           <text class="mg-k">乘车</text>
           <text class="mg-v mono">{{ summary.ride_minutes }}<text class="mg-u"> 分钟</text></text>
           <text class="mg-s">换乘 {{ summary.transfers }} 次</text>
         </view>
-        <view class="mg">
+        <view class="mg lift">
           <text class="mg-k">费用</text>
           <text class="mg-v mono">{{ costText }}</text>
           <text class="mg-s">预估费用</text>
@@ -125,7 +125,7 @@
       </view>
 
       <view class="timeline">
-        <view v-for="(leg, i) in journey.legs" :key="i" class="leg" :class="`mode-${leg.mode}`">
+        <view v-for="(leg, i) in journey.legs" :key="i" class="leg lift" :class="`mode-${leg.mode}`">
           <view class="leg-time">
             <text class="lt-a mono">{{ clockHM(leg.start_at) }}</text>
             <view class="lt-track">
@@ -487,7 +487,7 @@ function sourceText(leg: Leg): string {
   font-size: 10px;
   font-weight: 700;
   padding: 2px 6px;
-  border-radius: 2px;
+  border-radius: 6px;
   letter-spacing: 0.06em;
 }
 
@@ -520,18 +520,32 @@ function sourceText(leg: Leg): string {
   z-index: 2;
   width: 30px;
   height: 30px;
-  border: 1px solid rgba(111, 227, 255, 0.35);
-  background: rgba(6, 26, 49, 0.55);
-  border-radius: 2px;
+  border: 1px solid rgba(150, 205, 238, 0.6);
+  background: linear-gradient(105deg, #eaf6fd 0%, #eaf6fd 36%, #ffffff 50%, #eaf6fd 64%, #e2f1fb 100%);
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(9, 40, 74, 0.28);
+}
+
+.d-close::after {
+  content: "";
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  top: 50%;
+  height: 42%;
+  transform: translateY(-50%) skewX(-24deg);
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
 }
 
 .d-close-hover {
-  background: rgba(31, 122, 224, 0.45);
+  filter: brightness(1.06);
 }
 
 .d-head-accent {
@@ -634,7 +648,7 @@ function sourceText(leg: Leg): string {
   padding: 9px 11px;
   background: rgba(255, 255, 255, 0.86);
   border: 1px solid #d2e5f8;
-  border-radius: 3px;
+  border-radius: 8px;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
   text-align: left;
@@ -689,7 +703,7 @@ function sourceText(leg: Leg): string {
   padding: 14px 14px 13px;
   background: #ffffff;
   border: 1px solid #d5e7fa;
-  border-radius: 4px;
+  border-radius: 10px;
   box-shadow: 0 4px 14px rgba(12, 52, 100, 0.05);
 }
 
@@ -760,7 +774,7 @@ function sourceText(leg: Leg): string {
   align-items: center;
   gap: 6px;
   padding: 5px 9px;
-  border-radius: 2px;
+  border-radius: 6px;
   border: 1px solid transparent;
   flex-shrink: 0;
 }
@@ -815,7 +829,7 @@ function sourceText(leg: Leg): string {
   flex-wrap: wrap;
   margin-top: 9px;
   padding: 9px 11px;
-  border-radius: 3px;
+  border-radius: 8px;
   border: 1px solid #d5e7fa;
   background: #ffffff;
 }
@@ -861,7 +875,7 @@ function sourceText(leg: Leg): string {
   color: #4c6d8c;
   background: #eff6fd;
   border: 1px solid #d5e6f6;
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 2px 6px;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -907,7 +921,7 @@ function sourceText(leg: Leg): string {
   padding: 9px 10px;
   background: #ffffff;
   border: 1px solid #d9e9f9;
-  border-radius: 3px;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -994,7 +1008,7 @@ function sourceText(leg: Leg): string {
   gap: 9px;
   background: #ffffff;
   border: 1px solid #d8e8f8;
-  border-radius: 4px;
+  border-radius: 10px;
   padding: 10px 11px 9px 9px;
 }
 
@@ -1075,7 +1089,7 @@ function sourceText(leg: Leg): string {
   padding: 2px 6px;
   background: #edf6ff;
   border: 1px solid #cfe5fa;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .leg-mode-name {
@@ -1097,7 +1111,7 @@ function sourceText(leg: Leg): string {
   font-weight: 700;
   color: #50708f;
   border: 1px solid #c7dcef;
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 1px 4px;
   background: #f4faff;
 }
@@ -1154,7 +1168,7 @@ function sourceText(leg: Leg): string {
   padding: 4px 7px 3px;
   background: #f5faff;
   border: 1px solid #e0eefb;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .step {
@@ -1208,7 +1222,7 @@ function sourceText(leg: Leg): string {
   color: #8a4c66;
   background: #fff0f6;
   border: 1px solid #ffd0e2;
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 1px 5px;
 }
 
@@ -1305,7 +1319,7 @@ function sourceText(leg: Leg): string {
 .path-box {
   background: #ffffff;
   border: 1px solid #d8e8f8;
-  border-radius: 4px;
+  border-radius: 10px;
   padding: 6px 10px;
 }
 
@@ -1351,7 +1365,7 @@ function sourceText(leg: Leg): string {
 .score-box {
   background: #ffffff;
   border: 1px solid #d8e8f8;
-  border-radius: 4px;
+  border-radius: 10px;
   padding: 11px 12px 9px;
 }
 
@@ -1373,14 +1387,14 @@ function sourceText(leg: Leg): string {
   flex: 1;
   height: 5px;
   background: #eaf3fc;
-  border-radius: 3px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
 .sr-fill {
   height: 100%;
   background: linear-gradient(90deg, #6fc2ff, #1f7ae0);
-  border-radius: 3px;
+  border-radius: 8px;
 }
 
 .sr-val {
@@ -1433,7 +1447,7 @@ function sourceText(leg: Leg): string {
 .trust-box {
   background: #ffffff;
   border: 1px solid #d8e8f8;
-  border-radius: 4px;
+  border-radius: 10px;
   padding: 10px 12px;
 }
 
@@ -1457,7 +1471,7 @@ function sourceText(leg: Leg): string {
   letter-spacing: 0.1em;
   color: #0b2239;
   background: var(--cyan);
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 1px 5px;
 }
 

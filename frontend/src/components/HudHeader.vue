@@ -1,7 +1,7 @@
 <template>
   <view class="hud">
+    <image class="emblem-watermark" :src="emblemUrl" mode="aspectFit" />
     <view class="hud-left">
-      <image class="emblem" :src="emblemUrl" mode="aspectFit" />
       <view class="brand">
         <view class="brand-top">
           <text class="brand-code mono">WUT // CAMPUS TRANSIT</text>
@@ -52,7 +52,7 @@ const emit = defineEmits<{
   (e: "open-data"): void;
 }>();
 
-const emblemUrl = withBase("/static/whut-emblem.png");
+const emblemUrl = withBase("/static/whut-emblem-clear.png");
 const clock = ref("00:00:00");
 const date = ref("----.--.-- / ---");
 let timer: any = null;
@@ -129,20 +129,26 @@ const shortText = computed(() => {
   pointer-events: none;
 }
 
+.emblem-watermark {
+  position: absolute;
+  left: -6px;
+  top: -34px;
+  width: 128px;
+  height: 128px;
+  opacity: 0.15;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 38%, transparent 74%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 38%, transparent 74%);
+}
+
 .hud-left {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
-}
-
-.emblem {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px rgba(111, 227, 255, 0.5), 0 0 18px rgba(63, 169, 255, 0.35);
-  flex-shrink: 0;
 }
 
 .brand {
@@ -174,7 +180,7 @@ const shortText = computed(() => {
   letter-spacing: 0.08em;
   border: 1px solid rgba(255, 210, 74, 0.55);
   padding: 1px 4px;
-  border-radius: 2px;
+  border-radius: 6px;
   line-height: 1.2;
 }
 
@@ -196,7 +202,7 @@ const shortText = computed(() => {
   align-items: center;
   gap: 7px;
   padding: 5px 10px;
-  border-radius: 2px;
+  border-radius: 6px;
   border: 1px solid rgba(111, 227, 255, 0.28);
   background: rgba(8, 34, 62, 0.72);
   transform: skewX(-8deg);
@@ -224,16 +230,16 @@ const shortText = computed(() => {
 }
 
 .link-pill.is-mock {
-  border-color: rgba(255, 210, 74, 0.5);
+  border-color: rgba(255, 77, 109, 0.6);
 }
 
 .link-pill.is-mock .link-dot {
-  background: var(--yellow);
-  box-shadow: 0 0 8px rgba(255, 210, 74, 0.8);
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(255, 77, 109, 0.8);
 }
 
 .link-pill.is-mock .link-text {
-  color: #ffe9a6;
+  color: #ffd9e0;
 }
 
 .link-pill.is-online {
@@ -314,8 +320,8 @@ const shortText = computed(() => {
   font-weight: 600;
   letter-spacing: 0.08em;
   border: 1px solid rgba(111, 227, 255, 0.45);
+  border-radius: 8px;
   background: linear-gradient(120deg, rgba(31, 122, 224, 0.35), rgba(9, 40, 74, 0.6));
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -374,9 +380,10 @@ const shortText = computed(() => {
     height: 58px;
     padding: 0 12px;
   }
-  .emblem {
-    width: 36px;
-    height: 36px;
+  .emblem-watermark {
+    width: 106px;
+    height: 106px;
+    top: -26px;
   }
   .brand-code {
     font-size: 15px;

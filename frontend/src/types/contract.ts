@@ -326,6 +326,8 @@ export interface ChatMessage {
   local?: boolean;
   /** 本地错误时可以一键切回 mock 重试 */
   retryText?: string;
+  /** 消息生成时间（HH:MM，本地时间） */
+  time?: string;
 }
 
 export type DataSourceMode = "mock" | "agent";

@@ -1,5 +1,5 @@
 <template>
-  <view class="clarify">
+  <view class="clarify lift">
     <view class="cl-head">
       <view class="cl-title-wrap">
         <UiIcon name="spark" :size="14" color="#b07a12" />
@@ -144,7 +144,7 @@ function pickTime() {
   background: linear-gradient(155deg, #fffdf7 0%, #fff9ec 100%);
   border: 1px solid #f2dfb4;
   border-left: 3px solid var(--yellow-deep);
-  border-radius: 4px;
+  border-radius: 10px;
 }
 
 .cl-head {
@@ -200,7 +200,7 @@ function pickTime() {
   padding: 5px 9px;
   background: #ffffff;
   border: 1px solid #cfe2f5;
-  border-radius: 2px;
+  border-radius: 6px;
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
 }
@@ -241,7 +241,7 @@ function pickTime() {
   margin-top: 9px;
   padding: 6px 8px;
   background: #fff3e2;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .cl-warn-text {

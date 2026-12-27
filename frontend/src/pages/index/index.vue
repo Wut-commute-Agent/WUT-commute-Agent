@@ -31,7 +31,7 @@
             <view class="mode-tab" :class="{ active: mode === 'agent', disabled: busy }" @click.stop="setMode('agent')">AGENT</view>
           </view>
           <view class="collapse-btn" hover-class="collapse-btn-hover" @click.stop="toggleChatPanel">
-            <UiIcon :name="isMobile ? 'chevronDown' : 'chevronRight'" :size="16" color="#dff5ff" />
+            <UiIcon :name="isMobile ? 'chevronDown' : 'chevronRight'" :size="16" color="#12375c" />
           </view>
         </view>
         <view class="chat-sub">
@@ -50,6 +50,7 @@
             <view v-if="msg.role === 'assistant'" class="msg-meta">
               <text class="msg-who">通勤智能体</text>
               <text v-if="msgTag(msg)" class="msg-tag mono" :class="msgTagClass(msg)">{{ msgTag(msg) }}</text>
+              <text v-if="msg.time" class="msg-time mono">{{ msg.time }}</text>
             </view>
 
             <view v-if="msg.pending" class="pending">
@@ -61,17 +62,17 @@
               <text class="pending-text">正在解析需求并查询…</text>
             </view>
 
-            <view v-else-if="msg.role === 'user'" class="bubble user-bubble">
+            <view v-else-if="msg.role === 'user'" class="bubble user-bubble lift">
               <text class="bubble-text">{{ msg.text }}</text>
             </view>
 
             <template v-else>
-              <view v-if="msg.text" class="bubble assistant-bubble">
+              <view v-if="msg.text" class="bubble assistant-bubble lift">
                 <text class="bubble-text">{{ msg.text }}</text>
               </view>
 
               <template v-if="msg.payload">
-                <view v-if="msg.payload.reply && showReply(msg.payload)" class="bubble assistant-bubble">
+                <view v-if="msg.payload.reply && showReply(msg.payload)" class="bubble assistant-bubble lift">
                   <text class="bubble-text">{{ msg.payload.reply }}</text>
                 </view>
 
@@ -209,6 +210,11 @@ import { AgentHttpError, checkHealth, extractJourneys, sendChat } from "../../ap
 import { readLaunchConfig, storageSet } from "../../api/config";
 import { applyClarifyChoice } from "../../utils/clarify";
 import type { ClarifyChoice } from "../../utils/clarify";
+import { clockHMS } from "../../utils/format";
+
+function nowHM(): string {
+  return clockHMS(new Date()).slice(0, 5);
+}
 import HudHeader from "../../components/HudHeader.vue";
 import MapCanvas from "../../components/MapCanvas.vue";
 import JourneyDetail from "../../components/JourneyDetail.vue";
@@ -257,6 +263,7 @@ const messages = ref<ChatMessage[]>([
     id: "welcome",
     role: "assistant",
     text: WELCOME,
+    time: nowHM(),
   },
 ]);
 const inputText = ref("");
@@ -525,7 +532,7 @@ async function refreshHealth() {
 }
 
 function appendNote(text: string) {
-  messages.value.push({ id: newId("n"), role: "assistant", text, local: true });
+  messages.value.push({ id: newId("n"), role: "assistant", text, local: true, time: nowHM() });
 }
 
 async function setMode(next: DataSourceMode) {
@@ -573,9 +580,9 @@ async function send(rawText: string) {
   busy.value = true;
   inputText.value = "";
 
-  const userMsg: ChatMessage = { id: newId("u"), role: "user", text, sourceText: text };
+  const userMsg: ChatMessage = { id: newId("u"), role: "user", text, sourceText: text, time: nowHM() };
   const assistantId = newId("a");
-  const assistantMsg: ChatMessage = { id: assistantId, role: "assistant", pending: true, sourceText: text };
+  const assistantMsg: ChatMessage = { id: assistantId, role: "assistant", pending: true, sourceText: text, time: nowHM() };
   messages.value.push(userMsg, assistantMsg);
   scrollChatToBottom();
 
@@ -590,6 +597,7 @@ async function send(rawText: string) {
         id: assistantId,
         role: "assistant",
         sourceText: text,
+        time: messages.value[idx].time || nowHM(),
         payload,
       };
     }
@@ -618,6 +626,7 @@ async function send(rawText: string) {
         text: localText,
         local: true,
         retryText: text,
+        time: messages.value[idx].time || nowHM(),
       };
     }
     latestPayload.value = null;
@@ -720,7 +729,7 @@ onUnmounted(() => {
   width: var(--detail-w);
   z-index: 1000;
   border: 1px solid rgba(111, 227, 255, 0.36);
-  border-radius: 4px;
+  border-radius: 14px;
   overflow: hidden;
   background: #f6faff;
   box-shadow: 0 24px 60px rgba(2, 18, 38, 0.42);
@@ -750,7 +759,7 @@ onUnmounted(() => {
   overflow: hidden;
   background: #f4f9ff;
   border: 1px solid rgba(111, 227, 255, 0.36);
-  border-radius: 4px;
+  border-radius: 14px;
   box-shadow: 0 24px 60px rgba(2, 18, 38, 0.46);
   animation: panel-in 0.25s ease-out;
 }
@@ -841,12 +850,14 @@ onUnmounted(() => {
   flex-shrink: 0;
   display: flex;
   border: 1px solid rgba(111, 227, 255, 0.34);
-  border-radius: 2px;
+  border-radius: 6px;
   overflow: hidden;
   background: rgba(4, 21, 40, 0.55);
+  transform: skewX(-10deg);
 }
 
 .mode-tab {
+  position: relative;
   padding: 5px 9px;
   font-family: var(--font-mono);
   font-size: 10px;
@@ -855,16 +866,13 @@ onUnmounted(() => {
   color: #a7cbe7;
   cursor: pointer;
   line-height: 1.2;
+  transform: skewX(10deg);
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .mode-tab.active {
-  background: var(--yellow);
+  background: linear-gradient(105deg, #ffc93c 0%, #ffc93c 38%, #ffe9a8 50%, #ffc93c 62%, #ffc93c 100%);
   color: #06192e;
-}
-
-.mode-tab.active + .mode-tab.active {
-  background: var(--cyan);
 }
 
 .mode-tab.disabled {
@@ -873,21 +881,37 @@ onUnmounted(() => {
 }
 
 .collapse-btn {
+  position: relative;
   display: flex;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(111, 227, 255, 0.26);
-  border-radius: 2px;
-  background: rgba(10, 44, 78, 0.45);
+  border: 1px solid rgba(150, 205, 238, 0.6);
+  border-radius: 8px;
+  background: linear-gradient(105deg, #eaf6fd 0%, #eaf6fd 36%, #ffffff 50%, #eaf6fd 64%, #e2f1fb 100%);
+  box-shadow: 0 2px 8px rgba(9, 40, 74, 0.28);
   cursor: pointer;
-  transition: transform 0.2s ease;
+  overflow: hidden;
+  transition: transform 0.2s ease, filter 0.15s ease, box-shadow 0.2s ease;
+}
+
+.collapse-btn::after {
+  content: "";
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  top: 50%;
+  height: 42%;
+  transform: translateY(-50%) skewX(-24deg);
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
 }
 
 .collapse-btn-hover {
-  background: rgba(31, 122, 224, 0.5);
+  filter: brightness(1.06);
+  box-shadow: 0 4px 12px rgba(9, 40, 74, 0.35);
 }
 
 .chat-panel.collapsed .collapse-btn {
@@ -964,8 +988,8 @@ onUnmounted(() => {
 }
 
 .chat-sub-dot.mock {
-  background: var(--yellow);
-  box-shadow: 0 0 6px rgba(255, 210, 74, 0.75);
+  background: var(--red);
+  box-shadow: 0 0 6px rgba(255, 77, 109, 0.75);
 }
 
 .chat-sub-dot.online {
@@ -1004,6 +1028,26 @@ onUnmounted(() => {
   width: 100%;
   padding: 12px 12px 6px;
   box-sizing: border-box;
+}
+
+/* 聊天面板滚动条：几乎贴住面板右边界，保留约 4px 可见空隙（仅聊天区） */
+.chat-body.wut-scroll::-webkit-scrollbar {
+  width: 9px;
+}
+
+.chat-body.wut-scroll::-webkit-scrollbar-thumb {
+  background: rgba(63, 169, 255, 0.24);
+  border-radius: 8px;
+  border-right: 4px solid transparent;
+  border-left: 1px solid transparent;
+  background-clip: content-box;
+}
+
+.chat-body.wut-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(63, 169, 255, 0.46);
+  background-clip: content-box;
+  border-right: 4px solid transparent;
+  border-left: 1px solid transparent;
 }
 
 .msg {
@@ -1061,7 +1105,7 @@ onUnmounted(() => {
   font-weight: 700;
   letter-spacing: 0.1em;
   padding: 1px 4px;
-  border-radius: 2px;
+  border-radius: 6px;
   line-height: 1.4;
   background: #e3eefb;
   color: #52728f;
@@ -1082,13 +1126,38 @@ onUnmounted(() => {
   color: #0d5f8a;
 }
 
+.msg-time {
+  font-size: 9px;
+  color: #6b8dab;
+  letter-spacing: 0.06em;
+}
+
 .bubble {
+  position: relative;
   max-width: 100%;
   padding: 9px 11px;
   border: 1px solid #d5e6f7;
-  border-radius: 3px;
+  border-radius: 14px;
   background: #ffffff;
   box-shadow: 0 2px 8px rgba(15, 50, 90, 0.05);
+}
+
+.assistant-bubble {
+  border-top-left-radius: 4px;
+  transform-origin: left center;
+}
+
+.assistant-bubble::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-left: 1px solid #d5e6f7;
+  border-bottom: 1px solid #d5e6f7;
+  transform: rotate(45deg);
 }
 
 .bubble-text {
@@ -1098,10 +1167,6 @@ onUnmounted(() => {
   color: #234461;
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.assistant-bubble {
-  border-top-left-radius: 1px;
 }
 
 .clarify-extra {
@@ -1118,8 +1183,22 @@ onUnmounted(() => {
 .user-bubble {
   background: linear-gradient(135deg, #0b3d6d 0%, #1668b0 100%);
   border-color: #1668b0;
-  border-top-right-radius: 1px;
+  border-top-right-radius: 4px;
+  transform-origin: right center;
   box-shadow: 0 4px 14px rgba(12, 62, 110, 0.25);
+}
+
+.user-bubble::before {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  background: #0c3d6d;
+  border-right: 1px solid #1668b0;
+  border-top: 1px solid #1668b0;
+  transform: rotate(45deg);
 }
 
 .user-bubble .bubble-text {
@@ -1132,7 +1211,7 @@ onUnmounted(() => {
   gap: 9px;
   padding: 9px 11px;
   border: 1px dashed #c5dcf1;
-  border-radius: 3px;
+  border-radius: 10px;
   background: #ffffff;
 }
 
@@ -1189,7 +1268,7 @@ onUnmounted(() => {
   padding: 7px 9px;
   border: 1px solid #f0dcae;
   border-left: 3px solid var(--yellow-deep);
-  border-radius: 2px;
+  border-radius: 6px;
   background: #fffaf0;
 }
 
@@ -1232,7 +1311,7 @@ onUnmounted(() => {
   color: #1c5f9d;
   background: #ffffff;
   border: 1px solid rgba(63, 169, 255, 0.45);
-  border-radius: 2px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -1314,7 +1393,7 @@ onUnmounted(() => {
   color: #153a5d;
   background: #ffffff;
   border: 1px solid #c9dff3;
-  border-radius: 3px;
+  border-radius: 8px;
 }
 
 .send-btn {
@@ -1325,7 +1404,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   border: 1px solid rgba(111, 227, 255, 0.55);
-  border-radius: 3px;
+  border-radius: 8px;
   background: linear-gradient(135deg, #1f7ae0 0%, #0b4a8a 100%);
   box-shadow: 0 6px 14px rgba(15, 82, 150, 0.3);
   cursor: pointer;

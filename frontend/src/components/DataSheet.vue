@@ -564,7 +564,7 @@ function tempRange(temp?: number, feels?: number): string {
   height: 32px;
   border: 1px solid rgba(111, 227, 255, 0.35);
   background: rgba(6, 26, 49, 0.55);
-  border-radius: 2px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -608,7 +608,7 @@ function tempRange(temp?: number, feels?: number): string {
   align-items: flex-start;
   gap: 8px;
   padding: 9px 11px;
-  border-radius: 3px;
+  border-radius: 10px;
   border: 1px solid #f0d9a8;
   background: linear-gradient(120deg, #fffaf0, #fff5df);
 }
@@ -683,7 +683,7 @@ function tempRange(temp?: number, feels?: number): string {
   padding: 12px;
   background: #ffffff;
   border: 1px dashed #cfdfef;
-  border-radius: 3px;
+  border-radius: 10px;
   font-size: 12px;
   line-height: 1.65;
   color: #6a829a;
@@ -693,7 +693,7 @@ function tempRange(temp?: number, feels?: number): string {
   padding: 11px 12px 10px;
   background: #ffffff;
   border: 1px solid #d8e8f8;
-  border-radius: 4px;
+  border-radius: 10px;
 }
 
 .kv-grid {
@@ -735,7 +735,7 @@ function tempRange(temp?: number, feels?: number): string {
   font-size: 11px;
   line-height: 1.55;
   color: #7b5a17;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .sub-head {
@@ -837,7 +837,7 @@ function tempRange(temp?: number, feels?: number): string {
   padding: 8px 10px;
   background: #ffffff;
   border: 1px solid #dbeaf8;
-  border-radius: 3px;
+  border-radius: 10px;
 }
 
 .field-k {
@@ -891,7 +891,7 @@ function tempRange(temp?: number, feels?: number): string {
   padding: 10px 12px;
   background: linear-gradient(145deg, #071a30, #0b2f55);
   border: 1px solid rgba(111, 227, 255, 0.32);
-  border-radius: 3px;
+  border-radius: 10px;
 }
 
 .quote-k {

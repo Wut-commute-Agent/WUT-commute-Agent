@@ -1,5 +1,5 @@
 <template>
-  <view class="err-card">
+  <view class="err-card lift">
     <view class="ec-head">
       <view class="ec-icon">
         <UiIcon name="warning" :size="18" color="#ff8da1" />
@@ -82,7 +82,7 @@ const detailsText = computed(() => {
   background: linear-gradient(155deg, #fff8f9 0%, #fff1f4 100%);
   border: 1px solid #ffc5d0;
   border-left: 3px solid var(--red);
-  border-radius: 4px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
@@ -144,7 +144,7 @@ const detailsText = computed(() => {
   letter-spacing: 0.08em;
   color: #a13d56;
   border: 1px solid #efb6c3;
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 2px 5px;
   background: rgba(255, 255, 255, 0.6);
 }
@@ -167,7 +167,7 @@ const detailsText = computed(() => {
   padding: 7px 9px;
   background: #fff8e8;
   border: 1px solid #f2ddb0;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .ec-hint-text {

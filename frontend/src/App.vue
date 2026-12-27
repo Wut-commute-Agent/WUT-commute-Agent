@@ -112,4 +112,28 @@ image {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
+
+/* 悬停放大（聊天气泡、信息卡片、图五类指标/时间线框） */
+.lift {
+  position: relative;
+  transition: transform 0.17s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.17s ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: scale(1.05);
+    z-index: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift {
+    transition: none;
+  }
+
+  .lift:hover {
+    transform: none;
+  }
+}
 </style>

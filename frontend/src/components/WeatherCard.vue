@@ -1,5 +1,5 @@
 <template>
-  <view class="weather-card">
+  <view class="weather-card lift">
     <view class="wc-grid"></view>
     <view class="wc-glow" :class="`glow-${glyph}`"></view>
 
@@ -166,7 +166,7 @@ function tempRange(min?: number, max?: number): string {
   position: relative;
   overflow: hidden;
   padding: 18px 18px 14px;
-  border-radius: 6px;
+  border-radius: 10px;
   color: #eaf8ff;
   background: linear-gradient(138deg, #071a30 0%, #0c2d50 46%, #0a3a68 78%, #062544 100%);
   border: 1px solid rgba(111, 227, 255, 0.42);
@@ -261,7 +261,7 @@ function tempRange(min?: number, max?: number): string {
   color: #0b2239;
   background: var(--yellow);
   padding: 2px 7px;
-  border-radius: 2px;
+  border-radius: 6px;
   line-height: 1.4;
 }
 
@@ -363,7 +363,7 @@ function tempRange(min?: number, max?: number): string {
 
 .metric {
   padding: 8px 9px 7px;
-  border-radius: 3px;
+  border-radius: 10px;
   background: rgba(6, 26, 49, 0.55);
   border: 1px solid rgba(111, 227, 255, 0.16);
   display: flex;
@@ -415,7 +415,7 @@ function tempRange(min?: number, max?: number): string {
 
 .period {
   padding: 10px 11px;
-  border-radius: 3px;
+  border-radius: 10px;
   background: linear-gradient(150deg, rgba(13, 48, 84, 0.66), rgba(7, 28, 53, 0.55));
   border: 1px solid rgba(111, 227, 255, 0.18);
   display: flex;
@@ -471,7 +471,7 @@ function tempRange(min?: number, max?: number): string {
 .wc-advice {
   margin-top: 12px;
   padding: 11px 12px 10px;
-  border-radius: 3px;
+  border-radius: 10px;
   background: rgba(255, 210, 74, 0.075);
   border-left: 2px solid var(--yellow);
 }
@@ -546,7 +546,7 @@ function tempRange(min?: number, max?: number): string {
   letter-spacing: 0.08em;
   padding: 2px 6px;
   border: 1px solid rgba(111, 227, 255, 0.3);
-  border-radius: 2px;
+  border-radius: 6px;
   color: rgba(191, 227, 255, 0.8);
   white-space: nowrap;
 }

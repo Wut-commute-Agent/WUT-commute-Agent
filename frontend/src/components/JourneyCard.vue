@@ -1,5 +1,5 @@
 <template>
-  <view class="jcard" :class="{ selected, best: journey.is_best }" @click="emit('select', journey.journey_id)">
+  <view class="jcard lift" :class="{ selected, best: journey.is_best }" @click="emit('select', journey.journey_id)">
     <view class="jc-rail"></view>
 
     <view class="jc-head">
@@ -149,7 +149,7 @@ const weatherNote = computed(() => {
   padding: 13px 14px 11px 17px;
   background: linear-gradient(160deg, #ffffff 0%, #f7fbff 100%);
   border: 1px solid #d3e6fa;
-  border-radius: 4px;
+  border-radius: 10px;
   box-shadow: 0 4px 14px rgba(12, 52, 100, 0.07);
   transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
   cursor: pointer;
@@ -159,7 +159,6 @@ const weatherNote = computed(() => {
 .jcard:hover {
   border-color: #8cc6ff;
   box-shadow: 0 8px 22px rgba(12, 52, 100, 0.12);
-  transform: translateY(-1px);
 }
 
 .jcard.selected {
@@ -193,7 +192,7 @@ const weatherNote = computed(() => {
   font-weight: 700;
   letter-spacing: 0.08em;
   padding: 2px 7px;
-  border-radius: 2px;
+  border-radius: 6px;
   line-height: 1.5;
   flex-shrink: 0;
 }
@@ -239,7 +238,7 @@ const weatherNote = computed(() => {
   font-weight: 700;
   letter-spacing: 0.06em;
   padding: 1px 5px;
-  border-radius: 2px;
+  border-radius: 6px;
   color: #476b8c;
   border: 1px solid #b9d5ee;
   background: #f1f8ff;
@@ -332,7 +331,7 @@ const weatherNote = computed(() => {
   align-items: center;
   gap: 6px;
   padding: 3px 8px;
-  border-radius: 2px;
+  border-radius: 6px;
   border: 1px solid transparent;
   flex-shrink: 0;
 }
@@ -430,7 +429,7 @@ const weatherNote = computed(() => {
   padding: 6px 8px;
   background: #f2f8ff;
   border-left: 2px solid #9cccf5;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .reason-tag {
@@ -473,7 +472,7 @@ const weatherNote = computed(() => {
   padding: 5px 7px;
   background: #fff8e8;
   border-left: 2px solid #e7c06a;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .jc-geo-text {
