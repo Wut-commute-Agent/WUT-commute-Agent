@@ -32,6 +32,8 @@
       <text class="empty-title">等待规划指令</text>
       <text class="empty-sub">在右侧对话框输入出发地、目的地与时间，或直接点选一个示例。</text>
       <view class="examples">
+        <!-- From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/foolish-sloth-90
+             MIT License, Copyright (c) gharsh11032000 (Harsh Gupta) -->
         <view
           v-for="(ex, i) in EXAMPLES"
           :key="i"
@@ -683,7 +685,10 @@ function sourceText(leg: Leg): string {
   gap: 7px;
 }
 
+/* From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/foolish-sloth-90
+   MIT License, Copyright (c) gharsh11032000 (Harsh Gupta) */
 .example {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -692,14 +697,58 @@ function sourceText(leg: Leg): string {
   border: 1px solid #d2e5f8;
   border-radius: 8px;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 0.3s ease;
   text-align: left;
 }
 
-.example:hover,
+.example::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 50px;
+  height: 50px;
+  border-radius: inherit;
+  z-index: 0;
+  background-color: #c7e6ff;
+  transform: scale(0);
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.example-no,
+.example-text,
+.example :deep(.ui-icon) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .example:hover::before {
+    transform: scale(9);
+  }
+
+  .example:hover {
+    transform: scale(1.1);
+    border-color: var(--blue-bright);
+    box-shadow: 0 0 20px rgba(63, 169, 255, 0.4);
+    z-index: 1;
+  }
+}
+
+.example-hover::before {
+  transform: scale(9);
+}
+
 .example-hover {
   border-color: var(--blue-bright);
-  background: #ffffff;
+  box-shadow: 0 0 20px rgba(63, 169, 255, 0.4);
+}
+
+.example:active {
+  transform: scale(1);
 }
 
 .example-no {
