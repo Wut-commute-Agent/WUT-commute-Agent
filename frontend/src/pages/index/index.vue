@@ -136,6 +136,8 @@
       <view class="chat-input-wrap">
         <view class="chat-chips" :class="{ disabled: busy }">
           <text class="chip-label mono">QUICK</text>
+          <!-- From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/foolish-sloth-90
+               MIT License, Copyright (c) gharsh11032000 (Harsh Gupta) -->
           <view
             v-for="p in QUICK_PROMPTS"
             :key="p"
@@ -148,6 +150,8 @@
         </view>
 
         <view class="chat-input-row">
+          <!-- From Uiverse.io by RashadGhzi - https://uiverse.io/RashadGhzi/smooth-skunk-12
+               MIT License, Copyright (c) RashadGhzi (Md.Rashad) -->
           <input
             class="chat-input"
             type="text"
@@ -159,6 +163,8 @@
             placeholder-class="input-ph"
             @confirm="onSend"
           />
+          <!-- From Uiverse.io by felipesntr - https://uiverse.io/felipesntr/strange-bobcat-47
+               MIT License, Copyright (c) felipesntr (Felipe Santos) -->
           <view class="send-btn" :class="{ disabled: busy || !inputText.trim() }" hover-class="send-btn-hover" @click="onSend">
             <UiIcon name="send" :size="18" color="#eaf8ff" />
           </view>
@@ -939,16 +945,70 @@ onUnmounted(() => {
   transition: transform 0.2s ease, filter 0.15s ease, box-shadow 0.2s ease;
 }
 
+.collapse-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #111111;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
 .collapse-btn::after {
   content: "";
   position: absolute;
   left: -40%;
   right: -40%;
   top: 50%;
+  z-index: 1;
   height: 42%;
   transform: translateY(-50%) skewX(-24deg);
   background: rgba(255, 255, 255, 0.55);
   pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.collapse-btn :deep(.ca-wrap),
+.collapse-btn :deep(.ui-icon) {
+  position: relative;
+  z-index: 2;
+}
+
+.collapse-btn :deep(.ui-icon) {
+  transition: color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .collapse-btn:hover::before {
+    opacity: 1;
+  }
+
+  .collapse-btn:hover::after {
+    opacity: 0.16;
+  }
+
+  .collapse-btn:hover :deep(.ui-icon) {
+    color: #ffffff !important;
+  }
+}
+
+.collapse-btn:focus-visible::before {
+  opacity: 1;
+}
+
+.collapse-btn:focus-visible::after {
+  opacity: 0.16;
+}
+
+.collapse-btn:focus-visible {
+  outline: 2px solid #2e7dc9;
+  outline-offset: 2px;
+}
+
+.collapse-btn:focus-visible :deep(.ui-icon) {
+  color: #ffffff !important;
 }
 
 .collapse-btn-hover {
@@ -1382,7 +1442,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-bottom: 8px;
+  padding: 2px 0 7px;
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
@@ -1405,21 +1465,73 @@ onUnmounted(() => {
   color: #8da4ba;
 }
 
+/* From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/foolish-sloth-90
+   MIT License, Copyright (c) gharsh11032000 (Harsh Gupta) */
 .chip {
+  position: relative;
   flex-shrink: 0;
   padding: 4px 9px;
   border: 1px solid #cfe2f4;
   border-radius: 12px;
   background: #ffffff;
   cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 0.3s ease;
+}
+
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 50px;
+  height: 50px;
+  border-radius: inherit;
+  z-index: 0;
+  background-color: #c7e6ff;
+  transform: scale(0);
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover::before {
+    transform: scale(3);
+  }
+
+  .chip:hover {
+    transform: scale(1.1);
+    border-color: #8cc6ff;
+    box-shadow: 0 0 20px rgba(63, 169, 255, 0.4);
+    z-index: 1;
+  }
+}
+
+.chip-hover::before,
+.chip:focus-visible::before {
+  transform: scale(3);
 }
 
 .chip-hover {
-  background: #eaf5ff;
   border-color: #8cc6ff;
 }
 
+.chip:focus-visible {
+  transform: scale(1.1);
+  border-color: #8cc6ff;
+  box-shadow: 0 0 20px rgba(63, 169, 255, 0.4);
+  outline: 2px solid #2e7dc9;
+  outline-offset: 2px;
+}
+
+.chip:active {
+  transform: scale(1);
+}
+
 .chip-text {
+  position: relative;
+  z-index: 1;
   font-size: 10.5px;
   color: #2d5d8d;
   white-space: nowrap;
@@ -1431,17 +1543,39 @@ onUnmounted(() => {
   gap: 8px;
 }
 
+/* From Uiverse.io by RashadGhzi - https://uiverse.io/RashadGhzi/smooth-skunk-12
+   MIT License, Copyright (c) RashadGhzi (Md.Rashad) */
 .chat-input {
   flex: 1;
   height: 40px;
   padding: 0 12px;
   font-size: 12.5px;
   color: #153a5d;
-  background: #ffffff;
-  border: 1px solid #c9dff3;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
   border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease-in-out;
 }
 
+.chat-input:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.chat-input:focus-within {
+  transform: translateY(-4px);
+  border-color: #93c5fd;
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.chat-input :deep(input:focus) {
+  outline: none;
+}
+
+/* From Uiverse.io by felipesntr - https://uiverse.io/felipesntr/strange-bobcat-47
+   MIT License, Copyright (c) felipesntr (Felipe Santos) */
 .send-btn {
   width: 46px;
   height: 40px;
@@ -1454,11 +1588,23 @@ onUnmounted(() => {
   background: linear-gradient(135deg, #1f7ae0 0%, #0b4a8a 100%);
   box-shadow: 0 6px 14px rgba(15, 82, 150, 0.3);
   cursor: pointer;
-  transition: filter 0.15s ease;
+  transition: all 0.2s ease-in-out;
 }
 
-.send-btn-hover {
-  filter: brightness(1.12);
+.send-btn:not(.disabled) {
+  border: 2px solid #24b4fb;
+  border-radius: 14px;
+  background: #24b4fb;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .send-btn:not(.disabled):hover {
+    background: #0071e2;
+  }
+}
+
+.send-btn-hover:not(.disabled) {
+  background: #0071e2;
 }
 
 .send-btn.disabled {

@@ -539,10 +539,51 @@ function sourceText(leg: Leg): string {
   left: -40%;
   right: -40%;
   top: 50%;
+  z-index: 1;
   height: 42%;
   transform: translateY(-50%) skewX(-24deg);
   background: rgba(255, 255, 255, 0.55);
   pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.d-close.d-collapse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #111111;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.d-close.d-collapse :deep(.ca-wrap) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .d-close.d-collapse:hover::before {
+    opacity: 1;
+  }
+
+  .d-close.d-collapse:hover::after {
+    opacity: 0.16;
+  }
+}
+
+.d-close.d-collapse:focus-visible::before {
+  opacity: 1;
+}
+
+.d-close.d-collapse:focus-visible::after {
+  opacity: 0.16;
+}
+
+.d-close.d-collapse:focus-visible {
+  outline: 2px solid #2e7dc9;
+  outline-offset: 2px;
 }
 
 .d-close-hover {

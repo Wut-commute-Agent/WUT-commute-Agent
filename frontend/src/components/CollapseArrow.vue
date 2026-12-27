@@ -30,8 +30,8 @@ withDefaults(defineProps<{ direction?: "left" | "right" }>(), { direction: "righ
 .ca-arrow {
   --ca-dx: 0px;
   position: relative;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   transform: translateX(var(--ca-dx));
   transition: transform 0.2s ease;
 }
@@ -40,57 +40,77 @@ withDefaults(defineProps<{ direction?: "left" | "right" }>(), { direction: "righ
   transform: scaleX(-1) translateX(var(--ca-dx));
 }
 
+/* 箭杆与箭头描边等粗（1px），箭头头部默认居于方格正中央 */
 .ca-line {
   position: absolute;
-  left: 0;
+  left: 50%;
   top: 50%;
-  width: 9px;
-  height: 2px;
-  margin-top: -1px;
-  border-radius: 1px;
+  width: 7px;
+  height: 1px;
+  margin-left: -9px;
+  margin-top: -0.5px;
+  border-radius: 999px;
   background: #12375c;
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
 }
 
 .ca-head {
   position: absolute;
-  box-sizing: border-box;
-  right: 2px;
+  left: 50%;
   top: 50%;
+  box-sizing: border-box;
   width: 6px;
   height: 6px;
   border: solid #12375c;
-  border-width: 0 1.8px 1.8px 0;
-  transform: translateY(-50%) rotate(-45deg);
+  border-width: 0 1px 1px 0;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  transition: border-color 0.2s ease;
 }
 
-.collapse-btn:hover .ca-arrow,
+/* 来自 modern-sheep-10 的 hover-color:#111：悬停/聚焦时按钮底色渐变为黑，箭头同步过渡为白 */
+@media (hover: hover) and (pointer: fine) {
+  .collapse-btn:hover .ca-arrow,
+  .d-close.d-collapse:hover .ca-arrow {
+    --ca-dx: 3px;
+  }
+
+  .collapse-btn:hover .ca-line,
+  .d-close.d-collapse:hover .ca-line {
+    transform: scaleX(1);
+    opacity: 1;
+    background-color: #ffffff;
+  }
+
+  .collapse-btn:hover .ca-head,
+  .d-close.d-collapse:hover .ca-head {
+    border-color: #ffffff;
+  }
+}
+
 .collapse-btn:focus-visible .ca-arrow,
-.d-collapse:hover .ca-arrow,
-.d-collapse:focus-visible .ca-arrow {
+.d-close.d-collapse:focus-visible .ca-arrow {
   --ca-dx: 3px;
 }
 
-.collapse-btn:hover .ca-line,
 .collapse-btn:focus-visible .ca-line,
-.d-collapse:hover .ca-line,
-.d-collapse:focus-visible .ca-line {
+.d-close.d-collapse:focus-visible .ca-line {
   transform: scaleX(1);
   opacity: 1;
+  background-color: #ffffff;
 }
 
-.collapse-btn:focus-visible,
-.d-collapse:focus-visible {
-  outline: 2px solid #2e7dc9;
-  outline-offset: 2px;
+.collapse-btn:focus-visible .ca-head,
+.d-close.d-collapse:focus-visible .ca-head {
+  border-color: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ca-arrow,
-  .ca-line {
+  .ca-line,
+  .ca-head {
     transition-duration: 0.01ms;
   }
 }
