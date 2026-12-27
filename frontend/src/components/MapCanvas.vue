@@ -18,16 +18,16 @@
     </view>
 
     <view class="mc-toolbar">
-      <view class="mc-btn" hover-class="mc-btn-hover" title="放大" @click="zoomIn">
+      <view class="mc-btn" tabindex="0" hover-class="mc-btn-hover" title="放大" @click="zoomIn">
         <UiIcon name="plus" :size="17" color="#dff5ff" />
       </view>
-      <view class="mc-btn" hover-class="mc-btn-hover" title="缩小" @click="zoomOut">
+      <view class="mc-btn" tabindex="0" hover-class="mc-btn-hover" title="缩小" @click="zoomOut">
         <UiIcon name="minus" :size="17" color="#dff5ff" />
       </view>
-      <view class="mc-btn" hover-class="mc-btn-hover" title="适配当前方案" @click="fitSelected(true)">
+      <view class="mc-btn" tabindex="0" hover-class="mc-btn-hover" title="适配当前方案" @click="fitSelected(true)">
         <UiIcon name="fit" :size="16" color="#dff5ff" />
       </view>
-      <view class="mc-btn" :class="{ active: layerPanelOpen }" hover-class="mc-btn-hover" title="图层与图例" @click="layerPanelOpen = !layerPanelOpen">
+      <view class="mc-btn" tabindex="0" :class="{ active: layerPanelOpen }" hover-class="mc-btn-hover" title="图层与图例" @click="layerPanelOpen = !layerPanelOpen">
         <UiIcon name="layers" :size="17" color="#dff5ff" />
       </view>
     </view>
@@ -856,8 +856,14 @@ onUnmounted(() => {
   backdrop-filter: blur(8px);
 }
 
+/* From Uiverse.io by OnCloud125252 - https://uiverse.io/OnCloud125252/angry-dragonfly-77
+   MIT License, Copyright (c) OnCloud125252 (OnCloud) */
 .mc-btn {
-  width: 36px;
+  --mc-btn-side: 36px;
+  --mc-btn-tri: 12px;
+  position: relative;
+  overflow: hidden;
+  width: var(--mc-btn-side);
   height: 34px;
   display: flex;
   align-items: center;
@@ -867,6 +873,45 @@ onUnmounted(() => {
   background: rgba(10, 44, 78, 0.42);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mc-btn::before {
+  position: absolute;
+  content: "";
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-width: 0 var(--mc-btn-tri) var(--mc-btn-tri) 0;
+  border-style: solid;
+  border-color: transparent #ffffff transparent transparent;
+  transition-timing-function: ease-in-out;
+  transition-duration: 0.2s;
+  pointer-events: none;
+}
+
+.mc-btn:hover,
+.mc-btn:focus-visible {
+  cursor: pointer;
+}
+
+.mc-btn:hover::before,
+.mc-btn:focus-visible::before {
+  --mc-btn-tri: calc(var(--mc-btn-side) * 2);
+}
+
+.mc-btn > .ui-icon {
+  position: relative;
+  z-index: 1;
+  transition-timing-function: ease-in-out;
+  transition-duration: 0.2s;
+  transition-property: transform, color;
+}
+
+.mc-btn:hover > .ui-icon,
+.mc-btn:focus-visible > .ui-icon {
+  color: #06192e !important;
+  transform: rotate(180deg);
 }
 
 .mc-btn-hover {

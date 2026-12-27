@@ -1026,7 +1026,8 @@ onUnmounted(() => {
   flex: 1;
   min-height: 0;
   width: 100%;
-  padding: 12px 12px 6px;
+  /* 右侧多留 8px：气泡悬停 scale(1.05) 向右扩展时右侧描边不被面板裁断 */
+  padding: 12px 20px 6px 12px;
   box-sizing: border-box;
 }
 
