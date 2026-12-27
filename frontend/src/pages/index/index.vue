@@ -26,12 +26,16 @@
             <text class="chat-kicker mono">WUT // AGENT CONSOLE</text>
             <text class="chat-title">通勤对话</text>
           </view>
+          <!-- From Uiverse.io by chase2k25 - https://uiverse.io/chase2k25/slimy-chipmunk-97
+               MIT License, Copyright (c) chase2k25 (chandu.exe) -->
           <view class="mode-switch">
             <view class="mode-tab" :class="{ active: mode === 'mock', disabled: busy }" @click.stop="setMode('mock')">MOCK</view>
             <view class="mode-tab" :class="{ active: mode === 'agent', disabled: busy }" @click.stop="setMode('agent')">AGENT</view>
+            <view class="mode-glider" :class="mode === 'mock' ? 'glider-mock' : 'glider-agent'"></view>
           </view>
-          <view class="collapse-btn" hover-class="collapse-btn-hover" @click.stop="toggleChatPanel">
-            <UiIcon :name="isMobile ? 'chevronDown' : 'chevronRight'" :size="16" color="#12375c" />
+          <view class="collapse-btn" hover-class="collapse-btn-hover" tabindex="0" @click.stop="toggleChatPanel">
+            <UiIcon v-if="isMobile" name="chevronDown" :size="16" color="#12375c" />
+            <CollapseArrow v-else direction="right" />
           </view>
         </view>
         <view class="chat-sub">
@@ -223,6 +227,7 @@ import ClarifyCard from "../../components/ClarifyCard.vue";
 import WeatherCard from "../../components/WeatherCard.vue";
 import ErrorCard from "../../components/ErrorCard.vue";
 import DataSheet from "../../components/DataSheet.vue";
+import CollapseArrow from "../../components/CollapseArrow.vue";
 import UiIcon from "../../components/UiIcon.vue";
 
 const QUICK_PROMPTS = [
@@ -847,8 +852,10 @@ onUnmounted(() => {
 }
 
 .mode-switch {
+  position: relative;
   flex-shrink: 0;
   display: flex;
+  width: 98px;
   border: 1px solid rgba(111, 227, 255, 0.34);
   border-radius: 6px;
   overflow: hidden;
@@ -858,7 +865,11 @@ onUnmounted(() => {
 
 .mode-tab {
   position: relative;
-  padding: 5px 9px;
+  z-index: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  padding: 5px 6px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
@@ -866,18 +877,49 @@ onUnmounted(() => {
   color: #a7cbe7;
   cursor: pointer;
   line-height: 1.2;
+  white-space: nowrap;
   transform: skewX(10deg);
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: color 0.3s ease-in-out;
 }
 
-.mode-tab.active {
-  background: linear-gradient(105deg, #ffc93c 0%, #ffc93c 38%, #ffe9a8 50%, #ffc93c 62%, #ffc93c 100%);
+.mode-tab:hover {
+  color: #ffffff;
+}
+
+.mode-tab.active,
+.mode-tab.active:hover {
   color: #06192e;
 }
 
 .mode-tab.disabled {
   opacity: 0.45;
   pointer-events: none;
+}
+
+/* From Uiverse.io by chase2k25 - https://uiverse.io/chase2k25/slimy-chipmunk-97
+   MIT License, Copyright (c) chase2k25 (chandu.exe) */
+.mode-glider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 50%;
+  border-radius: 5px;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.37, 1.95, 0.66, 0.56), background 0.4s ease-in-out, box-shadow 0.4s ease-in-out;
+}
+
+.mode-glider.glider-mock {
+  transform: translateX(0%);
+  background: linear-gradient(135deg, rgba(192, 192, 192, 0.33), #e0e0e0);
+  box-shadow: 0 0 18px rgba(192, 192, 192, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+.mode-glider.glider-agent {
+  transform: translateX(100%);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.33), #ffcc00);
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.5), inset 0 0 10px rgba(255, 235, 150, 0.4);
 }
 
 .collapse-btn {
@@ -1026,8 +1068,8 @@ onUnmounted(() => {
   flex: 1;
   min-height: 0;
   width: 100%;
-  /* 右侧多留 8px：气泡悬停 scale(1.05) 向右扩展时右侧描边不被面板裁断 */
-  padding: 12px 20px 6px 12px;
+  /* 滚动容器本身贴到面板右边缘（滚动条整体右移），气泡悬停所需的右侧空间放到 .msg 上 */
+  padding: 12px 0 6px 12px;
   box-sizing: border-box;
 }
 
@@ -1056,6 +1098,9 @@ onUnmounted(() => {
   align-items: flex-start;
   gap: 8px;
   margin-bottom: 12px;
+  /* 右侧多留 20px：气泡悬停 scale(1.05) 向右扩展时右侧描边不被面板裁断 */
+  padding-right: 20px;
+  box-sizing: border-box;
 }
 
 .msg.is-user {
@@ -1555,7 +1600,11 @@ onUnmounted(() => {
   }
 
   .chat-body {
-    padding: 10px 10px 4px;
+    padding: 10px 0 4px 10px;
+  }
+
+  .msg {
+    padding-right: 10px;
   }
 
   .chat-input-wrap {
@@ -1568,6 +1617,12 @@ onUnmounted(() => {
 
   .mode-tab {
     padding: 5px 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-glider {
+    transition-duration: 0.01ms;
   }
 }
 </style>

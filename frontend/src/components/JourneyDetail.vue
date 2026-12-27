@@ -10,8 +10,8 @@
           </view>
         </view>
       </view>
-      <view v-if="collapsible" class="d-close d-collapse" hover-class="d-close-hover" @click="emit('collapse')">
-        <UiIcon name="chevronLeft" :size="17" color="#12375c" />
+      <view v-if="collapsible" class="d-close d-collapse" hover-class="d-close-hover" tabindex="0" @click="emit('collapse')">
+        <CollapseArrow direction="left" />
       </view>
       <view v-if="closable" class="d-close" hover-class="d-close-hover" @click="emit('close')">
         <UiIcon name="close" :size="16" color="#12375c" />
@@ -304,6 +304,7 @@ import {
   probabilityText,
 } from "../utils/format";
 import UiIcon from "./UiIcon.vue";
+import CollapseArrow from "./CollapseArrow.vue";
 
 const props = withDefaults(
   defineProps<{
