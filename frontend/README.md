@@ -31,6 +31,7 @@ npm.cmd run dev:h5
 
 > Windows PowerShell 若禁止执行 `npm.ps1`，用 `npm.cmd`；Node 建议 18+（开发时用本机 Node 22 / npm）。
 > `npm run dev:h5` 默认绑定 `127.0.0.1:5173`（见 `vite.config.ts`）。
+> 手机/局域网访问：运行 `npm.cmd run dev:h5 -- --host 0.0.0.0`，再在手机浏览器打开 `http://<电脑当前局域网 IP>:5173/`（当前 Wi-Fi 地址为 `http://10.77.144.130:5173/`；IP 会随网络变化，以 `ipconfig` 显示为准）。
 
 ### 联调 AGENT 模式
 
