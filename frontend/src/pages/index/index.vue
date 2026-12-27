@@ -1497,7 +1497,7 @@ onUnmounted(() => {
 
 @media (hover: hover) and (pointer: fine) {
   .chip:hover::before {
-    transform: scale(3);
+    transform: scale(6);
   }
 
   .chip:hover {
@@ -1510,7 +1510,7 @@ onUnmounted(() => {
 
 .chip-hover::before,
 .chip:focus-visible::before {
-  transform: scale(3);
+  transform: scale(6);
 }
 
 .chip-hover {
