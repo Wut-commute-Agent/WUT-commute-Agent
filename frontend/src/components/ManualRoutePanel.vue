@@ -115,21 +115,80 @@
           </view>
 
           <view v-if="timeMode === 'arrive_by'" class="mp-arrive">
-            <view class="mp-pickers">
-              <picker mode="date" :value="arriveDate" :start="dateRange.start" :end="dateRange.end" @change="onDateChange">
-                <view class="mp-pick">
-                  <text class="mp-pick-k mono">DATE</text>
-                  <text class="mp-pick-v mono">{{ arriveDate }}</text>
+            <view class="mp-dt">
+              <view class="mp-dt-top">
+                <view class="mp-dt-top-main">
+                  <view class="mp-dt-k-row">
+                    <UiIcon name="clock" :size="12" color="#2e7dc9" />
+                    <text class="mp-dt-k mono">ARRIVAL // 到达时间</text>
+                  </view>
+                  <view class="mp-dt-value-row">
+                    <text class="mp-dt-date">{{ arriveDateLabel }}</text>
+                    <text class="mp-dt-time mono">{{ arriveTime }}</text>
+                  </view>
                 </view>
-              </picker>
-              <picker mode="time" :value="arriveTime" @change="onTimeChange">
-                <view class="mp-pick">
-                  <text class="mp-pick-k mono">TIME</text>
-                  <text class="mp-pick-v mono">{{ arriveTime }}</text>
+                <view class="mp-dt-quick">
+                  <view class="mp-dt-quick-btn" @click="quickArrive(1)">+1h</view>
+                  <view class="mp-dt-quick-btn" @click="quickArrive(2)">+2h</view>
                 </view>
-              </picker>
+              </view>
+
+              <view class="mp-dt-section">
+                <view class="mp-dt-section-head">
+                  <text class="mp-k mono">DATE // 日期</text>
+                  <text class="mp-dt-tip">未来 72 小时</text>
+                </view>
+                <view class="mp-dt-days">
+                  <view
+                    v-for="d in dateChoices"
+                    :key="d.date"
+                    class="mp-dt-day"
+                    :class="{ active: d.date === arriveDate }"
+                    @click="pickDate(d.date)"
+                  >
+                    <text class="mp-dt-day-rel">{{ d.rel }}</text>
+                    <text class="mp-dt-day-date mono">{{ d.mmdd }}</text>
+                    <text class="mp-dt-day-week">{{ d.week }}</text>
+                  </view>
+                </view>
+              </view>
+
+              <view class="mp-dt-section">
+                <view class="mp-dt-section-head">
+                  <text class="mp-k mono">HOUR // 小时</text>
+                  <text class="mp-dt-tip">24 小时制 · 北京时间</text>
+                </view>
+                <view class="mp-dt-hours">
+                  <view
+                    v-for="h in HOURS"
+                    :key="h"
+                    class="mp-dt-cell"
+                    :class="{ active: h === arriveHour, disabled: hourDisabled(h) }"
+                    @click="pickHour(h)"
+                  >
+                    {{ h }}
+                  </view>
+                </view>
+              </view>
+
+              <view class="mp-dt-section">
+                <view class="mp-dt-section-head">
+                  <text class="mp-k mono">MINUTE // 分钟</text>
+                  <text class="mp-dt-tip">5 分钟步进</text>
+                </view>
+                <view class="mp-dt-minutes">
+                  <view
+                    v-for="m in MINUTES"
+                    :key="m"
+                    class="mp-dt-cell"
+                    :class="{ active: m === arriveMinute, disabled: minuteDisabled(m) }"
+                    @click="pickMinute(m)"
+                  >
+                    {{ m }}
+                  </view>
+                </view>
+              </view>
             </view>
-            <text class="mp-arrive-hint">按北京时间（+08:00）提交 · 仅支持未来 72 小时内</text>
             <text v-if="timeError" class="mp-inline-error">{{ timeError }}</text>
           </view>
         </view>
@@ -285,6 +344,7 @@ import {
 } from "../api/manualRoute";
 import {
   arriveDateRange,
+  beijingParts,
   beijingIsoFromParts,
   defaultArriveParts,
   validateArriveByParts,
@@ -332,6 +392,136 @@ const arriveTime = ref(initialArrive.time);
 const dateRange = ref(arriveDateRange());
 const timeError = ref("");
 const inlineError = ref("");
+
+const HOURS = Array.from({ length: 24 }, (_, i) => (i < 10 ? `0${i}` : String(i)));
+const MINUTES = Array.from({ length: 12 }, (_, i) => (i * 5 < 10 ? `0${i * 5}` : String(i * 5)));
+const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+function parseDateParts(dateStr: string): [number, number, number] {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return [y, m, d];
+}
+
+function weekdayOf(dateStr: string): string {
+  const [y, m, d] = parseDateParts(dateStr);
+  return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] || "";
+}
+
+function relDayLabel(dateStr: string): string {
+  const now = Date.now();
+  const today = beijingParts(now).date;
+  const tomorrow = beijingParts(now + 86400000).date;
+  const after = beijingParts(now + 2 * 86400000).date;
+  if (dateStr === today) return "今天";
+  if (dateStr === tomorrow) return "明天";
+  if (dateStr === after) return "后天";
+  return weekdayOf(dateStr);
+}
+
+function enumerateDateRange(start: string, end: string): string[] {
+  const [sy, sm, sd] = parseDateParts(start);
+  const [ey, em, ed] = parseDateParts(end);
+  const out: string[] = [];
+  let cur = Date.UTC(sy, sm - 1, sd);
+  const endMs = Date.UTC(ey, em - 1, ed);
+  while (cur <= endMs && out.length < 6) {
+    const d = new Date(cur);
+    out.push(
+      `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`
+    );
+    cur += 86400000;
+  }
+  return out;
+}
+
+const dateChoices = computed(() =>
+  enumerateDateRange(dateRange.value.start, dateRange.value.end).map((date) => ({
+    date,
+    rel: relDayLabel(date),
+    mmdd: date.slice(5).replace("-", "/"),
+    week: weekdayOf(date),
+  }))
+);
+
+const arriveHour = computed(() => arriveTime.value.slice(0, 2));
+const arriveMinute = computed(() => arriveTime.value.slice(3, 5));
+const arriveDateLabel = computed(() => {
+  const [, m, d] = parseDateParts(arriveDate.value);
+  return `${m}月${d}日 ${weekdayOf(arriveDate.value)}`;
+});
+
+function isValidArrive(date: string, time: string): boolean {
+  return validateArriveByParts(date, time) === null;
+}
+
+function hourDisabled(hour: string): boolean {
+  return !MINUTES.some((m) => isValidArrive(arriveDate.value, `${hour}:${m}`));
+}
+
+function minuteDisabled(minute: string): boolean {
+  return !isValidArrive(arriveDate.value, `${arriveHour.value}:${minute}`);
+}
+
+function snapTimeForDate(date: string, preferred: string): string {
+  if (isValidArrive(date, preferred)) return preferred;
+  let best = "";
+  let bestDiff = Infinity;
+  const prefMin = Number(preferred.slice(0, 2)) * 60 + Number(preferred.slice(3, 5));
+  for (const h of HOURS) {
+    for (const m of MINUTES) {
+      const t = `${h}:${m}`;
+      if (!isValidArrive(date, t)) continue;
+      const cur = Number(h) * 60 + Number(m);
+      const diff = Math.abs(cur - prefMin);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = t;
+      }
+    }
+  }
+  return best || preferred;
+}
+
+function clearTimeMessage() {
+  timeError.value = "";
+  inlineError.value = "";
+}
+
+function pickDate(date: string) {
+  const fixed = snapTimeForDate(date, arriveTime.value);
+  arriveDate.value = date;
+  arriveTime.value = fixed;
+  timeError.value = validateArriveByParts(date, fixed) || "";
+  inlineError.value = "";
+}
+
+function pickHour(hour: string) {
+  if (hourDisabled(hour)) return;
+  let next = `${hour}:${arriveMinute.value}`;
+  if (!isValidArrive(arriveDate.value, next)) {
+    next = `${hour}:${MINUTES.find((m) => isValidArrive(arriveDate.value, `${hour}:${m}`)) || arriveMinute.value}`;
+  }
+  arriveTime.value = next;
+  clearTimeMessage();
+  timeError.value = validateArriveByParts(arriveDate.value, next) || "";
+}
+
+function pickMinute(minute: string) {
+  if (minuteDisabled(minute)) return;
+  arriveTime.value = `${arriveHour.value}:${minute}`;
+  clearTimeMessage();
+  timeError.value = validateArriveByParts(arriveDate.value, arriveTime.value) || "";
+}
+
+function quickArrive(hoursAhead: number) {
+  const p = defaultArriveParts(Date.now() + (hoursAhead - 1) * 3600 * 1000);
+  dateRange.value = arriveDateRange();
+  const fixed = snapTimeForDate(p.date, p.time);
+  arriveDate.value = p.date;
+  arriveTime.value = fixed;
+  clearTimeMessage();
+  timeError.value = validateArriveByParts(p.date, fixed) || "";
+}
 
 const busy = ref(false);
 const error = ref<JavaUiError | null>(null);
@@ -449,20 +639,14 @@ function setTimeMode(next: JavaTimeMode) {
   timeError.value = "";
   if (next === "arrive_by") {
     dateRange.value = arriveDateRange();
+    const inRange = arriveDate.value >= dateRange.value.start && arriveDate.value <= dateRange.value.end;
+    if (!inRange || !isValidArrive(arriveDate.value, arriveTime.value)) {
+      const p = defaultArriveParts();
+      arriveDate.value = p.date;
+      arriveTime.value = snapTimeForDate(p.date, p.time);
+    }
     timeError.value = validateArriveByParts(arriveDate.value, arriveTime.value) || "";
   }
-}
-
-function onDateChange(e: any) {
-  arriveDate.value = String(e?.detail?.value || arriveDate.value);
-  timeError.value = validateArriveByParts(arriveDate.value, arriveTime.value) || "";
-  inlineError.value = "";
-}
-
-function onTimeChange(e: any) {
-  arriveTime.value = String(e?.detail?.value || arriveTime.value);
-  timeError.value = validateArriveByParts(arriveDate.value, arriveTime.value) || "";
-  inlineError.value = "";
 }
 
 async function load() {
@@ -937,25 +1121,47 @@ onMounted(() => {
   background: #e2f0ff;
 }
 
+/* From Uiverse.io by RashadGhzi - https://uiverse.io/RashadGhzi/smooth-skunk-12
+   MIT License, Copyright (c) RashadGhzi (Md.Rashad) */
 .mp-search-wrap {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 9px;
-  border: 1px solid #cfe2f5;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
   border-radius: 8px;
-  background: #f8fbff;
+  background: #f3f4f6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease-in-out;
+}
+
+.mp-search-wrap:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.mp-search-wrap:focus-within {
+  transform: translateY(-4px);
+  border-color: #93c5fd;
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
 }
 
 .mp-search {
   flex: 1;
   min-width: 0;
-  height: 30px;
-  line-height: 30px;
-  font-size: 12px;
-  color: #12375c;
+  height: 36px;
+  line-height: 36px;
+  font-size: 12.5px;
+  color: #153a5d;
   background: transparent;
+  border: none;
+  outline: none;
+}
+
+.mp-search-wrap :deep(input:focus) {
+  outline: none;
 }
 
 .mp-campus-strip {
@@ -1069,56 +1275,230 @@ onMounted(() => {
 .mp-arrive {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 9px;
-  border: 1px solid #d3e4f5;
-  border-radius: 9px;
-  background: #ffffff;
-}
-
-.mp-pickers {
-  display: flex;
   gap: 7px;
 }
 
-.mp-pickers > picker {
-  flex: 1;
+.mp-dt {
+  border: 1px solid #cfe3f7;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fbfdff 0%, #f4faff 100%);
+  padding: 11px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 6px 16px rgba(18, 55, 92, 0.06);
+  animation: mp-drop 0.18s ease;
+}
+
+.mp-dt-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-dt-top-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 
-.mp-pick {
-  height: 34px;
-  padding: 0 9px;
-  border-radius: 7px;
-  border: 1px solid #cfe2f5;
-  background: #f8fbff;
+.mp-dt-k-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mp-dt-k {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #6d8aa6;
+}
+
+.mp-dt-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.mp-dt-date {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1d4b76;
+}
+
+.mp-dt-time {
+  font-family: Rajdhani, "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: #0b3d6d;
+  letter-spacing: 0.02em;
+}
+
+.mp-dt-quick {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.mp-dt-quick-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid #c7e0f8;
+  background: #ffffff;
+  color: #1f6fb8;
+  font-family: Rajdhani, "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  box-shadow: 0 1px 3px rgba(18, 55, 92, 0.06);
+}
+
+.mp-dt-quick-btn:hover {
+  border-color: #7fb6ea;
+  background: #eaf5ff;
+  transform: translateY(-1px);
+}
+
+.mp-dt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mp-dt-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-dt-tip {
+  font-size: 9.5px;
+  color: #8ba4bc;
+  white-space: nowrap;
+}
+
+.mp-dt-days {
+  display: flex;
   gap: 6px;
+}
+
+.mp-dt-day {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 6px 2px;
+  border-radius: 9px;
+  border: 1px solid #d5e5f6;
+  background: #ffffff;
   cursor: pointer;
-  box-sizing: border-box;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 }
 
-.mp-pick:hover {
-  border-color: #93c4f2;
+.mp-dt-day:hover {
+  border-color: #8fc2f2;
+  background: #f4faff;
+  transform: translateY(-1px);
 }
 
-.mp-pick-k {
-  font-size: 9px;
-  font-weight: 700;
-  color: #7d98b3;
-  letter-spacing: 0.1em;
+.mp-dt-day.active {
+  border-color: #2c8df0;
+  background: linear-gradient(150deg, #2f9af0, #1d70cc);
+  box-shadow: 0 4px 10px rgba(24, 105, 193, 0.24);
 }
 
-.mp-pick-v {
-  font-size: 12px;
+.mp-dt-day-rel {
+  font-size: 9.5px;
+  color: #6f8ca9;
+  font-weight: 600;
+}
+
+.mp-dt-day-date {
+  font-size: 13px;
   color: #12375c;
+  font-weight: 700;
 }
 
-.mp-arrive-hint {
-  font-size: 10px;
-  color: #829bb4;
+.mp-dt-day-week {
+  font-size: 9px;
+  color: #89a2ba;
+}
+
+.mp-dt-day.active .mp-dt-day-rel,
+.mp-dt-day.active .mp-dt-day-week {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.mp-dt-day.active .mp-dt-day-date {
+  color: #ffffff;
+}
+
+.mp-dt-hours {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mp-dt-minutes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mp-dt-cell {
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #d9e8f7;
+  background: #ffffff;
+  color: #2d5d8a;
+  font-family: Rajdhani, "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+  user-select: none;
+}
+
+.mp-dt-cell:hover {
+  border-color: #7fb6ea;
+  background: #f2f9ff;
+  transform: translateY(-1px);
+}
+
+.mp-dt-cell.active {
+  border-color: #1f7ae0;
+  background: linear-gradient(150deg, #2f9af0, #1d70cc);
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(24, 105, 193, 0.24);
+}
+
+.mp-dt-cell.disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+  background: #f1f6fb;
+  border-color: #e2edf8;
+}
+
+.mp-dt-cell.disabled:hover {
+  transform: none;
+  background: #f1f6fb;
+  border-color: #e2edf8;
 }
 
 .mp-inline-error {
