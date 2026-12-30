@@ -23,12 +23,12 @@
       <view class="chat-head">
         <view class="chat-head-row">
           <view class="chat-title-wrap">
-            <text class="chat-kicker mono">WUT // AGENT CONSOLE</text>
-            <text class="chat-title">通勤对话</text>
+            <text class="chat-kicker mono">{{ panelTab === "chat" ? "WUT // AGENT CONSOLE" : "WUT // JAVA ROUTE" }}</text>
+            <text class="chat-title">{{ panelTab === "chat" ? "通勤对话" : "手动查询" }}</text>
           </view>
           <!-- From Uiverse.io by chase2k25 - https://uiverse.io/chase2k25/slimy-chipmunk-97
                MIT License, Copyright (c) chase2k25 (chandu.exe) -->
-          <view class="mode-switch">
+          <view v-if="panelTab === 'chat'" class="mode-switch">
             <view class="mode-tab" :class="{ active: mode === 'mock', disabled: busy }" @click.stop="setMode('mock')">MOCK</view>
             <view class="mode-tab" :class="{ active: mode === 'agent', disabled: busy }" @click.stop="setMode('agent')">AGENT</view>
             <view class="mode-glider" :class="mode === 'mock' ? 'glider-mock' : 'glider-agent'"></view>
@@ -39,12 +39,22 @@
           </view>
         </view>
         <view class="chat-sub">
-          <view class="chat-sub-dot" :class="linkStatus"></view>
-          <text class="chat-sub-text">{{ chatSubText }}</text>
+          <view class="chat-sub-dot" :class="panelTab === 'chat' ? linkStatus : manualStatus.tone"></view>
+          <text class="chat-sub-text">{{ panelTab === "chat" ? chatSubText : manualStatus.text }}</text>
+        </view>
+        <view class="panel-tabs">
+          <view class="panel-tab" :class="{ active: panelTab === 'chat' }" @click.stop="switchPanelTab('chat')">
+            <UiIcon name="spark" :size="11" :color="panelTab === 'chat' ? '#06192e' : '#9fc5e0'" />
+            <text>智能问答</text>
+          </view>
+          <view class="panel-tab" :class="{ active: panelTab === 'manual' }" @click.stop="switchPanelTab('manual')">
+            <UiIcon name="route" :size="11" :color="panelTab === 'manual' ? '#06192e' : '#9fc5e0'" />
+            <text>手动查询</text>
+          </view>
         </view>
       </view>
 
-      <scroll-view class="chat-body wut-scroll" scroll-y :scroll-top="chatScrollTop">
+      <scroll-view v-show="panelTab === 'chat'" class="chat-body wut-scroll" scroll-y :scroll-top="chatScrollTop">
         <view v-for="msg in messages" :key="msg.id" class="msg" :class="msg.role === 'user' ? 'is-user' : 'is-assistant'">
           <view v-if="msg.role === 'assistant'" class="avatar">
             <UiIcon name="spark" :size="14" color="#dff4ff" />
@@ -133,7 +143,7 @@
         </view>
       </scroll-view>
 
-      <view class="chat-input-wrap">
+      <view v-show="panelTab === 'chat'" class="chat-input-wrap">
         <view class="chat-chips" :class="{ disabled: busy }">
           <text class="chip-label mono">QUICK</text>
           <!-- From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/foolish-sloth-90
@@ -175,6 +185,17 @@
           <text class="input-foot-count mono">{{ inputText.length }}/300</text>
         </view>
       </view>
+
+      <ManualRoutePanel
+        v-if="manualMounted"
+        v-show="panelTab === 'manual'"
+        class="manual-panel-wrap"
+        :selected-id="activeJourneyId"
+        @route="onManualRoute"
+        @select="onManualSelect"
+        @clear="onManualClear"
+        @status="onManualStatus"
+      />
     </view>
 
     <view
@@ -235,6 +256,7 @@ import ErrorCard from "../../components/ErrorCard.vue";
 import DataSheet from "../../components/DataSheet.vue";
 import CollapseArrow from "../../components/CollapseArrow.vue";
 import UiIcon from "../../components/UiIcon.vue";
+import ManualRoutePanel from "../../components/ManualRoutePanel.vue";
 
 const QUICK_PROMPTS = [
   "从爱特楼到博学主楼，晚上7点前到",
@@ -296,6 +318,14 @@ const detailCollapsed = ref(false);
 const chatCollapsed = ref(false);
 const chatRetracted = ref(false);
 const chatScrollTop = ref(0);
+
+type PanelTab = "chat" | "manual";
+const panelTab = ref<PanelTab>("chat");
+const manualMounted = ref(false);
+const manualStatus = ref<{ tone: "checking" | "online" | "offline"; text: string }>({
+  tone: "checking",
+  text: "Java 手动查询 · 加载地点目录…",
+});
 
 const isMobile = computed(() => viewportW.value <= 1023);
 
@@ -362,6 +392,48 @@ function toggleChatPanel() {
     return;
   }
   chatRetracted.value = !chatRetracted.value;
+}
+
+function switchPanelTab(tab: PanelTab) {
+  if (panelTab.value === tab) return;
+  panelTab.value = tab;
+  if (tab === "manual") {
+    manualMounted.value = true;
+    if (isMobile.value) chatCollapsed.value = false;
+  }
+}
+
+function onManualStatus(status: { tone: "checking" | "online" | "offline"; text: string }) {
+  manualStatus.value = status;
+}
+
+function onManualRoute(list: Journey[], selectedId: string) {
+  if (!list.length) {
+    onManualClear();
+    return;
+  }
+  activeRouteMsgId.value = null;
+  activeJourneys.value = list;
+  activeJourneyId.value = selectedId;
+  if (!isMobile.value) detailCollapsed.value = false;
+}
+
+function onManualSelect(journeyId: string) {
+  if (!activeJourneys.value.some((j) => j.journey_id === journeyId)) return;
+  activeJourneyId.value = journeyId;
+  if (isMobile.value) {
+    mobileDetailOpen.value = true;
+    chatCollapsed.value = true;
+  } else {
+    detailCollapsed.value = false;
+  }
+}
+
+function onManualClear() {
+  activeRouteMsgId.value = null;
+  activeJourneys.value = [];
+  activeJourneyId.value = null;
+  mobileDetailOpen.value = false;
 }
 
 function newId(prefix: string): string {
@@ -1124,6 +1196,48 @@ onUnmounted(() => {
   text-overflow: ellipsis;
 }
 
+.panel-tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 7px;
+  background: rgba(4, 21, 40, 0.5);
+  border: 1px solid rgba(111, 227, 255, 0.22);
+}
+
+.panel-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 23px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #a7cbe7;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.panel-tab:hover {
+  color: #ffffff;
+}
+
+.panel-tab.active {
+  background: linear-gradient(120deg, #ffd24d, #f3b92a);
+  color: #06192e;
+  box-shadow: 0 2px 8px rgba(243, 185, 42, 0.28);
+}
+
+.manual-panel-wrap {
+  flex: 1;
+  min-height: 0;
+}
+
 .chat-body {
   flex: 1;
   min-height: 0;
@@ -1712,8 +1826,10 @@ onUnmounted(() => {
   }
 
   .chat-panel.collapsed .chat-sub,
+  .chat-panel.collapsed .panel-tabs,
   .chat-panel.collapsed .chat-body,
-  .chat-panel.collapsed .chat-input-wrap {
+  .chat-panel.collapsed .chat-input-wrap,
+  .chat-panel.collapsed .manual-panel-wrap {
     display: none;
   }
 

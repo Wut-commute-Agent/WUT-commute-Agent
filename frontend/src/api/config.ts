@@ -8,6 +8,7 @@ export interface LaunchConfig {
 
 const MODE_KEY = "wut.mode";
 const API_KEY = "wut.api";
+const JAVA_API_KEY = "wut.javaApi";
 
 /**
  * 部署子路径（Vite base）。GitHub Pages 项目站点形如 /WUT-commute-Agent/；
@@ -100,4 +101,20 @@ export function readLaunchConfig(): LaunchConfig {
     apiBase,
     autoQuery: params.q || "",
   };
+}
+
+/** Java 手动查询接口基地址：环境 VITE_JAVA_API > 启动参数 javaApi > 本地记录 > /api 代理。 */
+function defaultJavaApiBase(): string {
+  const raw = envValue("VITE_JAVA_API") || "/api";
+  return raw.replace(/\/+$/, "") || "/api";
+}
+
+export function readJavaApiBase(): string {
+  const params = readQueryParams();
+  const raw = params.javaApi || storageGet(JAVA_API_KEY) || defaultJavaApiBase();
+  return raw.replace(/\/+$/, "") || defaultJavaApiBase();
+}
+
+export function saveJavaApiBase(base: string): void {
+  storageSet(JAVA_API_KEY, base);
 }

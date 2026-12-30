@@ -71,6 +71,7 @@ export function onTimeLabel(level?: OnTimeLevel | string | null): string {
 
 export function onTimeDetail(journey: Journey): string {
   const ot = journey.on_time;
+  if (!ot) return "未提供准时信息";
   const prob = probabilityText(ot.probability);
   if (ot.level === "late") {
     return `最早 ${clockHM(journey.summary.arrive_at)} 到达`;

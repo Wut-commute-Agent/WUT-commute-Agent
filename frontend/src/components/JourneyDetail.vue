@@ -67,13 +67,13 @@
         <view class="top-score">
           <text class="mini-kicker mono">SCORE</text>
           <view class="top-score-row">
-            <text class="score-total mono">{{ score.total }}</text>
-            <text class="score-unit">分</text>
+            <text class="score-total mono">{{ score ? score.total : "—" }}</text>
+            <text v-if="score" class="score-unit">分</text>
           </view>
         </view>
         <view class="top-ot" :class="`tone-${tone}`">
           <view class="top-ot-dot"></view>
-          <text class="top-ot-label">{{ onTimeLabel(journey.on_time.level) }}</text>
+          <text class="top-ot-label">{{ onTimeLabel(journey.on_time?.level) }}</text>
           <text v-if="probText" class="top-ot-prob mono">{{ probText }}</text>
         </view>
       </view>
@@ -84,14 +84,14 @@
           <text class="ot-text">{{ onTimeDetail(journey) }}</text>
         </view>
         <view class="ot-times">
-          <text v-if="journey.on_time.deadline" class="ot-chip mono">到达截止 {{ clockHM(journey.on_time.deadline) }}</text>
-          <text v-if="journey.on_time.latest_depart_at" class="ot-chip mono">最晚出发 {{ clockHM(journey.on_time.latest_depart_at) }}</text>
+          <text v-if="journey.on_time?.deadline" class="ot-chip mono">到达截止 {{ clockHM(journey.on_time?.deadline) }}</text>
+          <text v-if="journey.on_time?.latest_depart_at" class="ot-chip mono">最晚出发 {{ clockHM(journey.on_time?.latest_depart_at) }}</text>
         </view>
       </view>
-      <view v-if="journey.on_time.assumptions && journey.on_time.assumptions.length" class="assumptions">
+      <view v-if="journey.on_time?.assumptions?.length" class="assumptions">
         <text class="assume-k mono">ASSUMPTIONS</text>
         <view class="assume-list">
-          <text v-for="(a, i) in journey.on_time.assumptions" :key="i" class="assume-item">· {{ a }}</text>
+          <text v-for="(a, i) in journey.on_time?.assumptions || []" :key="i" class="assume-item">· {{ a }}</text>
         </view>
       </view>
 
@@ -99,17 +99,17 @@
         <view class="mg lift">
           <text class="mg-k">步行距离</text>
           <text class="mg-v mono">{{ metersText(summary.walk_meters) }}</text>
-          <text class="mg-s">步行 {{ summary.walk_minutes }} 分钟</text>
+          <text class="mg-s">{{ walkSub }}</text>
         </view>
         <view class="mg lift">
           <text class="mg-k">候车</text>
-          <text class="mg-v mono">{{ summary.wait_minutes }}<text class="mg-u"> 分钟</text></text>
-          <text class="mg-s">登车 {{ summary.boardings }} 次</text>
+          <text class="mg-v mono">{{ minutesDisplay(summary.wait_minutes) }}<text v-if="summary.wait_minutes != null" class="mg-u"> 分钟</text></text>
+          <text class="mg-s">{{ waitSub }}</text>
         </view>
         <view class="mg lift">
           <text class="mg-k">乘车</text>
-          <text class="mg-v mono">{{ summary.ride_minutes }}<text class="mg-u"> 分钟</text></text>
-          <text class="mg-s">换乘 {{ summary.transfers }} 次</text>
+          <text class="mg-v mono">{{ minutesDisplay(summary.ride_minutes) }}<text v-if="summary.ride_minutes != null" class="mg-u"> 分钟</text></text>
+          <text class="mg-s">{{ rideSub }}</text>
         </view>
         <view class="mg lift">
           <text class="mg-k">费用</text>
@@ -144,7 +144,7 @@
                 <text class="leg-mode-name">{{ modeLabel(leg.mode) }}</text>
               </view>
               <text class="leg-min mono">{{ leg.minutes }} 分钟</text>
-              <text class="leg-conf mono" :class="`conf-${leg.confidence}`">{{ leg.confidence }}</text>
+              <text class="leg-conf mono" :class="`conf-${leg.confidence || 'unknown'}`">{{ leg.confidence || "--" }}</text>
             </view>
             <text class="leg-route">{{ leg.from?.name || "--" }} → {{ leg.to?.name || "--" }}</text>
 
@@ -212,7 +212,7 @@
             <view class="sec-bar"></view>
             <text class="sec-title">路径节点</text>
           </view>
-          <text class="sec-sub mono">{{ journey.path.nodes.length }} NODES</text>
+          <text class="sec-sub mono">{{ journey.path?.nodes?.length ?? 0 }} NODES</text>
         </view>
         <view class="path-box">
           <view v-for="(w, wi) in journey.path.waypoints" :key="wi" class="path-item">
@@ -227,13 +227,13 @@
         </view>
       </view>
 
-      <view class="sec">
+      <view v-if="journey.score" class="sec">
         <view class="sec-head">
           <view class="sec-title-wrap">
             <view class="sec-bar"></view>
             <text class="sec-title">评分构成</text>
           </view>
-          <text class="sec-sub mono">TOTAL {{ score.total }}</text>
+          <text class="sec-sub mono">TOTAL {{ score?.total ?? "—" }}</text>
         </view>
         <view class="score-box">
           <view v-for="row in scoreRows" :key="row.key" class="score-row">
@@ -243,7 +243,7 @@
             </view>
             <text class="sr-val mono">{{ row.value }}</text>
           </view>
-          <view v-if="score.reasons && score.reasons.length" class="reason-list">
+          <view v-if="score?.reasons && score.reasons.length" class="reason-list">
             <view v-for="(r, ri) in score.reasons" :key="ri" class="reason-item">
               <view class="reason-dot"></view>
               <text class="reason-text">{{ r }}</text>
@@ -259,18 +259,18 @@
             <view class="sec-bar"></view>
             <text class="sec-title">天气与可信度</text>
           </view>
-          <text class="sec-sub mono">CONF {{ journey.confidence }}</text>
+          <text class="sec-sub mono">CONF {{ journey.confidence || "--" }}</text>
         </view>
         <view class="trust-box">
           <view class="trust-row">
             <UiIcon name="cloud" :size="14" color="#2b74b8" />
-            <text class="trust-title">天气修正{{ journey.weather_adjustment?.applied ? "已应用" : "未应用" }}</text>
+            <text class="trust-title">天气修正{{ journey.weather_adjustment ? (journey.weather_adjustment.applied ? "已应用" : "未应用") : "未提供" }}</text>
             <text v-if="journey.weather_adjustment?.applied" class="trust-pill">APPLIED</text>
           </view>
           <view v-if="journey.weather_adjustment?.notes && journey.weather_adjustment.notes.length" class="trust-notes">
             <text v-for="(n, ni) in journey.weather_adjustment.notes" :key="ni" class="trust-note">· {{ n }}</text>
           </view>
-          <text v-else class="trust-note">该方案未叠加天气修正。</text>
+          <text v-else class="trust-note">{{ journey.weather_adjustment ? "该方案未叠加天气修正。" : "未提供天气修正信息。" }}</text>
           <view class="trust-divider"></view>
           <view class="trust-row">
             <UiIcon name="warning" :size="14" color="#b07a12" />
@@ -340,9 +340,23 @@ watch(
 );
 
 const summary = computed(() => props.journey!.summary);
-const score = computed(() => props.journey!.score);
+const score = computed(() => props.journey?.score || null);
 const tone = computed(() => onTimeTone(props.journey?.on_time?.level));
 const probText = computed(() => probabilityText(props.journey?.on_time?.probability));
+
+const walkSub = computed(() =>
+  summary.value.walk_minutes == null ? "步行用时未提供" : `步行 ${summary.value.walk_minutes} 分钟`
+);
+const waitSub = computed(() =>
+  summary.value.boardings == null ? "登车次数未提供" : `登车 ${summary.value.boardings} 次`
+);
+const rideSub = computed(() =>
+  summary.value.transfers == null ? "换乘次数未提供" : `换乘 ${summary.value.transfers} 次`
+);
+
+function minutesDisplay(v?: number | null): string {
+  return v == null ? "—" : String(v);
+}
 
 const toneColor = computed(() => {
   switch (tone.value) {

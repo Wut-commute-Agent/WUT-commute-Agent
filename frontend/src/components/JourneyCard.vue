@@ -7,8 +7,8 @@
         <text>{{ journeyLabelText(journey.label) }}</text>
       </view>
       <text class="jc-title">{{ journey.title }}</text>
-      <view class="jc-conf" :class="`conf-${journey.confidence}`">
-        <text class="mono">{{ journey.confidence }}</text>
+      <view class="jc-conf" :class="`conf-${journey.confidence || 'unknown'}`">
+        <text class="mono">{{ journey.confidence || "--" }}</text>
       </view>
     </view>
 
@@ -31,11 +31,11 @@
     <view class="jc-status-row">
       <view class="jc-severity" :class="`tone-${tone}`">
         <view class="sev-dot"></view>
-        <text class="sev-label">{{ onTimeLabel(journey.on_time.level) }}</text>
+        <text class="sev-label">{{ onTimeLabel(journey.on_time?.level) }}</text>
         <text v-if="probText" class="sev-prob mono">{{ probText }}</text>
       </view>
       <text class="jc-ot-detail">{{ onTimeDetail(journey) }}</text>
-      <text v-if="journey.on_time.deadline" class="jc-deadline mono">截止 {{ clockHM(journey.on_time.deadline) }}</text>
+      <text v-if="journey.on_time?.deadline" class="jc-deadline mono">截止 {{ clockHM(journey.on_time?.deadline) }}</text>
     </view>
 
     <view class="jc-dash"></view>
@@ -43,17 +43,17 @@
     <view class="jc-meta">
       <view class="meta-item">
         <UiIcon name="walk" :size="13" color="#2b74b8" />
-        <text class="meta-text">步行 {{ metersText(summary.walk_meters) }} · {{ summary.walk_minutes }} 分</text>
+        <text class="meta-text">{{ walkText }}</text>
       </view>
       <view class="meta-item">
         <UiIcon name="clock" :size="13" color="#2b74b8" />
-        <text class="meta-text">候车 {{ summary.wait_minutes }} 分</text>
+        <text class="meta-text">{{ waitText }}</text>
       </view>
       <view class="meta-item">
         <UiIcon name="bus" :size="13" color="#2b74b8" />
-        <text class="meta-text">乘车 {{ summary.ride_minutes }} 分</text>
+        <text class="meta-text">{{ rideText }}</text>
       </view>
-      <view v-if="summary.transfers > 0" class="meta-item">
+      <view v-if="(summary.transfers || 0) > 0" class="meta-item">
         <UiIcon name="route" :size="13" color="#2b74b8" />
         <text class="meta-text">换乘 {{ summary.transfers }} 次</text>
       </view>
@@ -78,7 +78,7 @@
     </view>
 
     <view class="jc-foot">
-      <text class="jc-legs">{{ journey.legs.length }} 段行程 · {{ journey.path.nodes.length }} 个途经节点</text>
+      <text class="jc-legs">{{ journey.legs.length }} 段行程 · {{ pathText }}</text>
       <view v-if="selected" class="jc-open">
         <text class="jc-open-text">已联动地图</text>
         <UiIcon name="arrowRight" :size="12" color="#1f7ae0" />
@@ -120,6 +120,23 @@ const probText = computed(() => probabilityText(props.journey.on_time?.probabili
 const reason = computed(() => {
   const reasons = props.journey.score?.reasons;
   return reasons && reasons.length ? reasons[0] : "";
+});
+
+const walkText = computed(() => {
+  const s = summary.value;
+  const dist = metersText(s.walk_meters);
+  return s.walk_minutes == null ? `步行 ${dist}` : `步行 ${dist} · ${s.walk_minutes} 分`;
+});
+const waitText = computed(() =>
+  summary.value.wait_minutes == null ? "候车时间未提供" : `候车 ${summary.value.wait_minutes} 分`
+);
+const rideText = computed(() =>
+  summary.value.ride_minutes == null ? "乘车时间未提供" : `乘车 ${summary.value.ride_minutes} 分`
+);
+const pathText = computed(() => {
+  const p = props.journey.path;
+  if (!p) return "途经节点未提供";
+  return `${p.nodes?.length ?? 0} 个途经节点`;
 });
 
 const missingBusGeometry = computed(() =>

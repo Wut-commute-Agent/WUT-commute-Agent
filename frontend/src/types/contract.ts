@@ -128,8 +128,8 @@ export interface Leg {
   end_at: string;
   minutes: number;
   distance_m: number | null;
-  confidence: ConfidenceLevel;
-  source: LegSource;
+  confidence?: ConfidenceLevel | null;
+  source?: LegSource | null;
   notes?: string | null;
   road_names?: string[];
   steps?: LegStep[];
@@ -145,12 +145,12 @@ export interface JourneySummary {
   depart_at: string;
   arrive_at: string;
   total_minutes: number;
-  walk_minutes: number;
-  wait_minutes: number;
-  ride_minutes: number;
-  walk_meters?: number;
-  boardings: number;
-  transfers: number;
+  walk_minutes: number | null;
+  wait_minutes: number | null;
+  ride_minutes: number | null;
+  walk_meters?: number | null;
+  boardings: number | null;
+  transfers: number | null;
   cost_cny: number | null;
 }
 
@@ -201,13 +201,13 @@ export interface Journey {
   is_best: boolean;
   modes: string[];
   summary: JourneySummary;
-  on_time: OnTime;
-  score: JourneyScore;
+  on_time: OnTime | null;
+  score: JourneyScore | null;
   legs: Leg[];
-  path: JourneyPath;
-  weather_adjustment: WeatherAdjustment;
-  confidence: ConfidenceLevel;
-  unverified_conditions: string[];
+  path: JourneyPath | null;
+  weather_adjustment: WeatherAdjustment | null;
+  confidence?: ConfidenceLevel | null;
+  unverified_conditions?: string[];
 }
 
 export interface PlanError {

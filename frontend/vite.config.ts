@@ -29,6 +29,11 @@ export default defineConfig({
           });
         },
       },
+      // Java 后端（docker compose 的 gateway，默认 :8080），路径原样转发到 /api/v1/*
+      "/api": {
+        target: "http://127.0.0.1:8080",
+        changeOrigin: true,
+      },
     },
   },
 });

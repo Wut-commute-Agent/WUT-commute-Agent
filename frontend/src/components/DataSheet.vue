@@ -134,11 +134,11 @@
               </view>
               <view class="kv">
                 <text class="k">confidence</text>
-                <text class="v mono">{{ journey.confidence }}</text>
+                <text class="v mono">{{ journey.confidence || "—" }}</text>
               </view>
               <view class="kv">
                 <text class="k">on_time</text>
-                <text class="v mono">{{ journey.on_time.level }} / {{ probabilityLabel }}</text>
+                <text class="v mono">{{ journey.on_time?.level || "—" }} / {{ probabilityLabel }}</text>
               </view>
             </view>
             <view v-if="assumptions.length" class="sub-head">
@@ -387,6 +387,7 @@ const intentText = computed(() => {
 const probabilityLabel = computed(() => {
   const j = props.journey;
   if (!j) return "—";
+  if (!j.on_time) return "未提供";
   if (j.on_time.probability == null) return "null";
   return probabilityText(j.on_time.probability) || "—";
 });
