@@ -2,7 +2,7 @@
 
 > 一句话：**你问“从鉴湖爱特楼到学海楼怎么走”，智能体先查当天天气，再给出若干条路线（步行 / 叮叮车 / 校园巴士 / 教学通勤班车）、明确的路线节点和分步导航，并告诉你为什么推荐这一条。**
 >
-> 仓库只包含**算法（C++ 规划器）**与**智能体（Python）**两个岗位的代码；**不含 Java 后端、不含前端页面**。前后端按 [`contract/v0.2/`](contract/v0.2/README.md) 接入即可。
+> [Java 后端启动与前端接入](backend/README.md)：手动路线查询使用 Java `/api/v1`。仓库还包含前端、Python 智能体和 C++ 规划器。[v0.2](contract/v0.2/README.md) 是规划器协议，不是浏览器请求格式。现有前端仍走 Python 问答链路；前端文档中的网关说明指当前接入状态，Java 手动查询需另行对接。
 
 ## 现在能做什么
 
@@ -116,7 +116,7 @@ $ python -m agent.cli "从东院教四楼到管理学院，后天早上8点前�
 
 ## 给后端 / 网关开发者
 
-**不用管 C++ 和 Python 细节，两种方式二选一：**
+手动查询使用 [Java 后端](backend/README.md)，默认由 Java 管理常驻 C++ 进程。以下是直接调用智能体和规划器的示例，不是 Java 对外接口。
 
 **方式 A（推荐）：HTTP 调智能体全链路**
 
@@ -254,4 +254,4 @@ python -m agent.cli --no-weather "从学海3舍到博学主楼怎么走"
 - [`docs/02-算法与智能体设计-v0.1.md`](docs/02-算法与智能体设计-v0.1.md) —— 通用图模型、准时概率、LLM 边界（v0.1）
 - [`docs/03-事实核查与合规清单.md`](docs/03-事实核查与合规清单.md) —— 校区事实、地图 API、合规红线
 - [`contract/v0.2/README.md`](contract/v0.2/README.md) —— 接口契约与错误码
-- [`framework.md`](framework.md) —— 路线 B：Java 唯一网关的调用关系（不含 Java 实现）
+- [`framework.md`](framework.md) —— 路线 B：Java 唯一网关的目标调用关系

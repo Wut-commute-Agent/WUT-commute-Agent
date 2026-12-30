@@ -49,4 +49,4 @@ WUT 通勤智能体 · 四岗位技术框架与调用关系。**已定路线 B�
 - 地图资产：`data/map/`（官方校园 GIS + OSM → GeoJSON/PNG，**不调用高德 key**；agent `GET /map` `/map/{layer}` `/map/preview` 给前端画）；见 [docs/11](docs/11-校园地图与地点扩展.md)
 - 详细接入说明：见根目录 [README.md](README.md)；设计见 [docs/08](docs/08-三校区路网与天气感知设计.md)
 
-> 2026-12-19 升级：问答流程 = 智能体解析 → 查 Open-Meteo 天气 → 把 `weather` 注入 `QueryRequest` → 调 C++ → 渲染多候选/最佳路线/路线节点/分步导航。Java 网关可继续只做转发与治理；也可以由 Java 自己查天气后直接调 C++（两条路径契约一致）。**本仓库仍只交付算法 + 智能体代码，不含 Java 实现、不含前端页面。**
+> 2026-12-19 升级：问答流程 = 智能体解析 → 查 Open-Meteo 天气 → 把 `weather` 注入 `QueryRequest` → 调 C++ → 渲染多候选/最佳路线/路线节点/分步导航。Java 网关可继续只做转发与治理；也可以由 Java 自己查天气后直接调 C++（两条路径契约一致）。当前 [Java 实现](backend/README.md) 已提供手动查询接口，尚未代理自然语言问答；上方调用关系是目标架构。
