@@ -2,7 +2,7 @@
 
 > 一句话：**你问“从鉴湖爱特楼到学海楼怎么走”，智能体先查当天天气，再给出若干条路线（步行 / 叮叮车 / 校园巴士 / 教学通勤班车）、明确的路线节点和分步导航，并告诉你为什么推荐这一条。**
 >
-> [Java 后端启动与前端接入](backend/README.md)：手动路线查询使用 Java `/api/v1`。仓库还包含前端、Python 智能体和 C++ 规划器。[v0.2](contract/v0.2/README.md) 是规划器协议，不是浏览器请求格式。现有前端仍走 Python 问答链路；前端文档中的网关说明指当前接入状态，Java 手动查询需另行对接。
+> [Java 后端启动与前端接入](backend/README.md)：Windows 安装并启动 Docker Desktop 后，在仓库根目录运行 `docker compose up -d --build --wait --wait-timeout 90`。手动路线查询使用 Java `/api/v1`。仓库还包含前端、Python 智能体和 C++ 规划器。[v0.2](contract/v0.2/README.md) 是规划器协议，不是浏览器请求格式。现有前端仍走 Python 问答链路；前端文档中的网关说明指当前接入状态，Java 手动查询需另行对接。
 
 ## 现在能做什么
 

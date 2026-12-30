@@ -2,7 +2,32 @@
 
 前端用地点 ID 和时间发起查询，Java 校验输入并调用常驻 C++ 规划器。地点和路线使用同一张地图。这个模块不提供 H5 页面，也不代理 Python 的 `/chat`、天气或登录服务。现有前端不会因加入本目录自动切换接口。
 
-## 从仓库根目录启动
+## Windows 快速启动（Docker Desktop）
+
+安装并启动 Docker Desktop，选择 Linux 容器（推荐 WSL 2 引擎）。使用包含根目录 `compose.yaml` 的分支，在仓库根目录打开 PowerShell。无需另装 JDK、Maven、CMake 或 Linux 发行版内的开发工具。首次构建需要联网下载镜像、Ubuntu 软件包和 Maven 依赖。
+
+```powershell
+docker compose up -d --build --wait --wait-timeout 90
+```
+
+命令会构建 Java、C++ 并打包当前地图。`--wait` 等待目录和规划器均就绪，90 秒是启动等待上限，不含首次构建耗时。检查和发起一次真实查询：
+
+```powershell
+$base = 'http://127.0.0.1:8080'
+Invoke-RestMethod "$base/api/v1/health"
+(Invoke-RestMethod "$base/api/v1/places").places.Count
+$body = @{ originId='jh_aite'; destinationId='jh_xuehai'; timeMode='depart_now'; timeValue=$null }
+$r = Invoke-RestMethod -Method Post -Uri "$base/api/v1/route-queries" -ContentType 'application/json' -Body ($body | ConvertTo-Json)
+$r | Select-Object status, graphVersion, best_journey_id
+```
+
+预期 `plannerReady=True`、`state=READY`，当前地图 106 个地点，查询返回 `OK` 和推荐 ID。这里只提供 API，打开根地址 `/` 不会显示地图。端口只绑定本机，手机或另一台电脑不能共用此地址。
+
+- 启动失败：先用 `docker compose ps -a` 和 `docker compose logs --tail 80 backend` 查看原因。确认 Docker Desktop 引擎已启动、8080 空闲、Compose 支持 `--wait`。不要同时启动下面的本地 Java 实例。
+- 更新后端、规划器或地图后，重新执行上面的启动命令。无需在 Windows 设置 `WUT_PLANNER_*` 环境变量。
+- 结束联调：在同一目录执行 `docker compose down`，移除本项目的容器和网络，保留构建缓存。
+
+## Linux / WSL2 源码启动（不用 Docker）
 
 使用 Linux 或 WSL2（普通用户、可读 `/proc`、`/usr/bin/setsid`），准备 CMake、C++17 编译器、JDK 21 和 Maven。Java 编译目标为 17。首次 Maven 构建需要能下载依赖。使用本分支的 C++ 源码，不要复用不支持 `--serve` 的旧程序。Java 启动规划器时不继承 `LD_LIBRARY_PATH`，请在目标 Linux 环境本地编译并确保运行库在系统默认搜索路径中。现有 Render 镜像不运行这个 Java 服务。
 
