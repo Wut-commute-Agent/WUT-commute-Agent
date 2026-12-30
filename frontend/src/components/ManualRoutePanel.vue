@@ -35,7 +35,7 @@
       <view class="mp-form">
         <view class="mp-places">
           <view class="mp-place-field" :class="{ active: pickerFor === 'origin' }" @click="openPicker('origin')">
-            <view class="mp-place-mark origin"><text>A</text></view>
+            <view class="mp-place-mark origin"><text>O</text></view>
             <view class="mp-place-main">
               <text class="mp-place-k mono">ORIGIN // 起点</text>
               <text class="mp-place-name" :class="{ empty: !originId }">{{ originName }}</text>
@@ -48,7 +48,7 @@
           </view>
 
           <view class="mp-place-field" :class="{ active: pickerFor === 'destination' }" @click="openPicker('destination')">
-            <view class="mp-place-mark dest"><text>B</text></view>
+            <view class="mp-place-mark dest"><text>D</text></view>
             <view class="mp-place-main">
               <text class="mp-place-k mono">DESTINATION // 终点</text>
               <text class="mp-place-name" :class="{ empty: !destinationId }">{{ destinationName }}</text>
