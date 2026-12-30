@@ -1,0 +1,7 @@
+**
+!backend/pom.xml
+!backend/src/main/**
+!planner-cpp/CMakeLists.txt
+!planner-cpp/src/**
+!third_party/nlohmann/**
+!data/graph.campus-mm.json
