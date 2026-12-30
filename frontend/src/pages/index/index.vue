@@ -114,7 +114,9 @@
                     :key="j.journey_id"
                     :journey="j"
                     :selected="isSelected(msg.id, j.journey_id)"
+                    :expanded="expandedByMsg[msg.id] === j.journey_id"
                     @select="(id) => onSelectJourney(msg.id, id)"
+                    @toggle="(id) => onToggleJourney(msg.id, id)"
                   />
                 </view>
 
@@ -307,6 +309,7 @@ const latestPayload = ref<ChatPayload | null>(null);
 const activeRouteMsgId = ref<string | null>(null);
 const activeJourneys = ref<Journey[]>([]);
 const activeJourneyId = ref<string | null>(null);
+const expandedByMsg = ref<Record<string, string | null>>({});
 
 const dataOpen = ref(false);
 const mapManifest = ref<MapManifest | null>(null);
@@ -534,6 +537,14 @@ function clarifyExtra(payload: ChatPayload): string {
 
 function isSelected(msgId: string, journeyId: string): boolean {
   return activeRouteMsgId.value === msgId && activeJourneyId.value === journeyId;
+}
+
+function onToggleJourney(msgId: string, journeyId: string) {
+  const current = expandedByMsg.value[msgId];
+  expandedByMsg.value = {
+    ...expandedByMsg.value,
+    [msgId]: current === journeyId ? null : journeyId,
+  };
 }
 
 function activateForMessage(msgId: string, payload: ChatPayload) {

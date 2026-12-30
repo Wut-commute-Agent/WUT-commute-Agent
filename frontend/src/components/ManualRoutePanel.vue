@@ -271,7 +271,9 @@
               :key="j.journey_id"
               :journey="j"
               :selected="j.journey_id === selectedId"
+              :expanded="j.journey_id === expandedCardId"
               @select="(id) => emit('select', id)"
+              @toggle="toggleCard"
             />
           </view>
           <text class="mp-foot">来源：Java /api/v1/route-queries · 图 {{ result.graphVersion || graphVersion || "--" }}</text>
@@ -296,7 +298,9 @@
             <JourneyCard
               :journey="partialJourney"
               :selected="partialJourney.journey_id === selectedId"
+              :expanded="partialJourney.journey_id === expandedCardId"
               @select="selectPartial"
+              @toggle="toggleCard"
             />
           </view>
 
@@ -526,7 +530,12 @@ function quickArrive(hoursAhead: number) {
 const busy = ref(false);
 const error = ref<JavaUiError | null>(null);
 const result = ref<JavaRouteResponse | null>(null);
+const expandedCardId = ref<string | null>(null);
 let requestSeq = 0;
+
+function toggleCard(journeyId: string) {
+  expandedCardId.value = expandedCardId.value === journeyId ? null : journeyId;
+}
 
 const barTone = computed<PanelTone>(() => {
   if (loadError.value) return "offline";
@@ -685,6 +694,7 @@ function resetQueryState() {
   requestSeq += 1;
   busy.value = false;
   result.value = null;
+  expandedCardId.value = null;
   error.value = null;
   inlineError.value = "";
   timeError.value = "";
@@ -753,6 +763,7 @@ async function search() {
   busy.value = true;
   error.value = null;
   result.value = null;
+  expandedCardId.value = null;
   emit("clear");
 
   try {
