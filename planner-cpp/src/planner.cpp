@@ -1019,122 +1019,151 @@ std::vector<T> prune_dominated(const std::vector<T>& items, GetBuilt get) {
     return out;
 }
 
-std::string run_impl(const Json& req, const std::string& graph_path) {
+struct ParsedRequest {
+    Json origin;
+    Json destination;
+    std::string origin_id;
+    std::string target_id;
+    std::string mode;
+    Minutes now = 0;
+    Minutes start = 0;
+    Minutes deadline = 0;
+    bool has_deadline = false;
+    std::string pref = "balanced";
+    int max_candidates = 5;
+    bool include_walk = true;
+    bool include_bus = true;
+    WeatherDerived wd;
+};
+
+bool parse_request(const Json& req, ParsedRequest& p, Json& err) {
     if (!req.is_object()) {
-        return make_error("INVALID_REQUEST", "BAD_REQUEST", "请求必须是 JSON 对象", "").dump(2);
+        err = make_error("INVALID_REQUEST", "BAD_REQUEST", "请求必须是 JSON 对象", "");
+        return false;
     }
     for (const char* key : {"origin", "destination", "time"}) {
         if (!req.contains(key) || !req.at(key).is_object()) {
-            return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                              std::string("缺少必填字段或类型错误: ") + key, "").dump(2);
+            err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                             std::string("缺少必填字段或类型错误: ") + key, "");
+            return false;
         }
     }
-    const Json& o = req.at("origin");
-    const Json& d = req.at("destination");
+    p.origin = req.at("origin");
+    p.destination = req.at("destination");
     const Json& t = req.at("time");
 
-    std::string origin_id, target_id;
-    if (!detail::json_str(o, "node_id", origin_id) || origin_id.empty()) {
-        return make_error("INVALID_REQUEST", "BAD_REQUEST", "origin.node_id 缺失或类型错误", "").dump(2);
+    if (!detail::json_str(p.origin, "node_id", p.origin_id) || p.origin_id.empty()) {
+        err = make_error("INVALID_REQUEST", "BAD_REQUEST", "origin.node_id 缺失或类型错误", "");
+        return false;
     }
-    if (!detail::json_str(d, "node_id", target_id) || target_id.empty()) {
-        return make_error("INVALID_REQUEST", "BAD_REQUEST", "destination.node_id 缺失或类型错误", "").dump(2);
+    if (!detail::json_str(p.destination, "node_id", p.target_id) || p.target_id.empty()) {
+        err = make_error("INVALID_REQUEST", "BAD_REQUEST", "destination.node_id 缺失或类型错误", "");
+        return false;
     }
-    if (origin_id == target_id) {
-        return make_error("INVALID_REQUEST", "BAD_REQUEST", "起点与终点相同", "").dump(2);
-    }
-
-    std::string mode;
-    if (!detail::json_str(t, "mode", mode)
-        || (mode != "depart_now" && mode != "depart_at" && mode != "arrive_by")) {
-        return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                          "time.mode 必须是 depart_now / depart_at / arrive_by", "").dump(2);
+    if (p.origin_id == p.target_id) {
+        err = make_error("INVALID_REQUEST", "BAD_REQUEST", "起点与终点相同", "");
+        return false;
     }
 
-    const Minutes now = now_minutes();
-    Minutes start = now;
-    Minutes deadline = 0;
-    bool has_deadline = false;
+    if (!detail::json_str(t, "mode", p.mode)
+        || (p.mode != "depart_now" && p.mode != "depart_at" && p.mode != "arrive_by")) {
+        err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                         "time.mode 必须是 depart_now / depart_at / arrive_by", "");
+        return false;
+    }
+
+    p.now = now_minutes();
+    p.start = p.now;
+    p.deadline = 0;
+    p.has_deadline = false;
 
     const bool has_value = t.contains("value") && !t.at("value").is_null();
-    if (mode == "depart_now") {
+    if (p.mode == "depart_now") {
         if (has_value) {
-            return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                              "depart_now 时 time.value 必须为 null", "").dump(2);
+            err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                             "depart_now 时 time.value 必须为 null", "");
+            return false;
         }
     } else {
         if (!has_value || !t.at("value").is_string()) {
-            return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                              "depart_at / arrive_by 必须提供 time.value", "").dump(2);
+            err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                             "depart_at / arrive_by 必须提供 time.value", "");
+            return false;
         }
         const auto parsed = parse_iso(t.at("value").get<std::string>());
         if (!parsed.has_value()) {
-            return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                              "time.value 不是合法的 ISO 8601 时间", "").dump(2);
+            err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                             "time.value 不是合法的 ISO 8601 时间", "");
+            return false;
         }
-        if (mode == "depart_at") {
-            start = *parsed;
-            if (start > now + kMaxWindowMinutes) {
-                return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                                  "仅支持 72 小时内的出发时刻", "").dump(2);
+        if (p.mode == "depart_at") {
+            p.start = *parsed;
+            if (p.start > p.now + kMaxWindowMinutes) {
+                err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                                 "仅支持 72 小时内的出发时刻", "");
+                return false;
             }
         } else {
-            deadline = *parsed;
-            has_deadline = true;
-            if (deadline < now) {
-                return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                                  "最晚到达时间已过去", "是否指明天？").dump(2);
+            p.deadline = *parsed;
+            p.has_deadline = true;
+            if (p.deadline < p.now) {
+                err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                                 "最晚到达时间已过去", "是否指明天？");
+                return false;
             }
-            if (deadline > now + kMaxWindowMinutes) {
-                return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                                  "仅支持 72 小时内的到达时刻", "").dump(2);
+            if (p.deadline > p.now + kMaxWindowMinutes) {
+                err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                                 "仅支持 72 小时内的到达时刻", "");
+                return false;
             }
         }
     }
 
     // ---- preferences ----
-    std::string pref = "balanced";
     if (req.contains("preferences") && !req.at("preferences").is_null()) {
-        const Json& p = req.at("preferences");
-        if (!p.is_array()) {
-            return make_error("INVALID_REQUEST", "BAD_REQUEST", "preferences 必须是数组", "").dump(2);
+        const Json& prefs = req.at("preferences");
+        if (!prefs.is_array()) {
+            err = make_error("INVALID_REQUEST", "BAD_REQUEST", "preferences 必须是数组", "");
+            return false;
         }
-        if (p.size() > 1) {
-            return make_error("INVALID_REQUEST", "BAD_REQUEST", "preferences 最多 1 项", "").dump(2);
+        if (prefs.size() > 1) {
+            err = make_error("INVALID_REQUEST", "BAD_REQUEST", "preferences 最多 1 项", "");
+            return false;
         }
-        if (p.size() == 1) {
-            const bool ok = p[0].is_string();
-            if (ok) pref = p[0].get<std::string>();
-            if (!ok || (pref != "balanced" && pref != "fastest" && pref != "least_walk"
-                        && pref != "least_transfer")) {
-                return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                                  "preferences[0] 必须是 balanced / fastest / least_walk / least_transfer",
-                                  "").dump(2);
+        if (prefs.size() == 1) {
+            const bool ok = prefs[0].is_string();
+            if (ok) p.pref = prefs[0].get<std::string>();
+            if (!ok || (p.pref != "balanced" && p.pref != "fastest" && p.pref != "least_walk"
+                        && p.pref != "least_transfer")) {
+                err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                                 "preferences[0] 必须是 balanced / fastest / least_walk / least_transfer",
+                                 "");
+                return false;
             }
         }
     }
 
     // ---- options ----
-    int max_candidates = 5;
-    bool include_walk = true;
-    bool include_bus = true;
     if (req.contains("options") && !req.at("options").is_null()) {
         const Json& opt = req.at("options");
         if (!opt.is_object()) {
-            return make_error("INVALID_REQUEST", "BAD_REQUEST", "options 必须是对象", "").dump(2);
+            err = make_error("INVALID_REQUEST", "BAD_REQUEST", "options 必须是对象", "");
+            return false;
         }
         if (opt.contains("max_candidates") && !opt.at("max_candidates").is_null()) {
             const Json& mc = opt.at("max_candidates");
             if (!mc.is_number_integer()) {
-                return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                                  "options.max_candidates 必须是 1–8 的整数", "").dump(2);
+                err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                                 "options.max_candidates 必须是 1–8 的整数", "");
+                return false;
             }
             const long long v = mc.get<long long>();
             if (v < 1 || v > 8) {
-                return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                                  "options.max_candidates 必须是 1–8 的整数", "").dump(2);
+                err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                                 "options.max_candidates 必须是 1–8 的整数", "");
+                return false;
             }
-            max_candidates = static_cast<int>(v);
+            p.max_candidates = static_cast<int>(v);
         }
         if (opt.contains("include_modes") && !opt.at("include_modes").is_null()) {
             const Json& im = opt.at("include_modes");
@@ -1158,25 +1187,38 @@ std::string run_impl(const Json& req, const std::string& graph_path) {
                 }
             }
             if (bad) {
-                return make_error("INVALID_REQUEST", "BAD_REQUEST",
-                                  "options.include_modes 必须是 walk / campus_bus 的非空子集", "").dump(2);
+                err = make_error("INVALID_REQUEST", "BAD_REQUEST",
+                                 "options.include_modes 必须是 walk / campus_bus 的非空子集", "");
+                return false;
             }
-            include_walk = w;
-            include_bus = b;
+            p.include_walk = w;
+            p.include_bus = b;
         }
     }
 
-    const WeatherDerived wd = derive_weather(req);
+    p.wd = derive_weather(req);
+    return true;
+}
 
-    // ---- 图 ----
-    Graph g;
-    std::string gerr;
-    if (!load_graph(graph_path, g, gerr)) {
-        return make_error("PLANNER_ERROR", "PLANNER_ERROR", gerr, "").dump(2);
-    }
+Json plan_on_graph(const ParsedRequest& p, const Graph& g) {
+    const std::string& origin_id = p.origin_id;
+    const std::string& target_id = p.target_id;
+    const std::string& mode = p.mode;
+    const Minutes now = p.now;
+    const Minutes start = p.start;
+    const Minutes deadline = p.deadline;
+    const bool has_deadline = p.has_deadline;
+    const std::string& pref = p.pref;
+    const int max_candidates = p.max_candidates;
+    const bool include_walk = p.include_walk;
+    const bool include_bus = p.include_bus;
+    const WeatherDerived& wd = p.wd;
+    const Json& o = p.origin;
+    const Json& d = p.destination;
+
     if (!g.has(origin_id) || !g.has(target_id)) {
         return make_error("NO_ROUTE", "NO_EDGE", "起点或终点不在节点表中",
-                          "请核对 node_id（三校区地点表见 data/graph.campus-mm.json）").dump(2);
+                          "请核对 node_id（三校区地点表见 data/graph.campus-mm.json）");
     }
 
     // ---- 步行图/候选生成（§4.1） ----
@@ -1263,7 +1305,7 @@ std::string run_impl(const Json& req, const std::string& graph_path) {
         build_candidates_for(service_day, has_deadline ? now : start);
 
     if (candidates.empty()) {
-        return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "").dump(2);
+        return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "");
     }
 
     const Weights weights = weights_for(pref);
@@ -1344,7 +1386,7 @@ std::string run_impl(const Json& req, const std::string& graph_path) {
             return have;
         };
 
-        auto deadline_infeasible = [&](const Built& fp) -> std::string {
+        auto deadline_infeasible = [&](const Built& fp) -> Json {
             const std::string hint = "可考虑提前出发、改用其他交通方式，或放宽到达时间";
             const double p_out = round_to(fp.prob_raw, 1000.0);
             const std::string msg = "无法在 " + format_iso(deadline) + " 前到达；按当前时间出发最快 "
@@ -1354,13 +1396,13 @@ std::string run_impl(const Json& req, const std::string& graph_path) {
             out["fastest_partial"] = fp.journey;
             out["journeys"] = Json::array();
             out["best_journey_id"] = nullptr;
-            return out.dump(2);
+            return out;
         };
 
         if (candidates.empty()) {
             Built fp;
             if (!build_now_fastest(fp)) {
-                return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "").dump(2);
+                return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "");
             }
             return deadline_infeasible(fp);
         }
@@ -1411,7 +1453,7 @@ std::string run_impl(const Json& req, const std::string& graph_path) {
         // 裁剪②：支配剔除（§4.3）——排序/取前 max_candidates/选 best 之前。
         kept = prune_dominated(kept, [](const Scored& s) -> const Built& { return s.b; });
         if (kept.empty()) {
-            return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "").dump(2);
+            return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "");
         }
 
         auto less_score = [](const Scored& a, const Scored& b) {
@@ -1453,7 +1495,7 @@ std::string run_impl(const Json& req, const std::string& graph_path) {
         if (best->level == "late") {
             Built fp;
             if (!build_now_fastest(fp)) {
-                return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "").dump(2);
+                return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "");
             }
             return deadline_infeasible(fp);
         }
@@ -1503,7 +1545,7 @@ std::string run_impl(const Json& req, const std::string& graph_path) {
         // 支配剔除（§4.3）：排序/截断之前。
         kept = prune_dominated(kept, [](const Built& b) -> const Built& { return b; });
         if (kept.empty()) {
-            return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "").dump(2);
+            return make_error("NO_ROUTE", "NO_EDGE", "两点之间没有可行路线", "");
         }
         std::sort(kept.begin(), kept.end(), score_key_less);
         const int emit_n = std::min<int>(max_candidates, static_cast<int>(kept.size()));
@@ -1561,7 +1603,19 @@ std::string run_impl(const Json& req, const std::string& graph_path) {
     out["journeys"] = journeys;
     out["data_freshness"] = fresh;
     out["warnings"] = warnings;
-    return out.dump(2);
+    return out;
+}
+
+std::string run_impl(const Json& req, const std::string& graph_path) {
+    Json err;
+    ParsedRequest p;
+    if (!parse_request(req, p, err)) return err.dump(2);
+    Graph g;
+    std::string gerr;
+    if (!load_graph(graph_path, g, gerr)) {
+        return make_error("PLANNER_ERROR", "PLANNER_ERROR", gerr, "").dump(2);
+    }
+    return plan_on_graph(p, g).dump(2);
 }
 
 }  // namespace
@@ -1577,6 +1631,18 @@ std::string run(const Json& request, const std::string& graph_path) {
     } catch (const std::exception& e) {
         return make_error("PLANNER_ERROR", "PLANNER_ERROR",
                           std::string("规划器内部错误: ") + e.what(), "").dump(2);
+    }
+}
+
+std::string run_with_graph(const Json& request, const Graph& g) {
+    try {
+        Json err;
+        ParsedRequest p;
+        if (!parse_request(request, p, err)) return err.dump();
+        return plan_on_graph(p, g).dump();
+    } catch (const std::exception& e) {
+        return make_error("PLANNER_ERROR", "PLANNER_ERROR",
+                          std::string("规划器内部错误: ") + e.what(), "").dump();
     }
 }
 

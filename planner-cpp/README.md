@@ -19,6 +19,23 @@ stderr  → 人类看的日志（当前不写）
 **输出永远是合法 JSON**；调用方以 `status` 为准，退出码见上。图参数缺失或文件不存在 → `PLANNER_ERROR` 退出码 3；
 stdin 非法 JSON → `INVALID_REQUEST/BAD_REQUEST` 退出码 2。
 
+### 常驻 serve 模式
+
+`planner_cli --serve <graph.json>` 启动时只载图一次，成功后在 stdout 输出一行 ready JSON 并 flush：
+
+```json
+{"ready":true,"schema_version":"0.2","graph_version":"campus-mm-0.6"}
+```
+
+随后从 stdin 按行读 **compact 请求 JSON**（单行，无换行），每个请求在 stdout 输出一行 **compact 响应 JSON**
+并 flush。协议、状态与字段与一次性模式完全一致，只是不做 pretty 缩进、也没有每请求退出码。坏请求
+（某行不是合法 JSON）返回一行协议错误 `{"protocol_error":true,"code":"INVALID_REQUEST","message":"…"}`
+后继续读下一行；图加载失败输出一行协议错误 `{"protocol_error":true,"code":"PLANNER_ERROR","message":"…"}`
+并 `exit 3`。进程保持到 stdin EOF。一次性 `planner_cli <graph.json> < request` 的退出码与输出格式完全不变。
+
+`planner.cpp` 相应拆为 `parse_request`（请求校验）+ `plan_on_graph`（预载 `Graph` 后算路），对外新增
+`wut::run_with_graph(request, graph)`（返回紧凑单行 JSON），一次性 `wut::run` 仍用 `.dump(2)` 输出。
+
 ## 构建
 
 本机没有 MSVC；用 Code::Blocks 自带 MinGW g++ 14.2（PATH 里已有 `cmake/ninja/g++`）。中文路径下 CMake/Ninja 会报
@@ -91,7 +108,7 @@ $py = "$env:USERPROFILE\AppData\Local\Programs\Python\Python312\python.exe"
 ## 目录
 
 ```
-src/main.cpp        CLI 入口：stdin/stdout、退出码（按 status 决定 2/3）、图参数（位置参数，兼容 --graph）
+src/main.cpp        CLI 入口：stdin/stdout、退出码（按 status 决定 2/3）、图参数（位置参数，兼容 --graph / --serve）
 src/planner.cpp     请求校验 → 天气折算 → 步行图缩放/Dijkstra → 候选 → 概率 → 打分/裁剪/支配/选择 → 响应组装
 src/planner.hpp     对外接口：run(request, graph_path) / error_response(...)
 src/graph.hpp       图模型与 campus-mm-0.6 JSON 加载（steps/geometry/road_names/note、stops 短名映射）
